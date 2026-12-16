@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight admin: overview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1D4ED8}a:hover{color:#1E3A8A}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px}
+.t th,.t td{text-align:left;padding:12px 16px;border-bottom:1px solid #E4E4E7}
+.t thead th{font-size:12px;font-weight:600;color:#52525B;background:#FAFAFA}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+<style>html,body{background:#F4F4F5}</style>
+</head>
+<body>
+<div style="min-height: 1080px; background: #F4F4F5; font-family: Inter, system-ui, sans-serif; color: #18181B; display: flex; flex-wrap: wrap">
+<nav aria-label="Admin" style="flex: 1 1 220px; max-width: 260px; min-width: 200px; background: #FFFFFF; border-right: 1px solid #D4D4D8; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 8px 20px">
+<div style="width: 28px; height: 28px; border-radius: 8px; background: #2563EB"></div>
+<span style="font-weight: 700; font-size: 17px">FinSight</span>
+<span style="font-size: 11px; font-weight: 600; color: #3F3F46; background: #E4E4E7; border-radius: 6px; padding: 2px 6px">Admin</span>
+</div>
+<a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: #EFF6FF; color: #1D4ED8; font-weight: 600; font-size: 14px; text-decoration: none">Overview</a>
+<a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #3F3F46; font-size: 14px; text-decoration: none">Validation</a>
+<a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #3F3F46; font-size: 14px; text-decoration: none">Sessions</a>
+<a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #3F3F46; font-size: 14px; text-decoration: none">Engine checks</a>
+<a href="#" style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 8px; color: #3F3F46; font-size: 14px; text-decoration: none">Compliance <span style="font-size: 11px; color: #52525B">Planned</span></a>
+<a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; color: #3F3F46; font-size: 14px; text-decoration: none">Settings</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; max-width: 1180px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">Overview</h1>
+<p style="margin: 0; font-size: 14px; color: #52525B">Week of [date] · validation and product health</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #A1A1AA; background: #FFFFFF; font: 500 14px Inter, sans-serif; color: #18181B">This week</button>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: #2563EB; font: 600 14px Inter, sans-serif; color: #FFFFFF">Export CSV</button>
+</div>
+</div>
+<div role="note" style="display: flex; gap: 10px; align-items: center; background: #FFFFFF; border: 1px solid #D4D4D8; border-radius: 12px; padding: 12px 16px; font-size: 13px; color: #3F3F46">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3F3F46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+Admins see anonymous counts only. No salaries, balances or transactions are shown, and raw statements are deleted after confirmation.
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+
+<div style="flex: 1 1 200px; background: #FFFFFF; border: 1px solid #D4D4D8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #52525B">Deposit page visitors</span>
+<span style="font-size: 30px; font-weight: 700">[N]</span>
+<span style="font-size: 12px; color: #52525B">This week</span>
+</div>
+
+<div style="flex: 1 1 200px; background: #FFFFFF; border: 1px solid #D4D4D8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #52525B">₹899 deposits paid</span>
+<span style="font-size: 30px; font-weight: 700">[N]</span>
+<span style="font-size: 12px; color: #52525B">Refundable</span>
+</div>
+
+<div style="flex: 1 1 200px; background: #FFFFFF; border: 1px solid #D4D4D8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #52525B">First statements uploaded</span>
+<span style="font-size: 30px; font-weight: 700">[N]</span>
+<span style="font-size: 12px; color: #52525B">Snapshots confirmed: [N]</span>
+</div>
+
+<div style="flex: 1 1 200px; background: #FFFFFF; border: 1px solid #D4D4D8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #52525B">Second-statement uploads</span>
+<span style="font-size: 30px; font-weight: 700">[N]</span>
+<span style="font-size: 12px; color: #52525B">Repeat payday use</span>
+</div>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<section style="flex: 1 1 360px; background: #FFFFFF; border: 1px solid #D4D4D8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Stop rule · first 20 users</h2>
+<span style="font-size: 12px; font-weight: 600; background: #E4E4E7; border-radius: 999px; padding: 4px 10px">[On track / Below]</span>
+</div>
+<div style="font-size: 14px; line-height: 20px; color: #3F3F46"><strong style="color: #18181B">[N] of 20</strong> uploaded a second statement. Need at least 5, or switch to a paid HR pilot.</div>
+<div style="position: relative; height: 12px; border-radius: 6px; background: #E4E4E7">
+<div style="width: 15%; height: 12px; border-radius: 6px; background: #2563EB"></div>
+<div style="position: absolute; left: 25%; top: -4px; width: 2px; height: 20px; background: #18181B"></div>
+</div>
+<div style="font-size: 12px; color: #52525B">Marker shows the threshold: 5 of 20</div>
+<div style="font-size: 13px; color: #52525B">Review date: 28 Dec 2026</div>
+</section>
+<section style="flex: 1 1 360px; background: #FFFFFF; border: 1px solid #D4D4D8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Engine and agent checks</h2>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid #F4F4F5">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Synthetic test cases correct</span><span style="font-size: 12px; color: #52525B">Target 8 of 10 by 21 Dec 2026</span></div>
+<span style="font-size: 12px; font-weight: 600; background: #F4F4F5; border: 1px solid #D4D4D8; border-radius: 999px; padding: 4px 10px; white-space: nowrap">[N] / 10</span>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid #F4F4F5">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Real Claude model tests</span><span style="font-size: 12px; color: #52525B">Intake Agent</span></div>
+<span style="font-size: 12px; font-weight: 600; background: #F4F4F5; border: 1px solid #D4D4D8; border-radius: 999px; padding: 4px 10px; white-space: nowrap">Pending</span>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid #F4F4F5">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Paused SIP handling</span><span style="font-size: 12px; color: #52525B">From code review</span></div>
+<span style="font-size: 12px; font-weight: 600; background: #F4F4F5; border: 1px solid #D4D4D8; border-radius: 999px; padding: 4px 10px; white-space: nowrap">Open issue</span>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid #F4F4F5">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Intake read failures</span><span style="font-size: 12px; color: #52525B">Unreadable PDFs this week</span></div>
+<span style="font-size: 12px; font-weight: 600; background: #F4F4F5; border: 1px solid #D4D4D8; border-radius: 999px; padding: 4px 10px; white-space: nowrap">[N]</span>
+</div>
+
+</section>
+</div>
+<section style="background: #FFFFFF; border: 1px solid #D4D4D8; border-radius: 14px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 16px 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Recent sessions (anonymous)</h2>
+<a href="#" style="font-size: 14px; font-weight: 500">View all</a>
+</div>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th scope="col" style="width: 18%">Session</th><th scope="col" style="width: 16%">Date</th><th scope="col" style="width: 16%">Statement uploaded</th><th scope="col" style="width: 16%">Snapshot confirmed</th><th scope="col" style="width: 18%">Raw statement deleted</th><th scope="col" style="width: 16%">Second upload</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500; font-family: ui-monospace, monospace">S-[id]</th><td>[date]</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row" style="font-weight: 500; font-family: ui-monospace, monospace">S-[id]</th><td>[date]</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Not yet</td></tr>
+<tr><th scope="row" style="font-weight: 500; font-family: ui-monospace, monospace">S-[id]</th><td>[date]</td><td>Yes</td><td>Cancelled</td><td>Yes</td><td>—</td></tr>
+<tr><th scope="row" style="font-weight: 500; font-family: ui-monospace, monospace">S-[id]</th><td>[date]</td><td>Failed to read</td><td>—</td><td>Yes</td><td>—</td></tr>
+<tr><th scope="row" style="font-weight: 500; font-family: ui-monospace, monospace">S-[id]</th><td>[date]</td><td>Yes</td><td>Pending</td><td>Pending</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>

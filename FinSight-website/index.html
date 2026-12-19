@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight</title>
+<meta name="claude:search" content="Showcase website for FinSight, a student-built AI agent that turns a small business's bank transactions into a checked monthly cash brief. Visitors see a rotating 3D bar-stack hero, a step-by-step diagram of how the agent works, a live sandbox on synthetic data, testing and limits, team details with a QR code, and a sign-in page. White, emerald and pale pink, like a product launch page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: pharmacy-label system. White ground, flat emerald + pale pink blocks, black ink. Night: #04140d. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0a0a0a,#eafff5);--mut:light-dark(#3b4842,#a9c9bb);--card:light-dark(#f3f8f5,#0a2219);--line:light-dark(#0a0a0a1f,#eafff526);--em:#00a86b;--pk:#ffd6e0;--blk:#0a0a0a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .5em}h1{font-size:clamp(36px,5.2vw,56px);letter-spacing:-.02em}h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.015em}h3{font-size:20px;line-height:1.2}
+p{max-width:68ch}a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:3px}
+.note{font-size:13px;color:var(--mut)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--em);box-shadow:8px 8px 0 -2px var(--pk)}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+#who{flex:none;font-size:14px}
+@media(max-width:820px){header .wrap{flex-wrap:wrap;gap:0 12px;padding-top:6px}nav{order:3;width:100%;margin:0 -8px 6px}#who{margin-left:auto}}
+</style>
+<header><div class="wrap">
+  <a class="logo" href="#overview"><i></i>FinSight</a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a><a href="#how">How it works</a><a href="#try">Try it</a><a href="#trust">Testing and limits</a><a href="#team">Team</a>
+  </nav>
+  <div id="who"><a class="btn ghost" style="min-height:40px;padding:0 16px" href="#login">Sign in</a></div>
+</div></header>
+
+<main>
+<!-- ============ OVERVIEW (advertise) ============ -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:24px;min-height:min(78vh,720px);padding-block:32px}
+.hero .lead{font-size:clamp(18px,1.6vw,21px);color:var(--mut);margin:0 0 24px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}.meta span{padding:6px 12px;border-radius:8px;background:var(--card);font-weight:600;font-size:14px}
+.stage{position:relative;aspect-ratio:1/.9;border-radius:28px;background:var(--pk);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .tag{position:absolute;left:18px;bottom:16px;right:18px;font-size:13px;color:#0a0a0a;display:flex;gap:14px;flex-wrap:wrap}
+.stage .tag b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.fallback{position:absolute;inset:0;display:none;align-items:end;justify-content:center;gap:14px;padding:18% 16% 22%}.fallback i{flex:1;background:var(--em);border-radius:10px}
+.shot{background:var(--em);color:#0a0a0a}
+.shot .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px;align-items:center;padding-block:56px}
+.app{background:#fff;color:#0a0a0a;border-radius:20px;padding:22px;box-shadow:0 30px 60px -30px #04140d99;transform:perspective(1400px) rotateY(-8deg) rotateX(4deg)}
+.app .bar{display:flex;gap:6px;margin-bottom:14px}.app .bar i{width:10px;height:10px;border-radius:50%;background:#0a0a0a22}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.kpis div{background:#f3f8f5;border-radius:12px;padding:10px 12px}.kpis small{display:block;font-size:13px;color:#3b4842}.kpis strong{font-size:clamp(16px,2vw,22px)}
+.flag{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#ffd6e0;margin-top:8px;font-size:14px}
+@media(max-width:860px){.hero,.shot .wrap{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.app{transform:none}}
+</style>
+<section id="overview" data-view>
+  <div class="wrap hero">
+    <div>
+      <h1>FinSight reads a month of bank transactions and hands the owner a checked cash brief.</h1>
+      <p class="lead">An AI agent for small-business owners who have no finance team: it sorts every transaction, flags anything odd, projects next month's cash, and waits for the owner to approve before anything is final.</p>
+      <div class="meta"><span id="m-team">Team FinSight</span><span id="m-booth">Booth B-12</span></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn" href="#try">Try it</a><a class="btn ghost" href="#how">How it works</a>
+      </div>
+      <p class="note" style="margin-top:18px">Team name and booth number are placeholders. Edit them in CONFIG at the top of the script.</p>
+    </div>
+    <div class="stage" aria-label="3D model: stacks of ledger sheets rising as a bar chart, with transactions flowing through a review ring; one stack is pink, marking a flagged week">
+      <canvas id="scene"></canvas>
+      <div class="fallback" id="fb"><i style="height:40%"></i><i style="height:58%"></i><i style="height:48%;background:#0a0a0a"></i><i style="height:78%"></i><i style="height:100%"></i></div>
+      <div class="tag"><span><b style="background:#00a86b"></b>A week of cash, sorted</span><span><b style="background:#fff;border:1px solid #0a0a0a"></b>Flagged for review</span><span><b style="background:#0a0a0a;border-radius:50%"></b>Transactions entering the check</span></div>
+    </div>
+  </div>
+  <div class="shot"><div class="wrap">
+    <div>
+      <h2>What the owner gets on the 1st of the month</h2>
+      <p>One page: money in, money out, what changed, what looks wrong and what next month probably holds. Every flagged item waits for a human yes or no.</p>
+      <a class="btn" style="background:#0a0a0a;color:#fff;border-color:#0a0a0a" href="#try">Run it on sample data</a>
+    </div>
+    <figure class="app" style="margin:0">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <strong>November brief, Bloom &amp; Brew Café</strong>
+      <div class="kpis" id="shotK"></div>
+      <div id="shotF"></div>
+      <figcaption class="note" style="color:#3b4842;margin-top:12px">Product screenshot, computed live by the sandbox agent on synthetic data.</figcaption>
+    </figure>
+  </div></div>
+</section>
+
+<!-- ============ HOW IT WORKS (educate) ============ -->
+<style>
+.band{padding-block:56px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}.big div{border-radius:18px;padding:18px;background:var(--card)}.big strong{display:block;font-size:clamp(36px,5vw,56px);line-height:1;color:var(--em)}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;counter-reset:s;margin-top:28px}
+.flow li{list-style:none;position:relative;background:var(--card);border-radius:18px;padding:16px 14px 18px;border:2px solid transparent}
+.flow li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;margin-bottom:10px}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-9px;top:30px;width:8px;height:2px;background:var(--ink)}
+.flow li.h{background:var(--pk);color:#0a0a0a}.flow li.h::before{background:#0a0a0a;color:var(--pk)}
+.flow b{display:block;line-height:1.2;margin-bottom:6px}.flow small{display:block;font-size:14px;line-height:1.4}.flow code{font-size:13px;opacity:.75}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.tools ul{margin:0;padding:0;list-style:none}.tools li{padding:12px 0;border-top:1px solid var(--line)}
+.approve{background:var(--pk);color:#0a0a0a}
+.approve .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow li::after{display:none}}
+@media(max-width:760px){.task,.tools,.approve .wrap{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how" data-view hidden>
+  <div class="wrap band">
+    <div class="task">
+      <div>
+        <h2>The job: close the month's books for a business that has no accountant on staff</h2>
+        <p>Every month a café owner or a small studio downloads a bank statement and tries to answer three questions: where did the money go, is anything wrong, and will we have enough next month? Done by hand, that takes an evening and things slip through, like a supplier charging twice. FinSight does the sorting and checking, then writes the answer in plain language for the owner to approve.</p>
+      </div>
+      <div class="big">
+        <div><strong>6</strong>steps, each one a tool the agent calls</div>
+        <div><strong>2</strong>points where a person must say yes</div>
+        <div><strong>0</strong>payments it can make. It only reads.</div>
+      </div>
+    </div>
+    <ol class="flow" style="padding:0">
+      <li><b>Read the statement</b><small>Checks each row has a date and an amount, and hides anything that looks like an account number.</small><code>csv_reader</code></li>
+      <li><b>Sort each payment</b><small>Puts every line in a bucket: sales, stock, wages, rent, bills, software, ads, fees.</small><code>classifier</code></li>
+      <li><b>Look for trouble</b><small>Double charges, unusually big bills, and large payments to someone it doesn't recognise.</small><code>anomaly_check</code></li>
+      <li class="h"><b>Owner reviews flags</b><small>Anything flagged is held until a person confirms or corrects it.</small><code>human checkpoint 1</code></li>
+      <li><b>Project next month</b><small>Uses this month's daily average to estimate the balance in 30 days.</small><code>cash_forecast</code></li>
+      <li class="h"><b>Owner approves the brief</b><small>The written brief is a draft until the owner approves it or sends it back.</small><code>human checkpoint 2</code></li>
+    </ol>
+  </div>
+  <div class="wrap band" style="padding-top:0">
+    <div class="tools">
+      <div><h3>Data it uses</h3><ul>
+        <li><b>Bank statement export</b> (CSV with date, description, amount), uploaded by the owner</li>
+        <li><b>Opening balance</b> for the month</li>
+        <li><b>The owner's past corrections</b>, so a payee labelled once stays labelled</li>
+      </ul></div>
+      <div><h3>What it can never touch</h3><ul>
+        <li>No bank login and no stored passwords</li>
+        <li>No payments, transfers or changes to the account</li>
+        <li>No advice on investments, loans or tax filing</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="approve"><div class="wrap band">
+    <h2>Where a person has to approve</h2>
+    <div>
+      <p><b>Checkpoint 1, flagged items.</b> If FinSight sees a possible double charge, a bill three times bigger than usual, or a large payment to an unknown name, it stops and asks. The owner marks each one as fine, an error to chase, or a new label.</p>
+      <p><b>Checkpoint 2, the brief.</b> Nothing is saved, shared or sent to an accountant until the owner presses Approve. Send back keeps it as a draft with the owner's note.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ TRY IT (advertise + educate) ============ -->
+<style>
+.warn{display:flex;gap:12px;align-items:flex-start;background:var(--pk);color:#0a0a0a;border-radius:16px;padding:14px 18px;font-weight:500}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.panel{background:var(--card);border-radius:20px;padding:20px}
+.panel h3{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+.steps{list-style:none;margin:0;padding:0}.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.steps li i{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);margin-top:1px}.steps li.run i{border-color:var(--em);border-top-color:transparent;animation:spin .8s linear infinite}.steps li.done i{background:var(--em);border-color:var(--em)}.steps li.hold i{background:var(--pk);border-color:#0a0a0a}
+.steps small{display:block;color:var(--mut);font-size:13px}.steps em{font-style:normal;font-size:13px;color:var(--mut)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lab{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;margin-top:16px}
+label{font-weight:600;font-size:14px;display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:220px;font:13px/1.5 ui-monospace,Menlo,monospace}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--pk);color:#0a0a0a}
+.brief p{margin:.4em 0}.rowbar{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:6px 0}.rowbar div{height:12px;border-radius:6px;background:var(--em)}
+.gate{text-align:center;padding:40px 20px}
+.err{color:#c4002b;font-weight:600}
+@media(max-width:900px){.cols,.lab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+<section id="try" data-view hidden>
+  <div class="wrap band">
+    <h2>Watch it work, then run it yourself</h2>
+    <div class="warn" role="note"><span aria-hidden="true">●</span><span>Everything here is synthetic data for two made-up businesses. Do not paste a real bank statement, account number, card number or password.</span></div>
+
+    <h3 style="margin-top:36px">A real example run</h3>
+    <p class="note" style="margin-top:-4px">Bloom &amp; Brew Café, November 2026, synthetic. This run is computed by the same agent code you can try below, every time the page loads.</p>
+    <div class="cols">
+      <div class="panel"><h3>Input</h3><div class="scroll"><table id="exIn"></table></div><p class="note" id="exInN"></p></div>
+      <div class="panel"><h3>Agent steps</h3><ul class="steps" id="exSteps"></ul></div>
+      <div class="panel brief"><h3>Output</h3><div id="exOut"></div></div>
+    </div>
+
+    <h3 style="margin-top:44px">Live sandbox</h3>
+    <div id="gate" class="panel gate">
+      <h3>Sign in to run the sandbox</h3>
+      <p style="margin:0 auto 18px">The sandbox is open to signed-in visitors so runs can be tied to a person during the fair.</p>
+      <a class="btn" href="#login">Sign in or create an account</a>
+    </div>
+    <div id="lab" hidden>
+      <div class="lab">
+        <form class="panel" id="runForm">
+          <label for="ds">Sample business</label>
+          <select id="ds"></select>
+          <label for="open">Opening balance (₹)</label>
+          <input id="open" type="number" inputmode="numeric" min="0" step="1">
+          <label for="csv">Transactions (CSV: date, description, amount). Edit freely, synthetic only.</label>
+          <textarea id="csv" spellcheck="false"></textarea>
+          <p id="inErr" class="err" role="alert"></p>
+          <button class="btn" type="submit" id="runBtn">Run FinSight</button>
+        </form>
+        <div class="panel">
+          <h3>Agent steps</h3><ul class="steps" id="liveSteps"><li><i></i><span>Press Run to start.</span></li></ul>
+          <div id="liveOut" class="brief" style="margin-top:18px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTING AND LIMITS (trust) ============ -->
+<style>
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 8px}
+.metrics div{background:var(--card);border-radius:18px;padding:18px}.metrics strong{display:block;font-size:clamp(32px,4vw,48px);line-height:1}.metrics small{display:block;margin-top:8px;font-size:14px;color:var(--mut)}
+.meter{height:8px;border-radius:4px;background:var(--line);margin-top:12px;overflow:hidden}.meter i{display:block;height:100%;background:var(--em)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:40px}
+.two ul{padding-left:1.1em;margin:0}.two li{margin:0 0 10px}
+.disc{margin-top:40px;background:var(--ink);color:var(--bg);border-radius:20px;padding:22px 24px}
+@media(max-width:860px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="trust" data-view hidden>
+  <div class="wrap band">
+    <h2 id="trustH">How we tested it, and where it still gets things wrong</h2>
+    <p>We hand-labelled every transaction in both sample businesses with the right category and whether it should be flagged, then ran the agent against those labels. The numbers below are recalculated in your browser each time this page loads, so they always match the code you can try.</p>
+    <div class="metrics" id="mx"></div>
+    <p class="note">Test set: <span id="mxN"></span> synthetic transactions across 2 businesses. Speed is measured on your device. Cost is ₹0 because the sandbox agent runs in your browser with no paid model calls. A version that calls a hosted model would need its own cost per run measured and shown here.</p>
+
+    <div class="two">
+      <div><h3>What it gets wrong</h3><ul id="misses"></ul></div>
+      <div><h3>Controls and limits</h3><ul>
+        <li><b>Read-only.</b> It has no bank login and no tool that moves money.</li>
+        <li><b>Two human checkpoints.</b> Flags and the final brief both need a person's decision.</li>
+        <li><b>Hides account-like numbers.</b> Any run of 9 or more digits in a description is masked before processing.</li>
+        <li><b>Size cap.</b> 500 rows per run. Bad dates or amounts stop the run with a clear error.</li>
+        <li><b>Stays in the browser.</b> In this sandbox, transactions are never uploaded anywhere.</li>
+        <li><b>Projection, not a promise.</b> The 30-day figure is a straight-line average and ignores seasonality.</li>
+      </ul></div>
+    </div>
+    <div class="disc"><b>Not financial advice.</b> FinSight is a student project built for a class. Its output is an estimate to help a person look at their own numbers; it is not accounting, tax, legal or investment advice. Check anything important with a qualified professional.</div>
+  </div>
+</section>
+
+<!-- ============ TEAM ============ -->
+<style>
+.team{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:start}
+.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.people div{background:var(--card);border-radius:16px;padding:16px}.people small{display:block;color:var(--mut)}
+.links{list-style:none;padding:0;margin:20px 0 0}.links li{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.qr{background:var(--em);color:#0a0a0a;border-radius:24px;padding:24px;text-align:center}
+#qr{display:inline-grid;background:#fff;padding:14px;border-radius:16px}#qr img,#qr canvas{display:block;width:200px;height:200px}
+@media(max-width:820px){.team{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="team" data-view hidden>
+  <div class="wrap band team">
+    <div>
+      <h2 id="tName">Team FinSight</h2>
+      <p>Built for the class Reimagining Finance with Agentic AI.</p>
+      <div class="people" id="people"></div>
+      <ul class="links" id="links"></ul>
+      <p class="note">Names and links are placeholders until the team fills in CONFIG.</p>
+    </div>
+    <div class="qr">
+      <h3>Scan to open this site</h3>
+      <div id="qr" role="img" aria-label="QR code for this website"></div>
+      <p style="font-size:14px;margin:12px auto;overflow-wrap:anywhere" id="qrUrl"></p>
+      <button class="btn" style="background:#0a0a0a;color:#fff;border-color:#0a0a0a" id="copyUrl" type="button">Copy link</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOGIN ============ -->
+<style>
+#login{background:var(--em);min-height:calc(100vh - 64px)}
+.auth{max-width:440px;margin:0 auto;padding:56px 0}
+.auth form{background:var(--bg);border-radius:24px;padding:28px;box-shadow:0 30px 60px -30px #04140d99}
+.auth .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.auth .row .btn{flex:1}
+.linkbtn{background:none;border:0;padding:12px 0;font:600 15px inherit;font-family:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+#authMsg{min-height:1.5em}
+</style>
+<section id="login" data-view hidden>
+  <div class="wrap"><div class="auth">
+    <form id="authForm" novalidate>
+      <h2 style="font-size:34px">Sign in to FinSight</h2>
+      <p class="note" id="authMode"></p>
+      <div id="authFields">
+        <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+        <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6">
+        <div class="row"><button class="btn" name="a" value="in">Sign in</button><button class="btn ghost" name="a" value="up">Create account</button></div>
+        <button class="linkbtn" name="a" value="link">Email me a sign-in link instead</button>
+      </div>
+      <div id="authDone" hidden><p id="authWho"></p><div class="row"><a class="btn" href="#try">Go to the sandbox</a><button class="btn ghost" name="a" value="out">Sign out</button></div></div>
+      <div id="previewBox" hidden><button class="btn ghost" style="width:100%;margin-top:14px" name="a" value="preview">Continue in preview mode</button></div>
+      <p id="authMsg" role="status"></p>
+    </form>
+  </div></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+// ===== CONFIG: the only block the team needs to edit =====
+const CONFIG={
+  supabaseUrl:'',        // e.g. https://abcd1234.supabase.co
+  supabaseAnonKey:'',    // Project Settings > API > anon public key (safe to ship in the browser)
+  siteUrl:'',            // the deployed URL; QR code and email links use it. Blank = current page.
+  team:'Team FinSight', booth:'Booth B-12',
+  members:[['Member one','Agent and prompts'],['Member two','Data and testing'],['Member three','Website and 3D'],['Member four','Pitch and poster']],
+  repo:'https://github.com/your-team/finsight', slides:'https://example.com/finsight-slides', email:'team-finsight@example.com'
+};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
+const sleep=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms));
+const site=(CONFIG.siteUrl||location.href.split('#')[0]);
+
+// ===== Synthetic data, hand-labelled: [date, description, amount, true category, should flag] =====
+const SAMPLES=[
+ {name:'Bloom & Brew Café, Bengaluru (Nov 2026)',open:420000,rows:[
+  ['2026-11-01','RAZORPAY SETTLEMENT',38450,'Revenue',0],['2026-11-01','METRO CASH & CARRY',-18200,'Cost of goods',0],['2026-11-02','UPI SALE BATCH',12900,'Revenue',0],
+  ['2026-11-03','NANDINI DAIRY',-6400,'Cost of goods',0],['2026-11-03','BLUE TOKAI ROASTERS',-14800,'Cost of goods',0],['2026-11-05','RENT - LANDLORD R KUMAR',-85000,'Rent',0],
+  ['2026-11-05','BESCOM ELECTRICITY',-11250,'Utilities',0],['2026-11-06','RAZORPAY SETTLEMENT',41200,'Revenue',0],['2026-11-07','GOOGLE ADS',-6000,'Marketing',0],
+  ['2026-11-08','SWIGGY PAYOUT',22600,'Revenue',0],['2026-11-09','NANDINI DAIRY',-6100,'Cost of goods',0],['2026-11-10','PETPOOJA POS SUBSCRIPTION',-2499,'Software',0],
+  ['2026-11-11','AMAZON BUSINESS CUPS AND LIDS',-9300,'Cost of goods',0],['2026-11-12','RAZORPAY SETTLEMENT',39800,'Revenue',0],['2026-11-13','BLUE TOKAI ROASTERS',-14800,'Cost of goods',0],
+  ['2026-11-14','ACT FIBERNET',-1499,'Utilities',0],['2026-11-15','PAYROLL NOV FIRST HALF',-96000,'Payroll',0],['2026-11-16','UPI SALE BATCH',15300,'Revenue',0],
+  ['2026-11-17','NANDINI DAIRY',-6300,'Cost of goods',0],['2026-11-18','METRO CASH & CARRY',-61500,'Cost of goods',1],['2026-11-19','BANK CHARGES',-590,'Fees',0],
+  ['2026-11-20','RAZORPAY SETTLEMENT',40150,'Revenue',0],['2026-11-21','GOOGLE ADS',-6000,'Marketing',0],['2026-11-21','GOOGLE ADS',-6000,'Marketing',1],
+  ['2026-11-23','NANDINI DAIRY',-6200,'Cost of goods',0],['2026-11-24','BLUE TOKAI ROASTERS',-15100,'Cost of goods',0],['2026-11-25','TRANSFER TO S MEHTA',-48000,'Other',1],
+  ['2026-11-27','RAZORPAY SETTLEMENT',43600,'Revenue',0],['2026-11-28','SWIGGY PAYOUT',24100,'Revenue',0],['2026-11-30','PAYROLL NOV SECOND HALF',-96000,'Payroll',0],
+  ['2026-11-30','GST LATE FEE',-1000,'Fees',1]]},
+ {name:'Studio Kiln design studio, Pune (Nov 2026)',open:260000,rows:[
+  ['2026-11-02','CLIENT PAYMENT ARORA FOODS',120000,'Revenue',0],['2026-11-03','FIGMA',-3900,'Software',0],['2026-11-03','ADOBE CREATIVE CLOUD',-5200,'Software',0],
+  ['2026-11-05','OFFICE RENT WEWORK',-42000,'Rent',0],['2026-11-06','ZOHO BOOKS',-1800,'Software',0],['2026-11-08','INVOICE PAID HALDIRAM DESIGN',85000,'Revenue',0],
+  ['2026-11-10','META ADS',-12000,'Marketing',0],['2026-11-12','ACT FIBERNET',-1999,'Utilities',0],['2026-11-14','NOTION',-1600,'Software',0],
+  ['2026-11-15','SALARY TRANSFER NOV',-180000,'Payroll',0],['2026-11-18','ADOBE CREATIVE CLOUD',-5200,'Software',1],['2026-11-20','FIGMA',-9800,'Software',0],
+  ['2026-11-22','CLIENT PAYMENT KAVYA HOMES',64000,'Revenue',0],['2026-11-24','FREELANCER A IYER',-35000,'Other',0],['2026-11-26','HDFC CARD INTEREST',-2300,'Fees',0],
+  ['2026-11-28','WEWORK MEETING ROOMS',-4500,'Rent',0],['2026-11-30','CLIENT PAYMENT ARORA FOODS',120000,'Revenue',0]]}
+];
+
+// ===== The agent: six tools =====
+const RULES=[[/RAZORPAY|UPI SALE|POS SETTLE|CLIENT PAYMENT|INVOICE PAID/,'Revenue'],[/PAYROLL|SALARY/,'Payroll'],[/\bRENT\b|LANDLORD/,'Rent'],
+ [/BESCOM|BWSSB|ELECTRIC|WATER|FIBERNET|INTERNET/,'Utilities'],[/WORKSPACE|ADOBE|NOTION|ZOHO|FIGMA|PETPOOJA/,'Software'],[/\bADS\b|INSTAGRAM/,'Marketing'],
+ [/FEE|CHARGES|INTEREST/,'Fees'],[/METRO CASH|DAIRY|ROASTER|BAKERY|HYPERPURE|MILK/,'Cost of goods']];
+const classify=d=>{const u=d.toUpperCase();for(const[r,c]of RULES)if(r.test(u))return c;return 'Other'};
+
+function readCsv(text){ // tool 1: validate, mask account-like numbers
+  const rows=[],errors=[];let masked=0;
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(lines[0]&&/date/i.test(lines[0]))lines.shift();
+  if(lines.length>500)errors.push(`That's ${lines.length} rows; the limit is 500.`);
+  lines.slice(0,500).forEach((l,i)=>{
+    const p=l.split(','),date=p[0]?.trim(),amt=Number(p.at(-1)?.replace(/[₹\s]/g,'')),desc=p.slice(1,-1).join(',').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(Date.parse(date)))return errors.push(`Row ${i+1}: date must look like 2026-11-05.`);
+    if(!desc||!Number.isFinite(amt))return errors.push(`Row ${i+1}: needs a description and a number amount.`);
+    const clean=desc.replace(/\d{9,}/g,m=>(masked++,'••••'+m.slice(-4)));
+    rows.push({date,desc:clean,amt});
+  });
+  return {rows,errors,masked};
+}
+function sortAll(rows){rows.forEach(r=>r.cat=classify(r.desc));return rows} // tool 2
+function findFlags(rows){ // tool 3
+  const seen=new Set(),by={};
+  rows.forEach(r=>{if(r.amt<0)(by[r.cat]??=[]).push(-r.amt)});
+  const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+  rows.forEach(r=>{
+    const k=r.date+'|'+r.desc+'|'+r.amt;
+    if(seen.has(k))r.flag='Possible double charge';
+    else if(r.amt<0&&r.cat!=='Other'&&by[r.cat].length>=3&&-r.amt>3*med(by[r.cat]))r.flag=`About ${Math.round(-r.amt/med(by[r.cat]))}× the usual ${r.cat.toLowerCase()} bill`;
+    else if(r.cat==='Other'&&Math.abs(r.amt)>=5000)r.flag='Large amount, unknown payee';
+    seen.add(k);
+  });
+  return rows.filter(r=>r.flag);
+}
+function forecast(rows,open){ // tool 5
+  const t=rows.map(r=>Date.parse(r.date)),days=(Math.max(...t)-Math.min(...t))/864e5+1;
+  const inflow=rows.filter(r=>r.amt>0).reduce((s,r)=>s+r.amt,0),out=rows.filter(r=>r.amt<0).reduce((s,r)=>s-r.amt,0),net=inflow-out,close=open+net;
+  return {inflow,out,net,close,next:close+net/days*30,days};
+}
+function costsBy(rows){const c={};rows.forEach(r=>{if(r.amt<0)c[r.cat]=(c[r.cat]||0)-r.amt});return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function runAgent(text,open){const read=readCsv(text);if(read.errors.length||!read.rows.length)return {read};const rows=sortAll(read.rows),flags=findFlags(rows);return {read,rows,flags,fc:forecast(rows,open),costs:costsBy(rows)}}
+
+// self-checks
+console.assert(classify('PAYROLL NOV')==='Payroll'&&classify('GOOGLE ADS')==='Marketing'&&classify('SWIGGY PAYOUT')==='Other','classifier');
+{const r=runAgent(toCsv(SAMPLES[0].rows),0);console.assert(r.flags.some(f=>f.flag==='Possible double charge')&&r.flags.some(f=>/usual/.test(f.flag)),'flags');console.assert(readCsv('2026-11-01,ACC 123456789012,-5').rows[0].desc==='ACC ••••9012','mask')}
+function toCsv(rows){return 'date,description,amount\n'+rows.map(r=>`${r[0]},${r[1]},${r[2]}`).join('\n')}
+
+// ===== Rendering =====
+const STEPS=[['Read the statement','csv_reader'],['Sort each payment','classifier'],['Look for trouble','anomaly_check'],['Owner reviews flags','human checkpoint 1'],['Project next month','cash_forecast'],['Owner approves the brief','human checkpoint 2']];
+function stepDetail(i,r){return [
+  `${r.rows.length} rows read${r.read.masked?`, ${r.read.masked} account-like number(s) hidden`:''}`,
+  `${new Set(r.rows.map(x=>x.cat)).size} categories; ${r.rows.filter(x=>x.cat==='Other').length} left as Other`,
+  `${r.flags.length} item(s) flagged`,
+  r.flags.length?`Held for review: ${r.flags.length}`:'Nothing to review',
+  `Projected balance in 30 days: ${inr(r.fc.next)}`,
+  'Draft ready, waiting for approval'][i]}
+function briefHtml(r,live){
+  const f=r.fc,max=r.costs[0]?.[1]||1;
+  return `<p><b>Net cash ${f.net>=0?'up':'down'} ${inr(Math.abs(f.net))}</b> this month. Closing balance ${inr(f.close)}.</p>
+  <p>In ${inr(f.inflow)} · Out ${inr(f.out)}</p>
+  <p style="margin-top:14px"><b>Where the money went</b></p>
+  ${r.costs.slice(0,4).map(([c,v])=>`<div class="rowbar"><span>${esc(c)}</span><div style="width:${(v/max*100).toFixed(1)}%"></div><span>${inr(v)}</span></div>`).join('')}
+  <p style="margin-top:14px"><b>Needs your review</b></p>
+  ${r.flags.length?r.flags.map((x,i)=>`<div class="flag" style="color:#0a0a0a"><span>${esc(x.date.slice(5))} ${esc(x.desc)}<br><small>${esc(x.flag)}</small></span><span style="text-align:right">${inr(x.amt)}${live?`<br><select aria-label="Decision for ${esc(x.desc)}" data-f="${i}" style="margin-top:6px;padding:6px;font-size:14px;border-radius:8px"><option>Decide…</option><option>Fine</option><option>Chase as error</option><option>Relabel</option></select>`:''}</span></div>`).join(''):'<p>Nothing flagged.</p>'}
+  <p style="margin-top:14px"><b>Next 30 days</b> If this month repeats, the balance will be about ${inr(f.next)}.${f.next<f.out?' <span class="pill">Less than one month of costs</span>':''}</p>
+  ${live?`<div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" type="button" id="approve">Approve brief</button><button class="btn ghost" type="button" id="sendback">Send back</button></div><p id="apMsg" role="status"></p>`:'<p class="note">Status: draft, waiting for the owner to approve.</p>'}`;
+}
+function stepsHtml(r,upto){return STEPS.map(([n,t],i)=>`<li class="${i<upto?(i===3||i===5?'hold':'done'):i===upto?'run':''}"><i></i><span>${n}<small>${i<upto?esc(stepDetail(i,r)):t}</small></span><em>${t}</em></li>`).join('')}
+
+// Example run (static, computed at load)
+const ex=runAgent(toCsv(SAMPLES[0].rows),SAMPLES[0].open);
+$('#exIn').innerHTML='<tr><th>Date</th><th>Description</th><th class="n">₹</th></tr>'+ex.rows.slice(0,7).map(r=>`<tr><td>${r.date.slice(5)}</td><td>${esc(r.desc)}</td><td class="n">${r.amt.toLocaleString('en-IN')}</td></tr>`).join('');
+$('#exInN').textContent=`Showing 7 of ${ex.rows.length} rows. Opening balance ${inr(SAMPLES[0].open)}.`;
+$('#exSteps').innerHTML=stepsHtml(ex,6);
+$('#exOut').innerHTML=briefHtml(ex,false);
+$('#shotK').innerHTML=[['Money in',ex.fc.inflow],['Money out',ex.fc.out],['In 30 days',ex.fc.next]].map(([a,b])=>`<div><small>${a}</small><strong>${inr(b)}</strong></div>`).join('');
+$('#shotF').innerHTML=ex.flags.slice(0,2).map(x=>`<div class="flag"><span>${esc(x.desc)}<br><small>${esc(x.flag)}</small></span><b>${inr(x.amt)}</b></div>`).join('')+`<p style="font-size:13px;margin:8px 0 0">+ ${ex.flags.length-2} more waiting for review</p>`;
+
+// Live sandbox
+$('#ds').innerHTML=SAMPLES.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
+const loadSample=()=>{const s=SAMPLES[+$('#ds').value];$('#csv').value=toCsv(s.rows);$('#open').value=s.open};
+$('#ds').addEventListener('change',loadSample);loadSample();
+$('#runForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#inErr').textContent='';$('#liveOut').innerHTML='';
+  const open=Number($('#open').value);
+  if(!Number.isFinite(open)||open<0){$('#inErr').textContent='Opening balance must be a number of 0 or more.';return}
+  const r=runAgent($('#csv').value,open);
+  if(!r.rows){$('#inErr').textContent=r.read.errors.slice(0,3).join(' ')||'Add at least one row.';return}
+  $('#runBtn').disabled=true;
+  for(let i=0;i<=6;i++){$('#liveSteps').innerHTML=stepsHtml(r,i);await sleep(i===3?900:520)}
+  $('#liveOut').innerHTML=briefHtml(r,true);$('#runBtn').disabled=false;
+  const pending=()=>[...document.querySelectorAll('#liveOut select')].filter(s=>s.selectedIndex===0).length;
+  $('#approve').onclick=()=>{const p=pending();$('#apMsg').textContent=p?`Decide the ${p} flagged item(s) first. That is checkpoint 1.`:`Approved by ${user?.email||'you'} at ${new Date().toLocaleTimeString()}. In the full product this is when the brief is saved.`};
+  $('#sendback').onclick=()=>{$('#apMsg').textContent='Sent back. The brief stays a draft.'};
+});
+
+// Trust: evaluate against hand labels
+{
+  let n=0,ok=0,tp=0,fp=0,fn=0;const miss=[];
+  SAMPLES.forEach(s=>{const r=runAgent(toCsv(s.rows),s.open);r.rows.forEach((x,i)=>{const[, ,,cat,bad]=s.rows[i];n++;
+    if(x.cat===cat)ok++;else miss.push(`Filed “${x.desc}” as ${x.cat}; the right answer is ${cat}.`);
+    if(x.flag&&bad)tp++;else if(x.flag){fp++;miss.push(`Flagged “${x.desc}” (${x.flag.toLowerCase()}) when it was fine.`)}else if(bad){fn++;miss.push(`Missed “${x.desc}” on ${x.date}, which a person would want to see.`)}})});
+  const t0=performance.now();for(let k=0;k<50;k++)SAMPLES.forEach(s=>runAgent(toCsv(s.rows),s.open));const ms=(performance.now()-t0)/100;
+  const pct=x=>Math.round(x*100);
+  $('#mx').innerHTML=[[pct(ok/n)+'%','of transactions sorted into the right category',ok/n],[pct(tp/(tp+fp))+'%','of flags were real problems (precision)',tp/(tp+fp)],[pct(tp/(tp+fn))+'%','of real problems were flagged (recall)',tp/(tp+fn)],[ms<1?'<1 ms':ms.toFixed(1)+' ms','per business-month on this device, cost ₹0',null]]
+    .map(([a,b,v])=>`<div><strong>${a}</strong><small>${b}</small>${v==null?'':`<div class="meter"><i style="width:${v*100}%"></i></div>`}</div>`).join('');
+  $('#mxN').textContent=n;
+  $('#misses').innerHTML=[...new Set(miss)].map(m=>`<li>${esc(m)}</li>`).join('')+'<li>Payees it has never seen (food-delivery payouts, a freelancer) go to Other until the owner labels them once.</li><li>The same subscription charged twice on different dates slips past the double-charge check, which only matches the same day.</li>';
+}
+
+// Team + QR
+$('#m-team').textContent=$('#tName').textContent=CONFIG.team;$('#m-booth').textContent=CONFIG.booth;
+$('#people').innerHTML=CONFIG.members.map(([n,r])=>`<div><b>${esc(n)}</b><small>${esc(r)}</small></div>`).join('');
+$('#links').innerHTML=[['Code repository',CONFIG.repo],['Slides and poster',CONFIG.slides]].map(([a,u])=>`<li><span>${a}</span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,''))}</a></li>`).join('')+`<li><span>Contact</span><a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a></li>`;
+$('#qrUrl').textContent=site;
+try{new QRCode($('#qr'),{text:site,width:400,height:400,colorDark:'#0a0a0a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){$('#qr').textContent='QR code could not load.'}
+$('#copyUrl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(site);$('#copyUrl').textContent='Copied'}catch{$('#copyUrl').textContent='Select the link above to copy'}});
+
+// ===== Auth (Supabase) =====
+let sb=null,user=null;
+const configured=!!(CONFIG.supabaseUrl&&CONFIG.supabaseAnonKey);
+const msg=t=>$('#authMsg').textContent=t;
+function renderAuth(){
+  $('#who').innerHTML=user?`<button class="btn ghost" style="min-height:40px;padding:0 16px" type="button" id="hdrOut" title="Sign out">${esc(user.email)} · Sign out</button>`:'<a class="btn ghost" style="min-height:40px;padding:0 16px" href="#login">Sign in</a>';
+  $('#hdrOut')?.addEventListener('click',signOut);
+  $('#authFields').hidden=!!user;$('#authDone').hidden=!user;$('#authWho').textContent=user?`Signed in as ${user.email}.`:'';
+  $('#previewBox').hidden=configured||!!user;
+  $('#authMode').textContent=configured?'Secured by Supabase Auth. Use any email you can open; no bank details needed.':'Supabase keys are not set yet, so sign-in is off. Add them in CONFIG, or continue in preview mode to try the sandbox.';
+  $('#gate').hidden=!!user;$('#lab').hidden=!user;
+}
+async function signOut(){if(sb)await sb.auth.signOut().catch(()=>{});user=null;renderAuth();msg('Signed out.')}
+if(configured&&window.supabase){
+  sb=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseAnonKey);
+  sb.auth.getSession().then(({data})=>{user=data.session?.user||null;renderAuth()});
+  sb.auth.onAuthStateChange((ev,s)=>{user=s?.user||null;renderAuth();if(ev==='SIGNED_IN'&&!['#login','#try'].includes(location.hash))location.hash='try'});
+}
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();const a=e.submitter?.value,email=$('#email').value.trim(),pw=$('#pw').value;
+  if(a==='out')return signOut();
+  if(a==='preview'){user={email:'preview visitor'};renderAuth();location.hash='try';return}
+  if(!sb)return msg('Sign-in needs the Supabase URL and anon key in CONFIG.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return msg('Enter a valid email address.');
+  if(a!=='link'&&pw.length<6)return msg('Password must be at least 6 characters.');
+  msg('Working…');
+  try{
+    const redirect=site;let res;
+    if(a==='in')res=await sb.auth.signInWithPassword({email,password:pw});
+    else if(a==='up')res=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:redirect}});
+    else res=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirect}});
+    if(res.error)return msg(res.error.message);
+    $('#pw').value='';
+    if(a==='in'){msg('');location.hash='try'}
+    else msg(res.data?.session?'Account created. You are signed in.':`Check ${email} for a link to finish signing in.`);
+  }catch(err){msg("Couldn't reach Supabase. If you're viewing the claude.ai preview, outside network calls are blocked there; sign-in works on the deployed site.")}
+});
+renderAuth();
+
+// ===== Routing =====
+const VIEWS=['overview','how','try','trust','team','login'];let live3d=true;
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
+  document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.id!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+v?'page':'false'));
+  live3d=v==='overview';scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
+// ===== 3D hero =====
+try{
+  if(!window.THREE)throw 0;
+  const cv=$('#scene'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,1,.1,100);C.position.set(8.5,6.2,10);C.lookAt(0,1.3,0);
+  S.add(new THREE.HemisphereLight(0xffffff,0xffd6e0,.85));
+  const sun=new THREE.DirectionalLight(0xffffff,1.15);sun.position.set(5,10,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});sun.shadow.radius=6;S.add(sun);
+  const rim=new THREE.DirectionalLight(0x9fffd9,.5);rim.position.set(-6,4,-5);S.add(rim);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.14}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+  const slab=(w,h,d,r)=>{const s=new THREE.Shape(),x=-w/2,y=-d/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+    const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.01,h-.04),bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:3,curveSegments:10});g.rotateX(-Math.PI/2);g.center();return g};
+  const mat=c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.38,metalness:0,clearcoat:.7,clearcoatRoughness:.25});
+  const G=new THREE.Group();S.add(G);
+  const base=new THREE.Mesh(slab(6.6,.28,2.6,.3),mat(0xffffff));base.position.y=.14;base.castShadow=base.receiveShadow=true;G.add(base);
+  const sheet=slab(.86,.13,.86,.12),mE=mat(0x00a86b),mW=mat(0xffffff),mK=mat(0x0a0a0a);
+  const heights=[1.2,1.75,1.4,2.3,3];const sheets=[];
+  heights.forEach((h,b)=>{const n=Math.round(h/.16);for(let k=0;k<n;k++){const m=new THREE.Mesh(sheet,b===2?(k%2?mW:mK):(k===n-1&&b===4?mK:mE));
+    m.position.set(-2.4+b*1.2+(Math.sin(k*1.7+b)*.025),.34+k*.16,Math.cos(k*2.1+b)*.025);m.rotation.y=Math.sin(k*.9+b)*.05;m.castShadow=m.receiveShadow=true;m.userData={b,k,n};G.add(m);sheets.push(m)}});
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-6,4.6,-2.5),new THREE.Vector3(-3.2,4.2,-.6),new THREE.Vector3(0,3.7,0),new THREE.Vector3(2.4,3.6,0)]);
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,80,.012,6),new THREE.MeshBasicMaterial({color:0x0a0a0a,transparent:true,opacity:.25}));G.add(tube);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.05,20,80),mat(0x0a0a0a));ring.position.copy(curve.getPoint(.5));ring.lookAt(curve.getPoint(.55));ring.castShadow=true;G.add(ring);
+  const dotG=new THREE.SphereGeometry(.085,20,20),dots=Array.from({length:12},(_,i)=>{const d=new THREE.Mesh(dotG,i%4===2?mW:mK);d.castShadow=true;d.userData.t=i/12;G.add(d);return d});
+  const fit=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.fov=w/h<1?38:30;C.updateProjectionMatrix()});fit.observe(cv);
+  let mx=0,my=0;cv.parentElement.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mx=(e.clientX-b.left)/b.width-.5;my=(e.clientY-b.top)/b.height-.5});
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();let last=t0;
+  const ease=x=>1-(1-Math.min(1,Math.max(0,x)))**3;
+  (function loop(now){requestAnimationFrame(loop);if(!live3d)return;const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+    sheets.forEach(m=>{const{b,k,n}=m.userData,p=still?1:ease((t-.2-b*.15)*.9),vis=k<Math.ceil(p*n);m.visible=vis});
+    G.rotation.y+=((still?0:Math.sin(t*.25)*.22)-.35+mx*.4-G.rotation.y)*.05;G.rotation.x+=(my*.08-G.rotation.x)*.05;
+    ring.rotation.z+=still?0:dt*.6;
+    dots.forEach(d=>{if(!still)d.userData.t=(d.userData.t+dt*.09)%1;const u=d.userData.t;d.position.copy(curve.getPoint(u));d.scale.setScalar(u<.08?u/.08:u>.92?(1-u)/.08:1)});
+    R.render(S,C)})(t0);
+}catch(e){$('#scene').style.display='none';$('#fb').style.display='flex'}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

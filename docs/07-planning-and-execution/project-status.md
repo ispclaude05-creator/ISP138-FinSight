@@ -13,7 +13,7 @@
 | Intake pipeline | UNKNOWN (reported IMPLEMENTED) | Brief reports 23 tests; implementation not verified | Push source and tests; confirm supported bank formats |
 | Intake AI agent | IN PROGRESS (reported) | Brief/reflection documents; production source not verified | Commit implementation; test against real model |
 | Wireframes | PRESENT | HTML and PNG files under `wireframes/` | Reconcile with current product UI |
-| Scenario Agent | PLANNED | Product documentation | Specify and implement |
+| Scenario Agent | PROTOTYPE | `scenario-agent/` code, 17 tests, 50-case engine eval | Run the Claude layer against the live API (`python evals/run_eval.py`) |
 | Explainer Agent | PLANNED | Product documentation | Specify and implement |
 | Compliance Guard | PLANNED (role decided) | Product documentation | Specify blocklist and escalation |
 | Automated test suites | UNKNOWN | No backend test suite verified | Commit suites and CI evidence |

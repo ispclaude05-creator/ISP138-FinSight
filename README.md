@@ -19,5 +19,6 @@ Start with [`docs/README.md`](docs/README.md) for the documentation index and im
 - `FinSight-website/` — static showcase website
 - `docs/` — product, architecture, engineering, planning and validation documentation
 - `wireframes/` — HTML and PNG wireframe prototypes
+- `scenario-agent/` — Scenario agent prototype (Python): engine, Claude layer, tests and 50-case eval
 
 **Important:** Deployment of the static showcase does not prove that the planned financial engine, PDF intake backend, production agents, Supabase authentication or automated tests are implemented or operational. See the status dashboard before relying on any implementation claims.

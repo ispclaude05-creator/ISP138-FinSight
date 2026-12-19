@@ -1,6 +1,6 @@
 # Scenario Agent
 
-**Status: PLANNED. Not specified in detail, not implemented.**
+**Status: PROTOTYPE in [`scenario-agent/`](../../scenario-agent/).** Engine and loader tested on the 50-case Intake test set; the Claude layer is tested only with a fake client and has not yet been run against the live API.
 
 | | |
 |---|---|
@@ -11,4 +11,4 @@
 | Output | Engine results, passed to the [Explainer](explainer-agent.md) |
 | Dependencies | Engine support for scenarios (UNKNOWN); Compliance Guard |
 
-To specify: input format, which scenarios are supported, and how scenario results are compared without ranking them.
+Input format: [`scenario-agent/docs/profile_schema.md`](../../scenario-agent/docs/profile_schema.md). Supported scenarios: family_increase, home_loan, job_switch, restart_sip, pause_sip_for_ef, safe_to_spend. Results are shown as baseline vs one scenario, never ranked.

@@ -1,6 +1,6 @@
 # Intake Agent
 
-**The Intake Agent turns an uploaded bank statement into a snapshot the user confirms.** The code is in [`Agents/01 Intake Agent/`](../../Agents/01%20Intake%20Agent/README.md): two readers (Tesseract / PDF text, and Claude) whose readings are compared, keyword + Claude categorisation, balance checks, and a snapshot in the Scenario agent's profile format. 73 automated tests run against 30 synthetic statements with a scripted stand-in for Claude. The sections below are the original specification.
+**The Intake Agent turns an uploaded bank statement into a snapshot the user confirms.** The code is in [`Agents/Intake+Scenario Agent/01 Intake Agent/`](<../../Agents/Intake+Scenario Agent/01 Intake Agent/README.md>): two readers (Tesseract / PDF text, and Claude) whose readings are compared, keyword + Claude categorisation, balance checks, and a snapshot in the Scenario agent's profile format. 73 automated tests run against 30 synthetic statements with a scripted stand-in for Claude. The sections below are the original specification.
 
 | | |
 |---|---|

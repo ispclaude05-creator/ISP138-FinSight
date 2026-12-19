@@ -38,10 +38,10 @@ browser tab until they confirm it.
 
 ## Run it
 
-The website for both agents is run from the repository root (see the root README). For this agent alone:
+The website for both agents is run from the parent folder (see `../README.md`). For this agent alone:
 
 ```bash
-cd "Agents/01 Intake Agent"
+cd "Agents/Intake+Scenario Agent/01 Intake Agent"
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...                    # without it, only Reader A is used
 python -m intake tests/data/sample_statements/01_salaried_stable.pdf

@@ -7,7 +7,7 @@ Python engine does all the maths, and Claude explains the engine's numbers in En
 ## Run the website locally
 
 ```bash
-cd "Agents/02 Scenario Agent"
+cd "Agents/Intake+Scenario Agent/02 Scenario Agent"
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...            # without it the site still works: you pick the scenario, the answer uses fixed wording
 python serve.py                         # open http://localhost:8000
@@ -16,7 +16,7 @@ python serve.py                         # open http://localhost:8000
 ## Deploy on Vercel
 
 1. In Vercel, **Add New → Project**, import `ispclaude05-creator/ISP138-FinSight`.
-2. Set **Root Directory** to `Agents/02 Scenario Agent` and **Framework Preset** to **Other**. No build command.
+2. Set **Root Directory** to `Agents/Intake+Scenario Agent/02 Scenario Agent` (or deploy both agents together: see `../README.md`) and **Framework Preset** to **Other**. No build command.
 3. Under **Environment Variables** add `ANTHROPIC_API_KEY`. Strongly recommended: also add `ACCESS_CODE`
    (any password). The site then asks visitors for it, so strangers can't spend your API credit.
 4. Deploy. `public/` is served as the website and `api/ask.py` becomes the `/api/ask` backend.

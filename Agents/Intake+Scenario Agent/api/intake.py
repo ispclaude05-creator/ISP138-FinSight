@@ -4,7 +4,7 @@ import os
 import sys
 from http.server import BaseHTTPRequestHandler
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Agents", "01 Intake Agent"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "01 Intake Agent"))
 from intake.web import MAX_BODY, handle  # noqa: E402
 
 

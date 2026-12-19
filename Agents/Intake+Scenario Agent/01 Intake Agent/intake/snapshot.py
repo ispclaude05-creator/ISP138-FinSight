@@ -1,4 +1,4 @@
-"""Confirmed transactions -> the profile the Scenario agent reads (Agents/02 Scenario Agent/docs/profile_schema.md).
+"""Confirmed transactions -> the profile the Scenario agent reads (../02 Scenario Agent/docs/profile_schema.md).
 All arithmetic is plain code. Names, account numbers and payees are left out."""
 import re
 from collections import Counter

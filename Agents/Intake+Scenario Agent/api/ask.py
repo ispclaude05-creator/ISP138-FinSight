@@ -1,10 +1,10 @@
-"""Vercel Python function: POST /api/ask  (Scenario agent; same code as Agents/02 Scenario Agent/api/ask.py)"""
+"""Vercel Python function: POST /api/ask  (Scenario agent; same code as 02 Scenario Agent/api/ask.py)"""
 import json
 import os
 import sys
 from http.server import BaseHTTPRequestHandler
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Agents", "02 Scenario Agent"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "02 Scenario Agent"))
 from scenario.web import MAX_BODY, handle  # noqa: E402
 
 

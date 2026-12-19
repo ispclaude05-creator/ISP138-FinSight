@@ -4,7 +4,7 @@ import os
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
-AGENTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Agents")
+AGENTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the folder holding both agents
 PAGES = {  # fixed table: the query string can only pick one of these, never a path
     "intake": ("01 Intake Agent/public/index.html", "text/html; charset=utf-8"),
     "scenario": ("02 Scenario Agent/public/index.html", "text/html; charset=utf-8"),

@@ -1,64 +1,51 @@
 # Engineering overview
 
-The repository contains a standalone static website and project documentation. The larger backend architecture described in the product docs is not yet verifiable from the code currently present. This page separates confirmed implementation and hosting facts from planned or unverified components.
+The repository contains a standalone static FinSight website in `FinSight-website/index.html`, documentation, and wireframe assets. The presence of this showcase does not establish that the planned production backend or financial product pipeline is implemented.
 
-## Confirmed website implementation
+## Verified repository components
 
-| Layer | Choice | Status |
+| Layer | Current evidence | Status |
 |---|---|---|
-| Website | Standalone HTML/CSS/JavaScript in `FinSight-website/index.html` | IMPLEMENTED |
-| Website build | No build step or package install required | IMPLEMENTED |
-| Hosting | Vercel project `isp138-finsight` | DEPLOYED |
-| Production URL | https://isp138-finsight-diyaananya.vercel.app | DEPLOYED |
-| Vercel project root | `FinSight-website` | CONFIGURED |
-| GitHub auto-deploy | Repository-to-Vercel Git integration | NOT VERIFIED |
-| Supabase Auth | Website client configuration and live auth flow | NOT VERIFIED |
+| Website | `FinSight-website/index.html` | Present; static single-file site |
+| Website build | No package/build configuration required by the site README | No build step |
+| Hosting | Vercel deployment at [isp138-finsight-diyaananya.vercel.app](https://isp138-finsight-diyaananya.vercel.app) | Deployed; Git auto-deploy not verified |
+| Supabase Auth | Website CONFIG supports Supabase URL and anon key | Not configured/verified |
+| Wireframes | `wireframes/` contains HTML and PNG assets | Present |
+| Financial engine | No implementation source verified in repository | UNKNOWN |
+| PDF intake pipeline | No implementation source verified in repository | UNKNOWN |
+| Production agents | No production service implementation verified | UNKNOWN |
+| Automated tests | No test suite verified in repository | UNKNOWN |
 
-## Planned or unverified application stack
+## Static website deployment
 
-| Layer | Choice | Status |
-|---|---|---|
-| Language/runtime for backend | UNKNOWN | Not present/verified |
-| LLM | Claude | Reported in project brief |
-| PDF parsing | UNKNOWN | Not present/verified |
-| Financial engine | Deterministic calculation engine | Reported implemented; source/tests not verified |
-| Intake pipeline and agent | PDF intake and snapshot preparation | Reported in brief; source/tests not verified |
-| Test framework | UNKNOWN | No test suite verified |
-| Scenario, Explainer, Compliance agents | As described in section 05 | PLANNED |
+The website is a static HTML/CSS/JavaScript artifact. For Vercel, the intended project root is `FinSight-website`; no framework preset, dependency installation or build command is required for the current one-file site. The deployed URL is [https://isp138-finsight-diyaananya.vercel.app](https://isp138-finsight-diyaananya.vercel.app).
 
-## Repository structure (current)
+The current deployment was created directly. A GitHub repository connection and automatic production deploy on push have not been confirmed.
+
+## Intended product architecture
+
+The product documentation describes a pipeline: PDF → Intake Agent → user-confirmed snapshot → deterministic financial engine → safe-to-spend result. These are intended/reported components, not verified implementation claims until the source code and tests are committed.
+
+## Target repository structure
 
 ```text
 README.md
-FinSight-website/
-  index.html
-  README.md
-docs/
-  00-project-overview/ ... 10-operations/
-  adr/
-  templates/
-wireframes/
-  desktop/
-  phone/
+FinSight-website/  standalone static showcase
+docs/              product and engineering documentation
+wireframes/        HTML and PNG wireframes
+src/               planned backend, engine and agents
+tests/             planned tests; synthetic data only
 ```
-
-## Deployment notes
-
-The Vercel production site serves `FinSight-website/` as a static root. There is no framework build command. The current deployment was created directly from the website file; automatic deployments from GitHub pushes are not confirmed. Configure and verify the Vercel Git integration before documenting push-to-deploy as active.
 
 ## Git workflow
 
 - `main` holds reviewed work.
 - Use one branch per ticket and open a pull request that references the issue (`Closes #N`).
-- Review each pull request before merging.
+- Review every pull request before merge.
 - Never commit secrets or real financial statements.
 
-## Coding and security standards
+## Coding standards
 
-- All financial calculations belong in the deterministic engine, never in LLM-generated text.
-- Engine functions should be pure and covered by tests.
-- Use synthetic fixtures only.
-- Keep server-side model credentials out of browser code.
-- Apply least-privilege access and Row Level Security to any Supabase data exposed to the client.
+Backend language and coding standards remain to be confirmed when the backend source is committed. Fixed product rules: money calculations belong in the deterministic engine; engine functions should be pure and tested; use synthetic fixtures only.
 
 See also: [development workflow](development-workflow.md) · [developer setup](developer-setup.md) · [testing strategy](testing-strategy.md)

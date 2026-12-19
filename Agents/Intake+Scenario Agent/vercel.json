@@ -1,8 +1,17 @@
 {
   "functions": {
-    "api/intake.py": { "maxDuration": 300 },
-    "api/ask.py": { "maxDuration": 60 },
-    "api/page.py": { "maxDuration": 10 }
+    "api/intake.py": {
+      "maxDuration": 300,
+      "includeFiles": ["01 Intake Agent/**", "02 Scenario Agent/**"]
+    },
+    "api/ask.py": {
+      "maxDuration": 60,
+      "includeFiles": ["01 Intake Agent/**", "02 Scenario Agent/**"]
+    },
+    "api/page.py": {
+      "maxDuration": 10,
+      "includeFiles": ["01 Intake Agent/**", "02 Scenario Agent/**"]
+    }
   },
   "rewrites": [
     { "source": "/", "destination": "/api/page?name=intake" },

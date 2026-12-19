@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "api/intake.py": { "maxDuration": 300 },
+    "api/ask.py": { "maxDuration": 60 },
+    "api/page.py": { "maxDuration": 10 }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/page?name=intake" },
+    { "source": "/scenario", "destination": "/api/page?name=scenario" },
+    { "source": "/profiles.json", "destination": "/api/page?name=profiles" }
+  ]
+}

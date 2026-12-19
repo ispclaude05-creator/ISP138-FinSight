@@ -1,11 +1,11 @@
 # Intake Agent
 
-**The Intake Agent turns an uploaded bank statement into a snapshot the user confirms.** A first implementation is reported, with an intake pipeline (23 tests) and agent tests that use a scripted model stand-in. **None of this code is in this repository**, so the details below are the specified behaviour, not a description of verified code.
+**The Intake Agent turns an uploaded bank statement into a snapshot the user confirms.** The code is in [`Agents/01 Intake Agent/`](../../Agents/01%20Intake%20Agent/README.md): two readers (Tesseract / PDF text, and Claude) whose readings are compared, keyword + Claude categorisation, balance checks, and a snapshot in the Scenario agent's profile format. 73 automated tests run against 30 synthetic statements with a scripted stand-in for Claude. The sections below are the original specification.
 
 | | |
 |---|---|
-| Status | UNKNOWN: reported implemented; not verifiable here |
-| Model | Claude (model ID UNKNOWN); real-model testing pending |
+| Status | Implemented in this repository; tested with a scripted model stand-in |
+| Model | `claude-opus-5-5` (see `intake/config.py`); real-model testing pending |
 | Phase | MVP |
 
 ## Purpose and scope

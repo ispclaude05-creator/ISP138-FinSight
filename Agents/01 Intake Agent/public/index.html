@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · Upload your statement</title>
+<meta name="description" content="Upload a bank statement. FinSight reads it twice, sorts every line into categories and asks you only about what's unclear.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --green:#0f3d2e;--yel:#f5c400;
+  --bg:light-dark(#fbfaf3,#061a12);--ink:light-dark(#0c1f17,#f1f7ee);--mut:light-dark(#43554b,#a9c4b3);
+  --card:light-dark(#fff,#0d2a1e);--line:light-dark(#0f3d2e24,#f1f7ee26);--soft:light-dark(#fff8d6,#2e2a08);
+  --ring:light-dark(#0f3d2e,#f5c400);--bad:light-dark(#b42318,#ff8a80);--ok:light-dark(#1d7a4f,#7fdcab);--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+a{color:inherit}
+header{background:var(--green);color:#f1f7ee}
+.bar{max-width:960px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.logo b{color:var(--yel)}
+nav{display:flex;gap:6px;margin-left:auto;font-size:14px}
+nav a{text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid #f1f7ee40}
+nav a[aria-current]{background:var(--yel);color:var(--green);border-color:var(--yel);font-weight:600}
+main{max-width:960px;margin:auto;padding:28px 20px 60px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px}
+.lede{color:var(--mut);margin:0 0 28px;max-width:62ch}
+section.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin:0 0 18px}
+.sh{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--yel);color:var(--green);font-weight:800;display:grid;place-items:center;flex:none}
+h2{font-size:21px;margin:0;letter-spacing:-.01em}
+h3{font-size:16px;margin:22px 0 8px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 16px}
+label{display:block;font-size:14px;font-weight:500}
+input,select{margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.drop:focus-within{outline:3px solid var(--ring);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+button{font:inherit;font-weight:600;border-radius:999px;border:1px solid var(--ink);padding:10px 18px;cursor:pointer;background:transparent;color:var(--ink)}
+button.go{background:var(--yel);border-color:var(--yel);color:var(--green)}
+button.go:hover{filter:brightness(1.05)}
+button:disabled{opacity:.55;cursor:wait}
+button.link{border:0;padding:8px 0;font-weight:500;text-decoration:underline;color:var(--mut)}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed var(--line);border-radius:var(--r);padding:28px 16px;cursor:pointer;background:var(--bg)}
+.drop.over{border-color:var(--yel);background:var(--soft)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop strong{font-size:18px}
+.status{margin:14px 0 0;font-size:15px}
+.note{border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+.note.ok{border-left:4px solid var(--ok);background:var(--bg)}
+.note.warn{background:var(--soft)}
+.note.err{border:1px solid var(--bad);color:var(--bad)}
+.ask{background:var(--soft);border:1px solid var(--yel);border-radius:var(--r);padding:16px 18px;margin:12px 0}
+.ask p{margin:0 0 10px}
+.q{padding:10px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{background:var(--card);font-weight:500;font-size:14px;padding:8px 14px;border-color:var(--line);text-align:left}
+.opts button[aria-pressed=true]{border:2px solid var(--green);background:var(--card);font-weight:600}
+@media (prefers-color-scheme:dark){.opts button[aria-pressed=true]{border-color:var(--yel)}}
+.def{font-size:12px;color:var(--mut);font-weight:500}
+.snap{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.line{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid var(--line)}
+.line:first-child{border-top:0}
+.line div{flex:1}.line small{display:block;color:var(--mut);font-size:13px}
+.line strong{font-size:18px;letter-spacing:-.01em;white-space:nowrap}
+.group-h{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;padding:8px 18px}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:500}
+summary span:last-child{margin-left:auto;color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td select{margin:0;padding:5px 8px;font-size:13px;max-width:190px}
+.in{color:var(--ok)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.tag.both{border-color:var(--ok);color:var(--ok)}
+.tag.chk{border-color:var(--yel);background:var(--soft)}
+.actions{display:grid;gap:8px;margin-top:20px;justify-items:center}
+.actions .go{width:100%;max-width:420px;padding:14px}
+.disclaimer{color:var(--mut);font-size:13px;margin-top:18px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="logo" href="/">Fin<b>Sight</b></a>
+  <nav aria-label="Steps"><a href="/" aria-current="page">1 · Upload &amp; check</a><a href="/scenario">2 · What if?</a></nav></div></header>
+<main>
+<h1>Upload your bank statement</h1>
+<p class="lede">FinSight reads it twice, once with Tesseract OCR and once with Claude, and sorts every line into
+categories. Where the two readings agree, the line is confirmed. Where they differ, you decide. Nothing is
+calculated until you confirm, and your statement is never stored.</p>
+
+<section class="step" aria-labelledby="s1">
+  <div class="sh"><span class="num" aria-hidden="true">1</span><h2 id="s1">Your statement</h2></div>
+  <p class="hint">The PDF your bank emails you, or a scan of a paper statement. Up to 3 MB.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept="application/pdf,.pdf">
+    <strong id="dropText">Choose a PDF or drop it here</strong>
+    <span class="hint" style="margin:0">Password-protected statements are fine: we'll ask for the password.</span>
+  </label>
+  <div class="row" id="pwWrap" hidden style="margin-top:14px">
+    <label style="flex:1;min-width:220px">Statement password<input id="pw" type="password" autocomplete="off" style="width:100%"></label>
+    <button type="button" class="go" id="pwGo">Unlock</button>
+  </div>
+  <div class="row" id="codeWrap" hidden style="margin-top:14px">
+    <label style="flex:1;min-width:220px">Access code<input id="code" type="password" autocomplete="off" style="width:100%"></label>
+    <button type="button" class="go" id="codeGo">Continue</button>
+  </div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <p class="note err" id="err" role="alert" hidden></p>
+</section>
+
+<section class="step" id="step2" aria-labelledby="s2" hidden>
+  <div class="sh"><span class="num" aria-hidden="true">2</span><h2 id="s2">Check your snapshot</h2></div>
+  <p class="hint">Nothing is calculated until you confirm. Monthly amounts are averages over <span id="months">the statement period</span>.</p>
+  <div id="readers"></div>
+  <div id="problems"></div>
+  <div class="ask" id="ask" hidden>
+    <p><strong id="askTitle"></strong> If you skip a question, FinSight uses Claude's reading.</p>
+    <div id="questions"></div>
+  </div>
+  <div class="snap" id="snap" aria-live="polite"></div>
+  <h3>Every transaction</h3>
+  <p class="hint">Open a category to see its lines. Change a line's category if FinSight got it wrong.</p>
+  <div id="txns"></div>
+  <div class="actions">
+    <button type="button" class="go" id="confirm">Confirm snapshot</button>
+    <button type="button" class="link" id="cancel">Cancel and delete statement</button>
+  </div>
+  <p class="note err" id="err2" role="alert" hidden></p>
+</section>
+<p class="disclaimer">Education only. FinSight never names financial products, and it cannot move money. All totals come from tested code; Claude only reads the statement and suggests categories.</p>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", "fuel", "bills_utilities", "subscriptions", "health", "education", "cash_withdrawal", "other"];
+const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund"];
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/";
+const TESSERACT = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, profile = null, timer = null;
+
+const cur = () => draft?.header?.currency || "INR";
+const money = n => {
+  const v = Math.abs(n), s = cur() === "INR" ? "₹" + v.toLocaleString("en-IN", {maximumFractionDigits: 0})
+    : cur() + " " + v.toLocaleString("en-US", {maximumFractionDigits: 2});
+  return (n < 0 ? "−" : "") + s;
+};
+const status = (html) => { $("#status").innerHTML = html; };
+const fail = (msg, el = "#err") => { $(el).textContent = msg; $(el).hidden = !msg; };
+
+async function api(body) {
+  const code = localStorage.getItem("fs_code"); if (code) body.access_code = code;
+  let r;
+  try { r = await fetch("/api/intake", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}); }
+  catch { throw new Error("Can't reach the FinSight server."); }
+  const out = await r.json().catch(() => ({error: `The server sent an unreadable reply (${r.status}).`}));
+  if (r.status === 401) { $("#codeWrap").hidden = false; $("#code").focus(); throw new Error("Enter the access code to continue."); }
+  if (!r.ok) throw new Error(out.error || `Request failed (${r.status})`);
+  return out;
+}
+
+// ---------- step 1: read ----------
+async function start(f) {
+  fail(""); $("#step2").hidden = true; $("#pwWrap").hidden = true;
+  if (!f) return;
+  if (f.size > 3_000_000) return fail("That file is bigger than 3 MB. Try the PDF your bank emailed you.");
+  file = f; $("#dropText").textContent = f.name;
+  const buf = new Uint8Array(await f.arrayBuffer());
+  if (String.fromCharCode(...buf.slice(0, 4)) !== "%PDF") return fail("That file is not a PDF.");
+  let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  pdfB64 = btoa(bin);
+  await read();
+}
+
+async function read(ocrText) {
+  const pw = $("#pw").value || undefined;
+  status(`<span class="spin"></span>${ocrText ? "Claude is reading your statement too…" : "Reading your statement with Tesseract and Claude…"} This can take a minute or two for long statements.`);
+  try {
+    const out = await api({action: "read", pdf: pdfB64, password: pw, ocr_text: ocrText});
+    if (out.need_password) {
+      status(""); $("#pwWrap").hidden = false; $("#pw").focus();
+      return fail(out.error === "wrong password" ? "That password didn't open the PDF. Banks often use part of your name plus your date of birth." : "");
+    }
+    if (out.need_ocr) return ocr(pw);
+    status(""); showDraft(out);
+  } catch (e) { status(""); fail(e.message); }
+}
+
+function loadScript(src) {
+  return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Couldn't load the OCR library.")); document.head.append(s); });
+}
+
+async function ocr(password) {   // scanned PDF: Tesseract runs here in your browser
+  try {
+    status('<span class="spin"></span>This is a scan. Loading Tesseract OCR…');
+    const pdfjs = await import(PDFJS + "pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
+    if (!window.Tesseract) await loadScript(TESSERACT);
+    const doc = await pdfjs.getDocument({data: Uint8Array.from(atob(pdfB64), c => c.charCodeAt(0)), password}).promise;
+    const worker = await Tesseract.createWorker("eng");
+    await worker.setParameters({tessedit_pageseg_mode: "6"});   // one block of text keeps table rows together
+    let text = "";
+    for (let i = 1; i <= doc.numPages; i++) {
+      status(`<span class="spin"></span>Tesseract is reading page ${i} of ${doc.numPages}…`);
+      const page = await doc.getPage(i), vp = page.getViewport({scale: 2});
+      const canvas = document.createElement("canvas"); canvas.width = vp.width; canvas.height = vp.height;
+      await page.render({canvasContext: canvas.getContext("2d"), viewport: vp, canvas}).promise;
+      text += (await worker.recognize(canvas)).data.text + "\n";
+    }
+    await worker.terminate();
+    await read(text);
+  } catch (e) { status(""); fail("OCR failed: " + e.message); }
+}
+
+// ---------- step 2: check ----------
+function showDraft(d) {
+  draft = d; answers = {}; edits = {};
+  d.questions.forEach((q, i) => answers[i] = q.default);
+  const r = d.readers, n = d.lines.length;
+  const tess = r.tesseract === "tesseract" ? "Tesseract OCR" : "the PDF's own text";
+  let html;
+  if (r.mode === "both") html = `<p class="note ok">✓ <strong>${d.agreed} of ${n} lines</strong> were read the same by ${tess} and by Claude. They are confirmed.</p>`;
+  else if (r.mode === "claude_only") html = `<p class="note warn">Tesseract couldn't make sense of this layout, so only Claude's reading is used. Please check the lines below.</p>`;
+  else html = `<p class="note warn">${esc(r.note || "")} Every line below comes from ${tess}: please check them.</p>`;
+  $("#readers").innerHTML = html;
+  $("#problems").innerHTML = (d.problems.length ? `<p class="note warn">⚠ The balances don't add up (${esc(d.problems.join("; "))}). A page may be missing or edited, so the numbers may be incomplete.</p>` : "")
+    + (d.header.statement_type === "credit_card" ? `<p class="note warn">This is a credit card statement: it shows spending but not your salary. Upload your bank account statement for a full picture.</p>` : "")
+    + (cur() !== "INR" ? `<p class="note warn">This statement is in ${esc(cur())}. FinSight's planning works in rupees, so treat the what-if numbers as ${esc(cur())}.</p>` : "")
+    + (!n ? `<p class="note warn">No transactions were found on this statement.</p>` : "");
+  renderQuestions(); renderTxns(); refresh();
+  $("#step2").hidden = false; $("#s2").scrollIntoView({behavior: "smooth"});
+}
+
+function renderQuestions() {
+  const qs = draft.questions;
+  $("#ask").hidden = !qs.length;
+  $("#askTitle").textContent = qs.length === 1 ? "1 line needs you." : `${qs.length} things need you.`;
+  $("#questions").innerHTML = qs.map((q, i) => {
+    const opts = q.options || ORDER.filter(c => (lineOf(q)?.amount > 0) === ["salary", "other_income", "refund"].includes(c)).map(c => ({label: draft.labels[c], value: c}));
+    const extra = q.kind === "category" && lineOf(q) ? `“${esc(lineOf(q).description)} · ${money(lineOf(q).amount)}” — ` : "";
+    return `<div class="q"><p>${extra}${esc(q.text)}</p><div class="opts" data-q="${i}">` + opts.map(o =>
+      `<button type="button" data-v="${esc(o.value)}" aria-pressed="${answers[i] === o.value}">${esc(o.label)}${o.value === q.default ? ' <span class="def">(used if you skip)</span>' : ""}</button>`).join("") + "</div></div>";
+  }).join("");
+}
+const lineOf = q => q.line !== undefined ? draft.lines[q.line] : null;
+
+$("#questions").onclick = e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  const i = +b.parentElement.dataset.q; answers[i] = b.dataset.v;
+  const q = draft.questions[i]; if (q.kind === "category") delete edits[q.line];
+  renderQuestions(); renderTxns(); refresh();
+};
+
+function finalLines() {   // the user's answers applied; unanswered questions keep their default (Claude's reading)
+  const pick = {}, cat = {};
+  draft.questions.forEach((q, i) => { if (q.kind === "reading") pick[q.line] = answers[i]; if (q.kind === "category") cat[q.line] = answers[i]; });
+  const out = [];
+  for (const l of draft.lines) {
+    const a = pick[l.id];
+    if ((l.status === "only_claude" && a === "drop") || (l.status === "only_tesseract" && a !== "keep")) continue;
+    const src = l.status === "mismatch" && a === "tesseract" ? l.alt : l;
+    out.push({id: l.id, status: l.status, date: src.date, description: src.description, amount: src.amount,
+              balance: src.balance ?? null, category: edits[l.id] || cat[l.id] || l.category});
+  }
+  return out;
+}
+
+function finalHeader() {
+  const h = {...draft.header};
+  draft.questions.forEach((q, i) => { if (q.kind === "header") h[q.field] = q.options.find(o => o.value === answers[i]).number; });
+  return h;
+}
+
+function renderTxns() {
+  const lines = finalLines(), by = {};
+  for (const l of lines) (by[l.category] ??= []).push(l);
+  const opt = (l) => ORDER.filter(c => (l.amount > 0) === ["salary", "other_income", "refund"].includes(c))
+    .map(c => `<option value="${c}"${c === l.category ? " selected" : ""}>${esc(draft.labels[c])}</option>`).join("");
+  const tag = s => s === "matched" ? '<span class="tag both">both readers</span>' : s === "single" ? "" : '<span class="tag chk">you checked</span>';
+  $("#txns").innerHTML = ORDER.filter(c => by[c]).map(c => {
+    const rows = by[c], total = rows.reduce((s, l) => s + l.amount, 0);
+    return `<details><summary><span>${esc(draft.labels[c])}</span><span>${rows.length} line${rows.length > 1 ? "s" : ""} · ${money(total)}</span></summary>
+      <table><thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Read by</th><th>Category</th></tr></thead><tbody>` +
+      rows.map(l => `<tr><td>${esc(l.date)}</td><td>${esc(l.description)}</td><td class="amt${l.amount > 0 ? " in" : ""}">${money(l.amount)}</td><td>${tag(l.status)}</td>
+        <td><select data-id="${l.id}" aria-label="Category for ${esc(l.description)}">${opt(l)}</select></td></tr>`).join("") + "</tbody></table></details>";
+  }).join("");
+}
+
+$("#txns").onchange = e => {
+  if (!e.target.matches("select[data-id]")) return;
+  edits[+e.target.dataset.id] = e.target.value;
+  const open = [...document.querySelectorAll("#txns details[open] summary span:first-child")].map(s => s.textContent);
+  renderTxns(); refresh();
+  document.querySelectorAll("#txns details").forEach(d => { if (open.includes(d.querySelector("summary span").textContent)) d.open = true; });
+};
+
+function refresh() {   // the server does the maths (deterministic code), the page only shows it
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    try {
+      const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l)});
+      profile = out.profile; renderSnap(); fail("", "#err2");
+    } catch (e) { fail(e.message, "#err2"); }
+  }, 150);
+}
+
+function renderSnap() {
+  const p = profile, L = draft.labels, m = p.period.months;
+  $("#months").textContent = m === 1 ? "1 month" : `${m} months`;
+  const row = (title, sub, v) => `<div class="line"><div>${esc(title)}<small>${esc(sub)}</small></div><strong>${money(v)}</strong></div>`;
+  let h = '<div class="group-h">Money in · per month</div>' + row(L.salary, p.income.salary_employer ? `Income · ${p.income.salary_employer}` : "Income", p.income.salary_monthly)
+    + row(L.other_income, "Interest, transfers in, deposits", p.income.other_income_monthly)
+    + '<div class="group-h">Fixed costs · per month</div>' + row(L.rent, "Fixed cost · monthly", p.fixed.rent_monthly)
+    + row(L.emi, p.fixed.emi_count ? `${p.fixed.emi_count} loan${p.fixed.emi_count > 1 ? "s" : ""} · ${p.fixed.emi_details}` : "Fixed cost · monthly", p.fixed.emi_monthly_total)
+    + row(L.family, "Family transfer · monthly", p.fixed.family_monthly_total)
+    + row(L.sip, {active: "Running", paused: "Paused", none: "No SIP found"}[p.sip.status], p.sip.monthly);
+  if (p.fixed.credit_card_bill_monthly) h += row(L.credit_card_bill, "Fixed cost · monthly", p.fixed.credit_card_bill_monthly);
+  h += `<div class="group-h">Day-to-day spending · ${money(p.spending.monthly_total)} per month</div>`;
+  h += SPEND.filter(c => p.spending.by_category[c]).map(c => row(L[c], "Spending · monthly average", p.spending.by_category[c])).join("") || row("No spending found", "", 0);
+  h += '<div class="group-h">Balance</div>' + row("Bank balance at the end", p.flags.includes("credit_card_statement") ? "Not shown on a card statement" : `on ${p.period.end}`, p.balances.closing);
+  $("#snap").innerHTML = h;
+}
+
+$("#confirm").onclick = async () => {
+  clearTimeout(timer);
+  try {
+    const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l)});
+    sessionStorage.setItem("fs_upload_profile", JSON.stringify(out.profile));
+    draft = null; pdfB64 = "";
+    location.href = "/scenario";
+  } catch (e) { fail(e.message, "#err2"); }
+};
+$("#cancel").onclick = () => {
+  draft = null; pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile");
+  $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Choose a PDF or drop it here";
+  $("#step2").hidden = true; status("Statement deleted from this page. Nothing was stored."); window.scrollTo({top: 0});
+};
+
+// ---------- wiring ----------
+$("#file").onchange = () => start($("#file").files[0]);
+const drop = $("#drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); start(e.dataTransfer.files[0]); };
+$("#pwGo").onclick = () => read();
+$("#pw").onkeydown = e => { if (e.key === "Enter") read(); };
+$("#codeGo").onclick = () => { localStorage.setItem("fs_code", $("#code").value); $("#codeWrap").hidden = true; if (pdfB64) read(); };
+</script>
+</body>
+</html>

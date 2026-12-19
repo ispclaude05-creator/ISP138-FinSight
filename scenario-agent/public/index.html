@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · What if?</title>
+<meta name="description" content="Ask FinSight what happens to your money and goals if something changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#04140d);--ink:light-dark(#0a0a0a,#eafff5);--mut:light-dark(#3b4842,#a9c9bb);
+  --card:light-dark(#f3f8f5,#0a2219);--line:light-dark(#0a0a0a1f,#eafff526);--em:#00a86b;--pk:#ffd6e0;
+  --warn:light-dark(#fff4d6,#3a2e08);--bad:light-dark(#b42318,#ff8a80);--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+a{color:inherit}
+header{border-bottom:1px solid var(--line)}
+.bar{max-width:960px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo b{color:var(--em)}
+.tag{font-size:13px;color:var(--mut);margin-left:auto}
+main{max-width:960px;margin:auto;padding:28px 20px 60px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px}
+.lede{color:var(--mut);margin:0 0 28px;max-width:60ch}
+section.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin:0 0 18px}
+.sh{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--em);color:#0a0a0a;font-weight:800;display:grid;place-items:center;flex:none}
+h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.hint{color:var(--mut);font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px}
+label{display:block;font-size:14px;font-weight:500}
+input,select,textarea{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-weight:600;border-radius:999px;border:1px solid var(--ink);padding:10px 18px;cursor:pointer;background:transparent;color:var(--ink)}
+button.go{background:var(--em);border-color:var(--em);color:#0a0a0a}
+button.go:hover{filter:brightness(1.08)}
+button:disabled{opacity:.55;cursor:wait}
+button.chip{font-weight:500;font-size:14px;padding:6px 12px;border-color:var(--line);background:var(--bg)}
+button.chip:hover{border-color:var(--em)}
+button.x{border:0;padding:6px 10px;font-size:18px;line-height:1}
+.goals{display:grid;gap:8px}
+.goal{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:8px 14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+.note.warn{background:var(--warn)}
+.note.err{border:1px solid var(--bad);color:var(--bad)}
+.understood{background:var(--bg);border:1px dashed var(--em);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+.answer{background:var(--bg);border-radius:12px;padding:18px 20px;border-left:4px solid var(--em)}
+.answer p{margin:.4em 0}.answer ul{margin:.4em 0;padding-left:1.2em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--bg);border-radius:12px;padding:12px 14px}
+.kpi small{display:block;color:var(--mut);font-size:13px}
+.kpi strong{font-size:22px;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg);border-radius:12px;overflow:hidden}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mut);font-weight:600}
+.neg{color:var(--bad)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.on_track{background:#00a86b33}.late{background:var(--pk);color:#0a0a0a}.unreachable{background:var(--bad);color:#fff}
+h3{font-size:16px;margin:20px 0 8px}
+.disclaimer{color:var(--mut);font-size:13px;margin-top:18px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(1turn)}}
+@media (max-width:640px){.goal{grid-template-columns:1fr 1fr}.goal label:first-child{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="logo">Fin<b>Sight</b></span><span class="tag">Scenario agent · education only, never picks products</span></div></header>
+<main>
+<h1>What happens if…?</h1>
+<p class="lede">Check your monthly numbers, ask one what-if question, confirm how FinSight read it, and see what it does to your savings and goals. All maths is done by tested code, not AI.</p>
+
+<form id="f" novalidate>
+<section class="step" aria-labelledby="h1s">
+  <div class="sh"><span class="num" aria-hidden="true">1</span><h2 id="h1s">Your snapshot</h2></div>
+  <p class="hint">Monthly amounts in ₹. Load a sample person from our test set, or type your own numbers.</p>
+  <div class="row" style="margin-bottom:16px">
+    <label style="flex:1;min-width:240px">Sample person
+      <select id="sample"><option value="">Type my own numbers</option></select></label>
+    <div><span style="font-size:14px;font-weight:500">Answer in</span><br>
+      <div class="seg" role="group" aria-label="Answer language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button>
+      </div></div>
+  </div>
+  <fieldset><legend>Money in</legend><div class="grid">
+    <label>Take-home salary<input inputmode="decimal" name="income.salary_monthly" required></label>
+    <label>Other income<input inputmode="decimal" name="income.other_income_monthly"></label>
+  </div></fieldset>
+  <fieldset><legend>Money out</legend><div class="grid">
+    <label>Rent<input inputmode="decimal" name="fixed.rent_monthly"></label>
+    <label>Loan EMIs<input inputmode="decimal" name="fixed.emi_monthly_total"></label>
+    <label>Sent to family<input inputmode="decimal" name="fixed.family_monthly_total"></label>
+    <label>Credit-card bill<input inputmode="decimal" name="fixed.credit_card_bill_monthly"></label>
+    <label>Day-to-day spending<input inputmode="decimal" name="spending.monthly_total"></label>
+  </div></fieldset>
+  <fieldset><legend>Savings</legend><div class="grid">
+    <label>Bank balance today<input inputmode="decimal" name="balances.closing"></label>
+    <label>SIP<select name="sip.status"><option value="none">No SIP</option><option value="active">Running</option><option value="paused">Paused</option></select></label>
+    <label>SIP amount<input inputmode="decimal" name="sip.monthly"></label>
+    <label>Mutual funds value<input inputmode="decimal" name="investments.mf_total_value"></label>
+  </div></fieldset>
+  <fieldset><legend>Goals</legend>
+    <div class="goals" id="goals"></div>
+    <button type="button" class="chip" id="addGoal" style="margin-top:10px">+ Add goal</button>
+  </fieldset>
+  <p class="note warn" id="flagNote" hidden>⚠ This sample's bank statement is missing a page, so its numbers may be incomplete. FinSight will say so in the answer.</p>
+</section>
+
+<section class="step" aria-labelledby="h2s">
+  <div class="sh"><span class="num" aria-hidden="true">2</span><h2 id="h2s">Your question</h2></div>
+  <p class="hint">Ask in your own words, or start from an example.</p>
+  <label for="q" class="visually-hidden" style="position:absolute;left:-9999px">Your what-if question</label>
+  <textarea id="q" maxlength="500" placeholder="e.g. What if I take a Rs 80 lakh home loan next year?"></textarea>
+  <div class="row" id="examples" style="margin:10px 0 16px"></div>
+  <div class="row"><button class="go" id="readBtn" type="submit">Read my question</button>
+    <label id="codeWrap" hidden style="min-width:220px">Access code<input id="code" type="password" autocomplete="off"></label></div>
+  <p class="note err" id="err1" role="alert" hidden></p>
+</section>
+</form>
+
+<section class="step" id="s3" aria-labelledby="h3s" hidden>
+  <div class="sh"><span class="num" aria-hidden="true">3</span><h2 id="h3s" tabindex="-1">Here is what I understood</h2></div>
+  <p class="hint">Nothing is calculated until you confirm. Change anything that's wrong.</p>
+  <p class="understood" id="understood"></p>
+  <div class="grid" id="params">
+    <label>Scenario<select id="qtype"></select></label>
+    <label data-p="amount"><span id="amountLabel">Amount (₹)</span><input inputmode="decimal" id="p_amount"></label>
+    <label data-p="hike_pct">Salary hike (%)<input inputmode="decimal" id="p_hike_pct"></label>
+    <label data-p="city">New city<input id="p_city" list="cities"><datalist id="cities"></datalist></label>
+    <label data-p="rate_pct">Interest rate (% a year)<input inputmode="decimal" id="p_rate_pct"></label>
+    <label data-p="years">Loan length (years)<input inputmode="numeric" id="p_years"></label>
+    <label data-p="start_in_months">Starts in (months)<input inputmode="numeric" id="p_start_in_months"></label>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="go" id="runBtn" type="button">Confirm and calculate</button></div>
+  <p class="note err" id="err2" role="alert" hidden></p>
+</section>
+
+<section class="step" id="s4" aria-labelledby="h4s" hidden aria-live="polite">
+  <div class="sh"><span class="num" aria-hidden="true">4</span><h2 id="h4s" tabindex="-1">Your answer</h2></div>
+  <div class="answer" id="answer"></div>
+  <div class="kpis" id="kpis"></div>
+  <h3>Every month, before and after</h3>
+  <div style="overflow-x:auto"><table id="cmp"></table></div>
+  <h3>Your goals</h3>
+  <div style="overflow-x:auto"><table id="goalTable"></table></div>
+  <p class="disclaimer" id="assume"></p>
+  <p class="disclaimer">FinSight is for education and planning. It never moves money, starts or stops an SIP, or recommends a fund, stock, policy or loan. For advice on specific products, speak to a SEBI-registered adviser.</p>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const TYPES = {
+  family_increase: {label: "Send more money to family", p: ["amount"], amount: "Extra per month (₹)"},
+  home_loan: {label: "Take a home loan", p: ["amount", "rate_pct", "years", "start_in_months"], amount: "Loan amount (₹)"},
+  job_switch: {label: "Switch jobs / move city", p: ["hike_pct", "city"]},
+  restart_sip: {label: "Restart my SIP", p: ["amount"], amount: "SIP per month (₹, blank = last amount)"},
+  pause_sip_for_ef: {label: "Pause my SIP to build an emergency fund", p: []},
+  safe_to_spend: {label: "How much can I safely spend", p: []},
+};
+const EXAMPLES = ["Can I afford to send Rs 5,000 more home every month?", "What if I take a Rs 80 lakh home loan next year?",
+  "What if I switch jobs for a 30% hike but move to Bengaluru?", "Can I restart my SIP and still save for the flat?",
+  "Should I pause my SIP to build an emergency fund first?", "How much can I safely spend this month and still reach my goals?"];
+const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let samples = [], lang = "en", flags = [], periodEnd = lastMonth(), defaults = null;
+
+function lastMonth() { const d = new Date(); d.setDate(0); return d.toISOString().slice(0, 7); }
+const field = n => document.querySelector(`[name="${n}"]`);
+
+function addGoal(g = {name: "", target_amount: "", target_date: ""}) {
+  if ($("#goals").children.length >= 8) return;
+  const row = document.createElement("div"); row.className = "goal";
+  row.innerHTML = `<label>Goal<input class="gn" value="${esc(g.name)}" maxlength="60" placeholder="e.g. Down payment for a flat"></label>
+    <label>Target (₹)<input class="ga" inputmode="decimal" value="${esc(g.target_amount)}"></label>
+    <label>By<input class="gd" type="month" value="${esc(g.target_date)}"></label>
+    <button type="button" class="x" aria-label="Remove goal">×</button>`;
+  row.querySelector(".x").onclick = () => row.remove();
+  $("#goals").append(row);
+}
+
+function loadSample(p) {
+  for (const el of document.querySelectorAll("[name]")) {
+    const v = el.name.split(".").reduce((o, k) => o?.[k], p);
+    el.value = v ?? "";
+  }
+  $("#goals").innerHTML = ""; (p.goals || []).forEach(addGoal); if (!p.goals?.length) addGoal();
+  flags = p.flags || []; periodEnd = p.period?.end || lastMonth();
+  $("#flagNote").hidden = !flags.length;
+  setLang(p.language || "en");
+  if (p.question) $("#q").value = p.question;
+}
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+}
+
+function profile() {
+  const p = {flags, period: {end: periodEnd}, language: lang, goals: []};
+  for (const el of document.querySelectorAll("[name]")) {
+    const ks = el.name.split("."); (p[ks[0]] ??= {})[ks[1]] = el.tagName === "SELECT" ? el.value : num(el.value);
+  }
+  for (const r of document.querySelectorAll(".goal"))
+    p.goals.push({name: r.querySelector(".gn").value, target_amount: num(r.querySelector(".ga").value), target_date: r.querySelector(".gd").value});
+  return p;
+}
+const num = v => v === "" ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
+
+async function api(body, btn, errEl) {
+  errEl.hidden = true; const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Working…';
+  try {
+    const code = localStorage.getItem("fs_code"); if (code) body.access_code = code;
+    const r = await fetch("/api/ask", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    const out = await r.json().catch(() => ({error: "The server sent an unreadable reply."}));
+    if (r.status === 401) { $("#codeWrap").hidden = false; $("#code").focus(); throw new Error("Enter the access code, then try again."); }
+    if (r.status === 503) return {unavailable: true};
+    if (!r.ok) throw new Error(out.error || `Request failed (${r.status})`);
+    return out;
+  } catch (e) { errEl.textContent = e.message === "Failed to fetch" ? "Can't reach the FinSight server." : e.message; errEl.hidden = false; return null; }
+  finally { btn.disabled = false; btn.innerHTML = old; }
+}
+
+function showParams(type, params = {}) {
+  $("#qtype").value = type;
+  const t = TYPES[type];
+  document.querySelectorAll("[data-p]").forEach(l => l.hidden = !t.p.includes(l.dataset.p));
+  $("#amountLabel").textContent = t.amount || "Amount (₹)";
+  for (const k of ["amount", "hike_pct", "city", "rate_pct", "years", "start_in_months"]) {
+    const el = $("#p_" + k); if (params[k] != null) el.value = params[k];
+    if (defaults && defaults[k] != null) el.placeholder = `default ${defaults[k]}`;
+  }
+}
+
+$("#f").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#q").value.trim();
+  if (!q) { $("#err1").textContent = "Type a question first."; $("#err1").hidden = false; $("#q").focus(); return; }
+  if ($("#code").value) localStorage.setItem("fs_code", $("#code").value);
+  const out = await api({action: "understand", profile: profile(), question: q}, $("#readBtn"), $("#err1"));
+  if (!out) return;
+  defaults = out.defaults || defaults;
+  if (defaults) $("#cities").innerHTML = defaults.cities.map(c => `<option value="${esc(c)}">`).join("");
+  for (const k of ["amount", "hike_pct", "city", "rate_pct", "years", "start_in_months"]) $("#p_" + k).value = "";
+  if (out.question_type) {
+    $("#understood").innerHTML = `I read this as <strong>${esc(TYPES[out.question_type].label.toLowerCase())}</strong>. Check the details below.`;
+    showParams(out.question_type, out.params);
+  } else {
+    $("#understood").textContent = out.unavailable ? "The AI can't read questions right now. Pick the scenario yourself; the maths still works."
+      : "I couldn't tell which scenario you mean. Pick one below.";
+    showParams($("#qtype").value || "safe_to_spend");
+  }
+  $("#s4").hidden = true; $("#s3").hidden = false; $("#h3s").focus();
+};
+
+$("#qtype").onchange = () => showParams($("#qtype").value);
+
+$("#runBtn").onclick = async () => {
+  const params = {};
+  for (const l of document.querySelectorAll("[data-p]:not([hidden]) input")) params[l.id.slice(2)] = l.value.trim() || null;
+  const out = await api({action: "run", profile: profile(), question: $("#q").value.trim(), question_type: $("#qtype").value, params},
+    $("#runBtn"), $("#err2"));
+  if (!out) return;
+  if (out.unavailable) { $("#err2").textContent = "The server can't reach the AI right now. Try again in a minute."; $("#err2").hidden = false; return; }
+  render(out); $("#s4").hidden = false; $("#h4s").focus();
+};
+
+function md(text) {  // tiny, safe markdown: escape first, then bold and bullet lists
+  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").split("\n");
+  let html = "", inList = false;
+  for (const l of lines) {
+    const li = l.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
+    if (li && !inList) { html += "<ul>"; inList = true; }
+    if (!li && inList) { html += "</ul>"; inList = false; }
+    if (li) html += `<li>${li[1]}</li>`; else if (l.trim() && !/^#+\s*$/.test(l)) html += `<p>${l.replace(/^#+\s*/, "")}</p>`;
+  }
+  return html + (inList ? "</ul>" : "");
+}
+
+function render(out) {
+  const e = out.engine;
+  $("#answer").innerHTML = md(out.answer || "") + (out.fallback?.startsWith("number") ? `<p class="disclaimer">Shown with fixed wording because the AI explanation didn't pass FinSight's number checks.</p>` : "");
+  $("#answer").lang = lang;
+  const missing = !!e.error;
+  for (const id of ["#kpis", "#cmp", "#goalTable", "#assume"]) $(id).innerHTML = "";
+  document.querySelectorAll("#s4 h3").forEach(h => h.hidden = missing);
+  if (missing) return;
+  const b = e.baseline.monthly, s = e.scenario.monthly, later = e.scenario.monthly_from_month;
+  const k = [["Saved each month now", rupee(b.surplus)], ["After the change", rupee((later || {monthly: s}).monthly.surplus)],
+    ["Emergency fund cover", `${e.scenario.emergency_fund.cover_months} months`]];
+  const x = e.extra || {};
+  if (x.new_emi != null) k.push(["New EMI", rupee(x.new_emi)], ["EMIs ÷ income after", `${x.emi_to_income_pct_after}%`]);
+  if (x.safe_to_spend != null) k.push(["Safe to spend this month", rupee(x.safe_to_spend)]);
+  if (x.months_to_emergency_fund_without_sip !== undefined)
+    k.push(["Months to emergency fund, SIP paused", x.months_to_emergency_fund_without_sip ?? "never"]);
+  $("#kpis").innerHTML = k.map(([a, v]) => `<div class="kpi"><small>${a}</small><strong>${esc(v)}</strong></div>`).join("");
+  const rows = [["Income", "income"], ["Rent", "rent"], ["EMIs", "emis"], ["Family", "family"], ["Card bill", "credit_card_bill"],
+    ["Spending", "spending"], ["SIP", "sip"], ["Left over", "surplus"]];
+  const cols = [["Now", b], ["After", s]]; if (later) cols.push([`From month ${later.starts_in_months}`, later.monthly]);
+  $("#cmp").innerHTML = `<thead><tr><th scope="col">Per month</th>${cols.map(c => `<th scope="col">${c[0]}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(([l, key]) => `<tr><th scope="row">${l}</th>${cols.map(c => `<td class="${c[1][key] < 0 ? "neg" : ""}">${rupee(c[1][key])}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
+  const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g]));
+  $("#goalTable").innerHTML = `<thead><tr><th scope="col">Goal</th><th scope="col">Target</th><th scope="col">By</th><th scope="col">Now</th><th scope="col">After</th></tr></thead><tbody>` +
+    e.scenario.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td>
+      <td><span class="badge ${before[g.goal].status}">${status(before[g.goal])}</span></td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("") + "</tbody>";
+  const a = e.assumptions;
+  $("#assume").textContent = `Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${a.plan_starts}` +
+    (a.loan_rate_pct ? `, loan at ${a.loan_rate_pct}% for ${a.loan_years} years` : "") +
+    (a.city_rent_multiplier ? `, rent ×${a.city_rent_multiplier} and spending ×${a.city_spending_multiplier} in the new city` : "") + ". " + (e.notes || []).join(" ");
+}
+
+$("#qtype").innerHTML = Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join("");
+$("#examples").innerHTML = EXAMPLES.map(q => `<button type="button" class="chip">${esc(q)}</button>`).join("");
+$("#examples").onclick = e => { if (e.target.matches(".chip")) { $("#q").value = e.target.textContent; $("#q").focus(); } };
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$("#addGoal").onclick = () => addGoal();
+$("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
+fetch("profiles.json").then(r => r.json()).then(list => {
+  samples = list;
+  $("#sample").innerHTML += list.map(p => `<option value="${p.case_id}">${p.case_id} · salary ${rupee(p.income.salary_monthly)} · ${p.goals.length} goals${p.flags.length ? " · ⚠ missing page" : ""}</option>`).join("");
+  $("#sample").value = "S01"; loadSample(list[0]);
+}).catch(() => addGoal());
+</script>
+</body>
+</html>

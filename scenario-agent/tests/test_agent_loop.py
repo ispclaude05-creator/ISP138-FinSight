@@ -21,7 +21,7 @@ class FakeClient:
 
 def _engine(messages):
     import json
-    return json.loads(messages[2]["content"][0]["content"])
+    return json.loads(messages[0]["content"].split("Engine result:\n", 1)[1])
 
 
 TOOL = {"question_type": "family_increase", "amount": 5000, "hike_pct": None, "city": None,

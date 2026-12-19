@@ -92,3 +92,8 @@ def load_profile(case_id, path=C.DATA_PATH):
         "question": goals[0]["question"] if goals else None,
         "language": goals[0]["language"] if goals else "en",
     }
+
+
+if __name__ == "__main__":  # python -m scenario.profile > public/profiles.json  (sample profiles for the site)
+    import json
+    print(json.dumps([load_profile(c) for c in case_ids()], ensure_ascii=False))

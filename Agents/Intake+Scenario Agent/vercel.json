@@ -2,15 +2,15 @@
   "functions": {
     "api/intake.py": {
       "maxDuration": 300,
-      "includeFiles": ["01 Intake Agent/**", "02 Scenario Agent/**"]
+      "includeFiles": "**/*"
     },
     "api/ask.py": {
       "maxDuration": 60,
-      "includeFiles": ["01 Intake Agent/**", "02 Scenario Agent/**"]
+      "includeFiles": "**/*"
     },
     "api/page.py": {
       "maxDuration": 10,
-      "includeFiles": ["01 Intake Agent/**", "02 Scenario Agent/**"]
+      "includeFiles": "**/*"
     }
   },
   "rewrites": [

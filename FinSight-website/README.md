@@ -1,45 +1,42 @@
 # FinSight website
 
-The deployed website is a standalone static site. Its entry point is `index.html`; it does not require a framework, package installation, or build command.
+A standalone static website in `index.html`. No framework, package installation or build command is required.
 
-## Current deployment
+## Local preview
 
-- **Production URL:** https://isp138-finsight-diyaananya.vercel.app
-- **Hosting:** Vercel
-- **Vercel project:** `isp138-finsight`
-- **Project root:** `FinSight-website` (this directory)
-- **Build command:** none
-- **Output directory:** `.` (this directory)
-- **Deployment mode:** the current production deployment was created directly from the website file. GitHub push-to-deploy is not confirmed/configured, so a repository push should not be assumed to trigger a deployment.
+Open `index.html` in a browser, or serve this folder using a basic static file server. The website is self-contained.
 
-## 1. Configure the site
+## Configure the demo
 
-Open `index.html`, find `const CONFIG`, and review:
-- `team`, `booth`, `members`, `repo`, `slides`, `email`
-- `siteUrl` – use https://isp138-finsight-diyaananya.vercel.app
-- `supabaseUrl`, `supabaseAnonKey` – only after creating and configuring a Supabase project
+Open `index.html`, find `const CONFIG` in the script, and set the team, booth, members, repository, slides, email and `siteUrl` values. Replace all demo placeholders before presenting this as a finalized team website.
 
-Never put a Supabase `service_role` key or any other secret in browser code. The anon/public key may be used in a client app only when database access is protected by correctly configured Row Level Security and policies.
+## Supabase Auth (optional; currently not configured)
 
-## 2. Supabase Auth setup
+The page supports Supabase configuration fields, but authentication is not active in the current Vercel deployment until valid credentials and redirect settings are supplied.
 
-Supabase authentication is not yet verified as configured for this deployment. To enable it:
+1. Create or select a Supabase project.
+2. In Project Settings → API, copy the Project URL and the anon/public key into the corresponding CONFIG fields.
+3. Never put a Supabase `service_role` key in browser code.
+4. In Authentication → URL Configuration, set the deployed Site URL and add the required redirect URL.
+5. Enable the intended email provider.
+6. Test sign-up, sign-in, sign-out and redirects on the deployed domain.
 
-1. Create or select the intended Supabase project.
-2. In Project Settings → API, copy the Project URL and anon/public key into CONFIG.
-3. In Authentication → URL Configuration, set the Site URL to the production URL and add the required redirect URL(s).
-4. Enable the Email provider and choose the email-confirmation policy appropriate for the demo.
-5. Test sign-up, sign-in, sign-out, and redirect behaviour on the deployed domain.
+No Supabase project was available from the connected account when this repository status was last checked. The sign-in flow must be treated as unavailable until configured and verified.
 
-Do not treat the presence of website sign-in UI as proof that authentication or a production backend is connected.
+## Deploy on Vercel
 
-## 3. Deploying updates
+The production site is currently hosted at [https://isp138-finsight-diyaananya.vercel.app](https://isp138-finsight-diyaananya.vercel.app).
 
-This folder is the Vercel project's static root. There is no build step. To update the live site, deploy this folder to the existing Vercel project, or first configure and verify a Git integration for this repository and this root directory. Until that integration is verified, deploy updates manually.
+For a Vercel project connected to this repository:
+- Set the **Root Directory** to `FinSight-website`.
+- Use no framework preset (or the static/other option, if prompted).
+- Leave the build command empty.
+- Serve the project root as the static output; no build output directory is generated.
+
+The current deployment was created directly. Automatic GitHub deployments have not been confirmed. If the repository is not connected to Vercel, pushing commits will not automatically update the live site.
 
 ## What's real vs. placeholder
 
-- The browser-based sandbox/demo uses hand-labelled synthetic data; its displayed example metrics are demo calculations, not evidence of production model performance.
-- Team names, booth details, member names, links, and email are placeholders until reviewed and updated in CONFIG.
-- The separate backend components described in the repository's `docs/` (financial engine, PDF intake pipeline, and agents) are not verified by this static-site deployment.
-- If a production LLM integration is added, measure its accuracy, latency, and cost and document the test method and results.
+- The sandbox/example experience and displayed metrics are computed in the browser from hand-labelled synthetic data.
+- Team names, booth, links and email remain placeholders until updated in CONFIG.
+- A static demo is not the production PDF intake/backend or a live financial engine. Do not describe synthetic demo metrics as production model performance.

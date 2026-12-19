@@ -1,54 +1,47 @@
 # Project status
 
-**Repository and deployment audit: 19 Dec 2026.** The standalone website is present in `FinSight-website/` and deployed to Vercel. The broader FinSight product remains only partially verifiable: backend, financial engine, PDF intake pipeline, production agents, and automated tests are not established by the static-site deployment.
+**Status reviewed 19 Dec 2026.** The standalone FinSight showcase website is present in GitHub and deployed on Vercel. This is a static-site milestone, not evidence that the planned backend, financial engine, PDF intake or production agents are complete.
 
-## Deployment snapshot
-
-| Item | Status | Evidence / notes |
-|---|---|---|
-| Static website | DEPLOYED | `FinSight-website/index.html` |
-| Production URL | LIVE | https://isp138-finsight-diyaananya.vercel.app |
-| Vercel project | CONFIGURED | `isp138-finsight`; project root `FinSight-website` |
-| Build process | NO BUILD STEP | Static HTML/CSS/JavaScript |
-| GitHub push-to-deploy | NOT VERIFIED | Current deployment was created directly; do not assume pushes trigger deployments |
-| Supabase Auth | NOT VERIFIED | Credentials, redirect settings, and end-to-end auth flow require confirmation |
-
-## Product and engineering dashboard
+## Dashboard
 
 | Component | Status | Evidence | Remaining work |
 |---|---|---|---|
-| Static website/demo | IMPLEMENTED + DEPLOYED | Website file in repository and live Vercel deployment | Review placeholders, accessibility, and browser behaviour |
-| Wireframes | PRESENT | HTML and PNG assets under `wireframes/` | Reconcile prototype history and document source/design status |
-| Financial engine | UNKNOWN (reported IMPLEMENTED) | Brief reports 38 tests; implementation not verified here | Push source and tests; investigate paused-SIP issue |
-| Intake pipeline | UNKNOWN (reported IMPLEMENTED) | Brief reports 23 tests; implementation not verified here | Push source/tests and confirm supported bank formats |
-| Intake AI agent | IN PROGRESS (reported) | Brief/reflection notes; production implementation not verified | Add source and test with real model |
-| Scenario Agent | PLANNED | Product docs | Specify and implement |
-| Explainer Agent | PLANNED | Product docs | Specify and implement |
-| Compliance Guard | PLANNED | Product docs | Specify blocklist and escalation |
-| Backend and database | UNKNOWN | Not verified by static website deployment | Decide architecture and add implementation |
-| Automated tests | NOT VERIFIED | No test suite found in current repository tree | Add test code and CI; confirm reported counts |
-| Customer validation | IN PROGRESS (reported) | Existing plan; outcomes need recording | Update with actual results and evidence |
+| Static showcase website | IMPLEMENTED / DEPLOYED | `FinSight-website/index.html`; live Vercel URL | Replace placeholders; verify all links and responsive behaviour |
+| Vercel hosting | DEPLOYED | [Live site](https://isp138-finsight-diyaananya.vercel.app) returns the website | Verify GitHub integration and automatic deploys |
+| Supabase authentication | NOT CONFIGURED | No project/credentials configured for this deployment | Connect intended Supabase project; set URLs/providers; test full auth flow |
+| Financial engine | UNKNOWN (reported IMPLEMENTED) | Brief reports 38 tests; implementation not verified in repository | Push source and tests; investigate paused-SIP issue; rerun suite |
+| Intake pipeline | UNKNOWN (reported IMPLEMENTED) | Brief reports 23 tests; implementation not verified in repository | Push source and tests; confirm supported bank formats |
+| Intake AI agent | IN PROGRESS (reported) | Brief/reflection documents; production source not verified | Commit implementation; test against real model |
+| Wireframes | PRESENT | HTML and PNG files under `wireframes/` | Reconcile with current product UI |
+| Scenario Agent | PLANNED | Product documentation | Specify and implement |
+| Explainer Agent | PLANNED | Product documentation | Specify and implement |
+| Compliance Guard | PLANNED (role decided) | Product documentation | Specify blocklist and escalation |
+| Automated test suites | UNKNOWN | No backend test suite verified in repository | Commit suites and CI evidence |
+| Customer validation | IN PROGRESS (outcome UNKNOWN) | Existing plan; results not confirmed here | Record evidence and outcomes |
+
+## Deployment notes
+
+- Live website: [https://isp138-finsight-diyaananya.vercel.app](https://isp138-finsight-diyaananya.vercel.app).
+- The website is a static, single-file HTML application under `FinSight-website/`; it has no build step.
+- The deployment was created directly from the website file. Automatic deployment from GitHub commits is not confirmed.
+- Supabase authentication is not configured in the current deployment. Do not present sign-in as working until configured and tested.
 
 ## Immediate priorities
 
-1. Confirm and configure Vercel Git integration if automatic deployments are required.
-2. Review and replace website placeholders in `FinSight-website/index.html`.
-3. Configure Supabase only if it is part of the intended demo; test authentication and database policies end to end.
-4. Push or identify the backend, financial engine, intake pipeline, specifications, and original decision records.
-5. Verify reported engine/intake test counts from actual test files and CI output.
-6. Investigate and resolve the paused-SIP issue with a regression test.
-7. Update customer-validation outcomes with dated evidence.
-8. Reconcile reconstructed ADRs and glossary with original team artefacts.
+1. Replace website placeholders and verify the live demo end to end.
+2. Decide whether Supabase authentication is needed for the demo; if so, connect a project and test redirect/auth flows.
+3. Configure and verify GitHub-to-Vercel automatic deployments, or document the manual deployment process.
+4. Push the actual financial engine, intake pipeline, agent code and test suites, if available.
+5. Reconcile reconstructed glossary and ADRs with original source records.
+6. Verify reported test counts and fix the paused-SIP issue.
+7. Update the architecture and status tables when implementation evidence is committed.
 
 ## Blocked / unverified
 
-| Item | Why it remains unverified |
+| Item | Why |
 |---|---|
-| Production financial calculations | Static website deployment does not prove a backend engine is connected |
-| PDF ingestion and storage/deletion | No implementation evidence verified in this repository |
-| Production AI-agent behaviour | Real-model integration and test evidence not verified |
-| Supabase authentication/data storage | Project configuration and end-to-end behaviour not verified |
-| Test coverage claims | Reported counts have not been matched to committed test files and CI results |
-| Automatic Vercel deployments | GitHub integration not confirmed |
-
-**Status rule:** A component is marked IMPLEMENTED only when its source is present; TESTED only when repeatable test evidence exists; and DEPLOYED only when a live deployment is verified. Do not infer backend completion from the website being online.
+| Backend implementation status | Source code not verified in this repository |
+| Reported test counts | Test files and execution evidence not present |
+| Production authentication | Supabase project and credentials not configured |
+| Automatic deployments | GitHub-to-Vercel connection not confirmed |
+| Final pricing and validation claims | Require recorded customer evidence |

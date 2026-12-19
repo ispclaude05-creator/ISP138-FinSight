@@ -2,7 +2,7 @@
 
 **The single source of truth for FinSight:** product intent, architecture, decisions, validation and delivery status.
 
-> **Repository audit (19 Dec 2026).** This repository now contains a standalone website at `FinSight-website/index.html`, a set of wireframe prototypes, and the project documentation. The website has been deployed to Vercel at [https://isp138-finsight-diyaananya.vercel.app](https://isp138-finsight-diyaananya.vercel.app). This confirms that the static showcase is hosted; it does **not** verify that the planned financial engine, PDF intake backend, production agents, or automated test suites are present. No Supabase project was available in the connected account when checked, and authentication is not configured for this deployment. The architecture and test claims below remain labelled according to available evidence. Start with [project status](07-planning-and-execution/project-status.md) and [open decisions](08-decisions/open-decisions.md).
+> **Repository audit (19 Dec 2026).** This repository contains a standalone website at `FinSight-website/index.html`, wireframe prototypes, and project documentation. The static showcase is deployed at [https://isp138-finsight-diyaananya.vercel.app](https://isp138-finsight-diyaananya.vercel.app). This confirms hosting of the showcase only; it does **not** verify the planned financial engine, PDF intake backend, production agents, or automated test suites. Supabase authentication is not configured for this deployment. Start with [project status](07-planning-and-execution/project-status.md) and [open decisions](08-decisions/open-decisions.md).
 
 ## Status labels
 
@@ -16,7 +16,7 @@
 | `TESTED` | Verified by tests in this repository |
 | `DEPRECATED` | No longer the direction |
 
-"Reported" means the brief says so but this repository cannot confirm it. A deployed static page must not be treated as proof that backend functionality exists.
+"Reported" means the brief says so but this repository cannot confirm it. A deployed static page is not proof that backend functionality exists.
 
 ## Index
 
@@ -37,29 +37,29 @@
 
 ## Current implementation boundary
 
-- **Website:** standalone HTML/CSS/JavaScript in `FinSight-website/index.html`; no package manager or build command is required for the static site.
-- **Hosting:** deployed on Vercel at the URL above. The current deployment was created directly; automatic GitHub-to-Vercel deployment has not been verified.
-- **Authentication:** Supabase credentials and redirect configuration are not set for this deployment; sign-in should be treated as unavailable until configured and tested.
-- **Backend and financial product:** engine, PDF intake, production agent integrations, persistence and test suites remain unverified unless their source and tests are added to the repository.
+- **Website:** static HTML/CSS/JavaScript in `FinSight-website/index.html`; no package manager or build command is required.
+- **Hosting:** deployed at the URL above. Automatic GitHub-to-Vercel deployment has not been verified.
+- **Authentication:** Supabase credentials and redirect configuration are not set; sign-in is unavailable until configured and tested.
+- **Backend:** financial engine, PDF intake, production agent integrations, persistence and test suites remain unverified until their source and tests are present.
 
 ## Keeping the docs current
 
-1. Every significant product or technical decision gets an entry in the [register](08-decisions/decision-register.md).
-2. Every accepted architecture decision gets an ADR.
-3. Every new feature gets requirements and acceptance criteria ([template](templates/feature-spec.md)).
-4. Every milestone has an owner, status and completion criteria.
-5. Architecture changes update section 04 in the same pull request.
-6. Every new test suite is added to [testing strategy](06-engineering/testing-strategy.md).
-7. Superseded decisions stay, marked Superseded.
-8. Assumptions in the [claims register](02-market-research/customer-validation.md) are revisited when evidence arrives.
-9. [Project status](07-planning-and-execution/project-status.md) is updated as work progresses.
+1. Record significant product and technical decisions in the [register](08-decisions/decision-register.md).
+2. Give every accepted architecture decision an ADR.
+3. Add requirements and acceptance criteria for every new feature ([template](templates/feature-spec.md)).
+4. Give every milestone an owner, status and completion criteria.
+5. Update architecture documentation in the same pull request as architecture changes.
+6. Add every new test suite to [testing strategy](06-engineering/testing-strategy.md).
+7. Keep superseded decisions, marked Superseded.
+8. Revisit assumptions in the [claims register](02-market-research/customer-validation.md).
+9. Keep [project status](07-planning-and-execution/project-status.md) current.
 
 ## Progress checklist
 
-- [x] Documentation structure and audit drafted
-- [x] Standalone website added and deployed
+- [x] Documentation structure and repository audit
+- [x] Static showcase website added and deployed
 - [ ] Replace reconstructed glossary and ADRs with verified originals
-- [ ] Verify every reported backend and test status against pushed code
+- [ ] Verify reported backend and test status against source code
 - [ ] Configure and test Supabase authentication if required
-- [ ] Verify or configure automatic Vercel deployments from GitHub
+- [ ] Verify GitHub-to-Vercel automatic deployments
 - [ ] Fill owners and dates

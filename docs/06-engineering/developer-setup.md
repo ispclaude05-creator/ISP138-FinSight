@@ -1,49 +1,45 @@
 # Developer setup
 
-This repository currently contains a standalone static website in `FinSight-website/`, documentation, and wireframe assets. The website can be previewed locally without installing dependencies. The separate backend/agent application described in the architecture docs is not yet verified in this repository, so backend setup and test commands remain unknown.
+This repository currently has a **standalone static website** and a separate set of product/engineering documentation. The website does not require a build tool. The planned backend, financial engine and automated test setup are not yet verifiable from the files currently present.
 
-## Run the website locally
+## Static website
 
 1. Clone the repository.
-2. Open `FinSight-website/index.html` directly in a browser, or serve the `FinSight-website/` directory with any simple static file server.
-3. Visit the local address shown by your static server.
+2. Open `FinSight-website/index.html` directly in a browser for a local static preview, or serve the `FinSight-website/` directory with any basic static file server.
+3. To deploy, use the existing Vercel project or import the repository into Vercel. Set the project root to `FinSight-website`; no build command or output-directory build step is required for this one-file static site.
+4. Current public deployment: [https://isp138-finsight-diyaananya.vercel.app](https://isp138-finsight-diyaananya.vercel.app).
 
-There is no package manager install, compile, or build command for this static page. Some browser features, especially authentication and external network requests, may require serving the page over HTTP(S) rather than opening it as a local file.
-
-## Safe-data and secrets rules
-
-1. Use only synthetic (made-up) bank statements. Never use a real statement in development fixtures.
-2. Keep synthetic fixtures in a clearly named test-data location if/when a test suite is added.
-3. Never commit API keys, passwords, service-role keys, or other secrets.
-4. Use local environment files for server-side secrets and ensure they are ignored by Git.
-5. Provide a `.env.example` with variable names and safe placeholder values only.
-6. A browser-exposed Supabase anon/public key is not a secret, but database access must be protected with correctly configured Row Level Security and policies. Never expose a Supabase `service_role` key in browser code.
+The currently deployed version was created from the website HTML directly. Automatic deployment on GitHub pushes has not been confirmed; do not assume it is enabled.
 
 ## Website configuration
 
-The static website has a `CONFIG` object in `FinSight-website/index.html`. Review the team/demo placeholders and deployment URL before presenting the site. Supabase URL/key values and authentication redirects must be configured and tested before claiming that sign-in is operational. See [website README](../../FinSight-website/README.md).
+Open `FinSight-website/index.html` and locate `const CONFIG`. Update the documented team, booth, member, repository, slide, email and site URL values before presenting the site as a finalized team demo.
 
-## Environment variables and integrations
+### Supabase authentication
 
-| Item | Purpose | Status |
-|---|---|---|
-| Website configuration | Team/demo details and optional Supabase client settings | Values in browser-side CONFIG; verify before release |
-| Supabase project and Auth | Optional website sign-in/backend integration | Not verified as configured |
-| Model API key | Server-side calls to the intended LLM/Intake Agent | Exact variable name and server implementation UNKNOWN |
+Authentication requires a Supabase project and valid project URL plus the anon/public key in the website configuration.
 
-Do not put a model API key in the browser-side CONFIG.
+1. Create or select the intended Supabase project.
+2. Copy its Project URL and anon/public key from Project Settings → API. Never put a `service_role` key in browser code.
+3. Configure the deployed site URL and required redirect URL in Authentication → URL Configuration.
+4. Enable the intended email provider and test sign-up, sign-in, sign-out and redirect flows on the deployed domain.
 
-## Backend setup still to document
+**Current status:** Supabase credentials are not configured in this deployment, and no Supabase project was returned by the connected account's project listing. Treat sign-in as unavailable until a project is connected and the full flow is tested.
 
-When the backend source code is added, document:
-- Runtime, language, and version
-- Dependency installation command
-- Required environment variables and secret handling
-- Local backend and worker startup commands
-- Database migrations and seed procedure
-- Test and lint commands
-- How to generate and validate synthetic fixtures
+## Safe-data rules
 
-## Test status
+1. Use only synthetic (made-up) bank statements. Never use a real statement, even your own.
+2. Keep synthetic fixtures in `tests/` with a clear synthetic-data label.
+3. Never commit API keys. Put local secrets in an ignored `.env` file.
+4. Provide a `.env.example` with variable names only.
 
-No backend test suite or test command has been verified from the current repository contents. Counts in the project brief remain reported, not independently confirmed. See [testing strategy](testing-strategy.md).
+## Backend setup (not yet available)
+
+Do not invent install, run, migration or test commands for the backend. Add them when the engine, intake pipeline, agent services and their dependency manifests are committed. Then document:
+- language/runtime and supported version;
+- dependency installation;
+- required environment variables and secret handling;
+- local app and service startup;
+- database setup/migrations, if applicable;
+- test and lint commands;
+- how to generate and use synthetic fixtures.

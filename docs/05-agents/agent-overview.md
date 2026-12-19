@@ -5,7 +5,7 @@
 | Agent | Job | Status | Doc |
 |---|---|---|---|
 | Intake Agent | Statement → snapshot the user confirms | UNKNOWN (first version reported built; scripted-model tests only) | [intake-agent.md](intake-agent.md) |
-| Scenario Agent | Frame "what if" questions for the engine | PLANNED | [scenario-agent.md](scenario-agent.md) |
+| Scenario Agent | Frame "what if" questions for the engine | PROTOTYPE | [scenario-agent.md](scenario-agent.md) |
 | Explainer Agent | Explain engine results in English and Hindi | PLANNED | [explainer-agent.md](explainer-agent.md) |
 | Compliance Guard | Approve, reject or escalate drafts | PLANNED | [compliance-guard.md](compliance-guard.md) |
 

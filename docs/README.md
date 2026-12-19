@@ -1,8 +1,8 @@
 # FinSight documentation
 
-**The single source of truth for FinSight**: what we are building, why, how it works, what is decided and what comes next.
+**The single source of truth for FinSight:** product intent, architecture, decisions, validation and delivery status.
 
-> **Repository audit (19 Dec 2026).** This repository contains the documentation set, wireframe HTML/PNG assets, and a standalone website at `FinSight-website/index.html`. The website is deployed on Vercel at https://isp138-finsight-diyaananya.vercel.app. This confirms that a static front end is present and hosted; it does **not** verify that the planned financial engine, PDF intake pipeline, production agents, backend, or automated tests are present or connected. The original specification and some original project artefacts may still be missing. See [project status](07-planning-and-execution/project-status.md) and [open decisions](08-decisions/open-decisions.md).
+> **Repository audit (19 Dec 2026).** This repository now contains a standalone website at `FinSight-website/index.html`, a set of wireframe prototypes, and the project documentation. The website has been deployed to Vercel at [https://isp138-finsight-diyaananya.vercel.app](https://isp138-finsight-diyaananya.vercel.app). This confirms that the static showcase is hosted; it does **not** verify that the planned financial engine, PDF intake backend, production agents, or automated test suites are present. No Supabase project was available in the connected account when checked, and authentication is not configured for this deployment. The architecture and test claims below remain labelled according to available evidence. Start with [project status](07-planning-and-execution/project-status.md) and [open decisions](08-decisions/open-decisions.md).
 
 ## Status labels
 
@@ -14,10 +14,9 @@
 | `IN PROGRESS` | Being developed |
 | `IMPLEMENTED` | Present in this repository's code |
 | `TESTED` | Verified by tests in this repository |
-| `DEPLOYED` | Available on the stated hosted environment |
 | `DEPRECATED` | No longer the direction |
 
-"Reported" means the brief or team notes say so, but the repository does not independently confirm it.
+"Reported" means the brief says so but this repository cannot confirm it. A deployed static page must not be treated as proof that backend functionality exists.
 
 ## Index
 
@@ -36,9 +35,12 @@
 | 10 Operations | [Operations and privacy](10-operations/operations-and-privacy.md) |
 | Templates | [ADR](templates/adr-template.md) · [Feature spec](templates/feature-spec.md) · [Ticket](templates/engineering-ticket.md) · [Milestone](templates/milestone-report.md) · [Research](templates/research-record.md) · [Experiment](templates/experiment-report.md) · [Meeting](templates/meeting-notes.md) · [Release](templates/release-notes.md) |
 
-## Why this structure
+## Current implementation boundary
 
-Numbered folders follow the life of the project: why (00–02), what it looks like (03), how it works (04–06), when (07), what was decided (08, adr), whether it works (09) and how it runs (10). The structure keeps product intent, implementation evidence, decisions, validation, and operations separate.
+- **Website:** standalone HTML/CSS/JavaScript in `FinSight-website/index.html`; no package manager or build command is required for the static site.
+- **Hosting:** deployed on Vercel at the URL above. The current deployment was created directly; automatic GitHub-to-Vercel deployment has not been verified.
+- **Authentication:** Supabase credentials and redirect configuration are not set for this deployment; sign-in should be treated as unavailable until configured and tested.
+- **Backend and financial product:** engine, PDF intake, production agent integrations, persistence and test suites remain unverified unless their source and tests are added to the repository.
 
 ## Keeping the docs current
 
@@ -51,13 +53,13 @@ Numbered folders follow the life of the project: why (00–02), what it looks li
 7. Superseded decisions stay, marked Superseded.
 8. Assumptions in the [claims register](02-market-research/customer-validation.md) are revisited when evidence arrives.
 9. [Project status](07-planning-and-execution/project-status.md) is updated as work progresses.
-10. Deployment configuration and live URLs are recorded in the engineering overview and website README.
 
 ## Progress checklist
 
-- [x] Documentation structure and sections drafted from available sources
-- [x] Standalone static website added and deployed
-- [ ] Replace reconstructed glossary and ADRs with original team records where available
-- [ ] Verify every "reported" backend and test status against pushed code and test results
-- [ ] Reconcile wireframe history with the files now present in `wireframes/`
+- [x] Documentation structure and audit drafted
+- [x] Standalone website added and deployed
+- [ ] Replace reconstructed glossary and ADRs with verified originals
+- [ ] Verify every reported backend and test status against pushed code
+- [ ] Configure and test Supabase authentication if required
+- [ ] Verify or configure automatic Vercel deployments from GitHub
 - [ ] Fill owners and dates

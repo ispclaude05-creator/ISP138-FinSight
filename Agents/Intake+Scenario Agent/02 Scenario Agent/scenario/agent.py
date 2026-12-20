@@ -99,13 +99,14 @@ def template_answer(result, lang):
     b = result["baseline"]["monthly"]
     s = result["scenario"].get("monthly_from_month", result["scenario"])["monthly"]  # home loan: after the EMI starts
     late = [g["goal"] for g in result["scenario"]["goals"] if g["status"] != "on_track"]
+    rs = lambda n: ("−" if n < 0 else "") + f"₹{abs(n):,}"
     if lang == "hi":
-        lines = [f"- अभी हर महीने बचत: ₹{b['surplus']:,}", f"- इस बदलाव के बाद: ₹{s['surplus']:,}",
+        lines = [f"- अभी हर महीने बचत: {rs(b['surplus'])}", f"- इस बदलाव के बाद: {rs(s['surplus'])}",
                  f"- इमरजेंसी फंड: {result['scenario']['emergency_fund']['cover_months']} महीने का खर्च",
                  "- देर से पूरे होने वाले लक्ष्य: " + (", ".join(late) or "कोई नहीं")]
         head = "AI व्याख्या अभी उपलब्ध नहीं है। इंजन के आँकड़े:"
     else:
-        lines = [f"- Monthly surplus now: ₹{b['surplus']:,}", f"- After the change: ₹{s['surplus']:,}",
+        lines = [f"- Monthly surplus now: {rs(b['surplus'])}", f"- After the change: {rs(s['surplus'])}",
                  f"- Emergency fund cover: {result['scenario']['emergency_fund']['cover_months']} months",
                  "- Goals not on track: " + (", ".join(late) or "none")]
         head = "AI explanation unavailable. Engine numbers:"

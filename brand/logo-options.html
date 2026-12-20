@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · Logo options</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8FD;color:#0F172A;font:15px/1.5 Figtree,system-ui,sans-serif}
+main{padding:32px;max-width:1280px;margin:auto}
+h1{font-size:26px;margin:0 0 4px}p.sub{color:#5B6478;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.opt{background:#fff;border:1px solid #E2E8F3;border-radius:14px;overflow:hidden}
+.big{display:grid;place-items:center;height:150px;background:#EAF2FF}
+.side{background:#0F172A;display:flex;align-items:center;gap:10px;padding:14px 16px;color:#fff}
+.side svg{border-radius:8px;box-shadow:0 0 0 1px #334155}
+.side b{display:block;font-size:16px}.side small{display:block;font-size:12px;color:#94A3B8}
+.light{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #E2E8F3}
+.wm{font-weight:800;font-size:20px;letter-spacing:-.02em}.wm span{color:#2563EB}
+.meta{padding:12px 16px}.meta h2{font-size:15px;margin:0}.meta p{margin:2px 0 0;color:#5B6478;font-size:13px}
+.fav{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:#5B6478}
+</style>
+</head>
+<body>
+<main>
+<h1>FinSight logo options</h1>
+<p class="sub">Each mark is shown large, in the app sidebar, next to the wordmark, and at favicon size. Palette: #EAF2FF · #C7DDFF · #7DA8FF · #2563EB · #0F172A.</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const MARKS = {
+  A: ["Lens", "A magnifier whose lens holds a rising line: seeing clearly where your money goes.",
+    `<rect width="32" height="32" rx="8" fill="#2563EB"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`],
+  B: ["Ledger F", "An F built from ledger lines, the shorter line in light blue: a calm, banking feel.",
+    `<rect width="32" height="32" rx="8" fill="#0F172A"/><rect x="9" y="7.5" width="4" height="17" rx="2" fill="#fff"/><rect x="9" y="7.5" width="14.5" height="4" rx="2" fill="#fff"/><rect x="9" y="14.2" width="10.5" height="4" rx="2" fill="#7DA8FF"/>`],
+  C: ["Horizon", "A sun rising over the horizon: spend today without wrecking tomorrow.",
+    `<rect width="32" height="32" rx="8" fill="#2563EB"/><path d="M10.5 21a5.5 5.5 0 0 1 11 0z" fill="#fff"/><path d="M16 9.5v2.6M8.6 12.6l1.8 1.8M23.4 12.6l-1.8 1.8M5.8 17.6h2.4M23.8 17.6h2.4" stroke="#C7DDFF" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="21.6" width="21" height="2.4" rx="1.2" fill="#fff"/>`],
+  D: ["Path to goal", "A dotted path from today to a goal: plans that get you somewhere.",
+    `<rect width="32" height="32" rx="8" fill="#0F172A"/><path d="M8 24c5 0 6-8 10-10s5-4 6-6" fill="none" stroke="#7DA8FF" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 4.2"/><circle cx="8" cy="24" r="2.6" fill="#fff"/><circle cx="24" cy="8" r="3.4" fill="#2563EB" stroke="#fff" stroke-width="1.6"/>`],
+  E: ["Clear eye", "An eye with a tick for a pupil: you see it, you check it, then you confirm.",
+    `<rect width="32" height="32" rx="8" fill="#2563EB"/><path d="M5 16s4.5-7.5 11-7.5S27 16 27 16s-4.5 7.5-11 7.5S5 16 5 16z" fill="#fff"/><path d="M12.4 16.2l2.6 2.6 4.8-5.2" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`],
+  F: ["Stacked S", "Two stacked bars that form an S, like coins set aside each month.",
+    `<rect width="32" height="32" rx="8" fill="#0F172A"/><path d="M22.5 9.5H12.8a3.3 3.3 0 0 0 0 6.6h6.4a3.3 3.3 0 0 1 0 6.6H9.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="22.5" cy="9.5" r="2" fill="#7DA8FF"/>`],
+};
+const svg = (k, s) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" role="img" aria-label="FinSight logo ${k}">${MARKS[k][2]}</svg>`;
+document.getElementById("grid").innerHTML = Object.entries(MARKS).map(([k, [name, idea]]) => `<div class="opt">
+  <div class="big">${svg(k, 88)}</div>
+  <div class="light">${svg(k, 30)}<span class="wm">Fin<span>Sight</span></span></div>
+  <div class="side">${svg(k, 34)}<div><b>FinSight</b><small>Financial Planning</small></div></div>
+  <div class="meta"><h2>${k} · ${name}</h2><p>${idea}</p><div class="fav">${svg(k, 16)} favicon size</div></div></div>`).join("");
+</script>
+</body>
+</html>

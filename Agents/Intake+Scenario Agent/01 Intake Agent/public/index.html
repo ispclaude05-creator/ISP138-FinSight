@@ -4,141 +4,199 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinSight · Upload your statement</title>
-<meta name="description" content="Upload a bank statement. FinSight reads it twice, sorts every line into categories and asks you only about what's unclear.">
+<meta name="description" content="Upload a bank statement, check every line, and get your monthly money snapshot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
-:root{color-scheme:light dark;
-  --green:#0f3d2e;--yel:#f5c400;
-  --bg:light-dark(#fbfaf3,#061a12);--ink:light-dark(#0c1f17,#f1f7ee);--mut:light-dark(#43554b,#a9c4b3);
-  --card:light-dark(#fff,#0d2a1e);--line:light-dark(#0f3d2e24,#f1f7ee26);--soft:light-dark(#fff8d6,#2e2a08);
-  --ring:light-dark(#0f3d2e,#f5c400);--bad:light-dark(#b42318,#ff8a80);--ok:light-dark(#1d7a4f,#7fdcab);--r:14px}
+:root{--n50:#EAF2FF;--n100:#C7DDFF;--n300:#7DA8FF;--blue:#2563EB;--blue2:#1D4ED8;--navy:#0F172A;--navy2:#1E293B;
+  --bg:#F5F7FC;--card:#fff;--ink:#0F172A;--mut:#5B6478;--line:#E2E8F3;--bad:#C2261B;--ok:#0F7A55;--okbg:#E3F5EC;
+  --warnbg:#FFF8E6;--warnline:#F0C450;--r:12px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-header{background:var(--green);color:#f1f7ee}
-.bar{max-width:960px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
-.logo b{color:var(--yel)}
-nav{display:flex;gap:6px;margin-left:auto;font-size:14px}
-nav a{text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid #f1f7ee40}
-nav a[aria-current]{background:var(--yel);color:var(--green);border-color:var(--yel);font-weight:600}
-main{max-width:960px;margin:auto;padding:28px 20px 60px}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px}
-.lede{color:var(--mut);margin:0 0 28px;max-width:62ch}
-section.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin:0 0 18px}
-.sh{display:flex;align-items:center;gap:12px;margin:0 0 6px}
-.num{width:30px;height:30px;border-radius:50%;background:var(--yel);color:var(--green);font-weight:800;display:grid;place-items:center;flex:none}
-h2{font-size:21px;margin:0;letter-spacing:-.01em}
-h3{font-size:16px;margin:22px 0 8px}
-.hint{color:var(--mut);font-size:14px;margin:0 0 16px}
-label{display:block;font-size:14px;font-weight:500}
-input,select{margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.drop:focus-within{outline:3px solid var(--ring);outline-offset:2px}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--navy) 236px,transparent 236px)}
+.side{background:var(--navy);color:#CBD5E1;display:flex;flex-direction:column;gap:26px;padding:20px 14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:0 6px}
+.brand svg{flex:none}.brand b{display:block;font-size:16px;font-weight:700;line-height:1.2}.brand small{display:block;font-size:12px;color:#94A3B8}
+.navlabel{font-size:12px;color:#94A3B8;margin:0 0 6px;padding:0 10px}
+.nav{display:grid;gap:2px}
+.nav a,.nav span{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#CBD5E1;text-decoration:none;font-size:14px;font-weight:500}
+.nav a:hover{background:var(--navy2);color:#fff}
+.nav a[aria-current]{background:var(--blue);color:#fff}
+.nav span{color:#64748B;cursor:default}
+.nav em{margin-left:auto;font-style:normal;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748B;border:1px solid #334155;border-radius:999px;padding:1px 6px}
+.promise{margin-top:auto;background:var(--navy2);border:1px solid #334155;border-radius:10px;padding:12px;font-size:12px;line-height:1.45;color:#94A3B8}
+.promise b{display:flex;align-items:center;gap:6px;color:var(--n300);font-size:12px;margin-bottom:4px}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:14px;padding:16px 28px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.stepchip{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;background:var(--n50);color:var(--blue);padding:6px 8px;border-radius:6px;white-space:nowrap}
+.top h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--okbg);color:var(--ok);padding:5px 11px;border-radius:999px;white-space:nowrap}
+.content{flex:1;padding:24px 28px 32px;display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.col{display:grid;gap:20px;min-width:0;align-content:start}
+.col:empty,#readers:empty,#problems:empty{display:none}
+.content>.col:first-child{position:sticky;top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.card.tint{background:var(--n50);border-color:var(--n100)}
+.card h2{font-size:17px;line-height:1.3;margin:0 0 4px;font-weight:700;letter-spacing:-.005em}
+.card h3{font-size:14px;margin:22px 0 4px;font-weight:700}
+.hint{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+label{display:block;font-size:13px;font-weight:600;color:#334155}
+input,select,textarea{width:100%;margin-top:5px;padding:9px 11px;border:1px solid #D5DEEC;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+input:hover,select:hover,textarea:hover{border-color:var(--n300)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible,.drop:focus-within{outline:3px solid var(--n300);outline-offset:1px}
+textarea{min-height:88px;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-button{font:inherit;font-weight:600;border-radius:999px;border:1px solid var(--ink);padding:10px 18px;cursor:pointer;background:transparent;color:var(--ink)}
-button.go{background:var(--yel);border-color:var(--yel);color:var(--green)}
-button.go:hover{filter:brightness(1.05)}
-button:disabled{opacity:.55;cursor:wait}
-button.link{border:0;padding:8px 0;font-weight:500;text-decoration:underline;color:var(--mut)}
-.drop{display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed var(--line);border-radius:var(--r);padding:28px 16px;cursor:pointer;background:var(--bg)}
-.drop.over{border-color:var(--yel);background:var(--soft)}
-.drop input{position:absolute;opacity:0;width:1px;height:1px}
-.drop strong{font-size:18px}
-.status{margin:14px 0 0;font-size:15px}
-.note{border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0 0}
-.note.ok{border-left:4px solid var(--ok);background:var(--bg)}
-.note.warn{background:var(--soft)}
-.note.err{border:1px solid var(--bad);color:var(--bad)}
-.ask{background:var(--soft);border:1px solid var(--yel);border-radius:var(--r);padding:16px 18px;margin:12px 0}
-.ask p{margin:0 0 10px}
-.q{padding:10px 0;border-top:1px solid var(--line)}
-.q:first-of-type{border-top:0}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts button{background:var(--card);font-weight:500;font-size:14px;padding:8px 14px;border-color:var(--line);text-align:left}
-.opts button[aria-pressed=true]{border:2px solid var(--green);background:var(--card);font-weight:600}
-@media (prefers-color-scheme:dark){.opts button[aria-pressed=true]{border-color:var(--yel)}}
-.def{font-size:12px;color:var(--mut);font-weight:500}
-.snap{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
-.line{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid var(--line)}
-.line:first-child{border-top:0}
-.line div{flex:1}.line small{display:block;color:var(--mut);font-size:13px}
-.line strong{font-size:18px;letter-spacing:-.01em;white-space:nowrap}
-.group-h{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;padding:8px 18px}
-details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
-summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:500}
-summary span:last-child{margin-left:auto;color:var(--mut);font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:7px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-size:12px;color:var(--mut);font-weight:600}
-td.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-td select{margin:0;padding:5px 8px;font-size:13px;max-width:190px}
-.in{color:var(--ok)}
-.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
-.tag.both{border-color:var(--ok);color:var(--ok)}
-.tag.chk{border-color:var(--yel);background:var(--soft)}
-.actions{display:grid;gap:8px;margin-top:20px;justify-items:center}
-.actions .go{width:100%;max-width:420px;padding:14px}
-.disclaimer{color:var(--mut);font-size:13px;margin-top:18px}
+button{font:inherit;font-weight:600;font-size:14px;border-radius:8px;border:1px solid #D5DEEC;padding:9px 16px;cursor:pointer;background:#fff;color:var(--ink)}
+button:hover{border-color:var(--n300)}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff;display:inline-flex;align-items:center;gap:8px}
+button.go:hover{background:var(--blue2);border-color:var(--blue2)}
+button:disabled{opacity:.6;cursor:wait}
+button.link{border:0;background:none;padding:8px 0;font-weight:600}
+button.danger{color:var(--bad)}
+.note{border-radius:10px;padding:11px 14px;font-size:13.5px;margin:0}
+.note.ok{background:var(--okbg);color:#0B5A40}
+.note.warn{background:var(--warnbg);border:1px solid var(--warnline)}
+.note.err{background:#FDECEA;color:var(--bad)}
+.disclaimer{color:var(--mut);font-size:12.5px;margin:14px 0 0}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes s{to{transform:rotate(1turn)}}
+.foot{padding:14px 28px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);background:var(--card)}
+.skel{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.skel div{display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line);color:#94A3B8;font-size:14px}
+.skel div:first-child{border-top:0}
+@media (max-width:1000px){.content{grid-template-columns:1fr}.content>.col:first-child{position:static}}
+@media (max-width:760px){.app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px}
+  .app{background:none}.promise,.navlabel,.nav span{display:none}.nav{display:flex;gap:4px;margin-left:auto}
+  .brand small{display:none}.top{padding:14px 16px}.content{padding:16px}.pill{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
-@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}}
+.drop{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;border:1.5px dashed var(--n300);border-radius:10px;padding:26px 16px;cursor:pointer;background:#F8FBFF}
+.drop.over{background:var(--n50);border-color:var(--blue)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop strong{font-size:15px;color:var(--blue)}
+.drop .hint{margin:0}
+.fakebtn{margin-top:6px;background:var(--blue);color:#fff;font-weight:600;font-size:14px;padding:8px 16px;border-radius:8px}
+.status{margin:12px 0 0;font-size:14px}
+.status:empty{display:none}
+.next{margin:10px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:10px}
+.next li{counter-increment:n;display:flex;gap:10px;font-size:14px}
+.next li::before{content:counter(n);flex:none;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);font-weight:700;font-size:12px;display:grid;place-items:center;border:1px solid var(--n100)}
+.next+p{border-top:1px solid var(--n100);margin:14px 0 0;padding-top:10px;font-size:12.5px;color:var(--mut)}
+.ask{background:var(--warnbg);border:1px solid var(--warnline);border-radius:var(--r);padding:16px 18px}
+.ask>p{margin:0 0 8px;font-size:14px}
+.ask>p strong{display:flex;align-items:center;gap:8px;font-size:15px}
+.ask>p strong::before{content:"!";width:20px;height:20px;border-radius:50%;border:1.5px solid #B45309;color:#B45309;font-size:12px;display:grid;place-items:center;flex:none}
+.q{padding:10px 0;border-top:1px solid #F3DFA2}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px;font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{background:#fff;font-weight:500;font-size:13px;padding:6px 12px;border-color:#E8D49A}
+.opts button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.def{font-size:11px;opacity:.75;font-weight:500}
+.snap{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.line{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
+.line span{font-weight:600}.line small{color:var(--mut);font-size:12.5px}
+.line strong{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.line.head{background:#F8FAFD;border-top:0;padding:9px 16px}
+.line.head span,.line.head small,.line.head strong{font-size:12px;font-weight:600;color:var(--mut)}
+.group-h{background:var(--n50);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#1E3A8A;font-weight:700;padding:7px 16px;border-top:1px solid var(--line)}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0}
+summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px}
+summary span:last-child{margin-left:auto;color:var(--mut);font-weight:500;font-size:13px}
+details[open] summary{border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{border-top:0;font-size:11.5px;color:var(--mut);font-weight:600;background:#F8FAFD}
+td.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td select{margin:0;padding:4px 8px;font-size:12.5px;max-width:190px}
+.in{color:var(--ok)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#F1F5F9;white-space:nowrap}
+.tag.both{background:var(--okbg);color:var(--ok)}
+.tag.chk{background:var(--warnbg);color:#92400E}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.actions .go{padding:11px 20px}
+@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}.line{grid-template-columns:1fr auto}.line small{grid-column:1;grid-row:2}}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="logo" href="/">Fin<b>Sight</b></a>
-  <nav aria-label="Steps"><a href="/" aria-current="page">1 · Upload &amp; check</a><a href="/scenario">2 · What if?</a></nav></div></header>
-<main>
-<h1>Upload your bank statement</h1>
-<p class="lede">FinSight reads it twice, once with Tesseract OCR and once with Claude, and sorts every line into
-categories. Where the two readings agree, the line is confirmed. Where they differ, you decide. Nothing is
-calculated until you confirm, and your statement is never stored.</p>
-
-<section class="step" aria-labelledby="s1">
-  <div class="sh"><span class="num" aria-hidden="true">1</span><h2 id="s1">Your statement</h2></div>
-  <p class="hint">The PDF your bank emails you, or a scan of a paper statement. Up to 3 MB.</p>
-  <label class="drop" id="drop">
-    <input type="file" id="file" accept="application/pdf,.pdf">
-    <strong id="dropText">Choose a PDF or drop it here</strong>
-    <span class="hint" style="margin:0">Password-protected statements are fine: we'll ask for the password.</span>
-  </label>
-  <div class="row" id="pwWrap" hidden style="margin-top:14px">
-    <label style="flex:1;min-width:220px">Statement password<input id="pw" type="password" autocomplete="off" style="width:100%"></label>
-    <button type="button" class="go" id="pwGo">Unlock</button>
+<div class="app">
+<aside class="side">
+  <a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>FinSight</b><small>Financial Planning</small></span></a>
+  <nav class="nav" aria-label="FinSight"><p class="navlabel">Your plan</p><a href="/" aria-current="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/></svg>Upload Docs</a><a href="/scenario"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/></svg>Run What-Ifs</a><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/></svg>Get Analysis<em>Soon</em></span><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 12.8 4v3.8c0 2.9-2 4.9-4.8 5.9-2.8-1-4.8-3-4.8-5.9V4z"/><path d="m6.2 8 1.3 1.3L10 6.8"/></svg>Advice &amp; Safety<em>Soon</em></span><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.9-2.4 2.8-3.7 5-3.7s4.1 1.3 5 3.7"/></svg>My Profile<em>Soon</em></span></nav>
+  <div class="promise"><b><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/></svg> Privacy promise</b>Your statement is read once and never stored. FinSight never moves money.</div>
+</aside>
+<div class="main">
+<header class="top"><span class="stepchip">STEP 1 OF 2</span><h1>Upload Docs &amp; Check Snapshot</h1><span class="pill">✓ Statement never stored</span></header>
+<main class="content">
+<div class="col">
+  <section class="card" aria-labelledby="s1">
+    <h2 id="s1">Upload your bank statement</h2>
+    <p class="hint">The PDF your bank emails you, or a scan of a paper statement. We read it, you check it, and you get one clear monthly picture.</p>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="application/pdf,.pdf">
+      <strong id="dropText">Bank statement (PDF)</strong>
+      <span class="hint">Any bank, up to 3 MB. Password-protected PDFs are fine: we'll ask for the password.</span>
+      <span class="fakebtn" aria-hidden="true">Choose PDF</span>
+    </label>
+    <div class="row" id="pwWrap" hidden style="margin-top:14px">
+      <label style="flex:1;min-width:200px">Statement password<input id="pw" type="password" autocomplete="off"></label>
+      <button type="button" class="go" id="pwGo">Unlock</button>
+    </div>
+    <div class="row" id="codeWrap" hidden style="margin-top:14px">
+      <label style="flex:1;min-width:200px">Access code<input id="code" type="password" autocomplete="off"></label>
+      <button type="button" class="go" id="codeGo">Continue</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="note err" id="err" role="alert" hidden style="margin-top:12px"></p>
+  </section>
+  <section class="card tint" aria-labelledby="nx">
+    <h2 id="nx">What happens next</h2>
+    <ol class="next"><li>We read your income, rent, EMIs, SIP and money sent home.</li>
+      <li>You check every line and fix anything we got wrong.</li>
+      <li>You confirm, then try what-ifs on your own numbers.</li></ol>
+    <p>Your statement is never stored. Cancel at any time to clear it from this page.</p>
+  </section>
+</div>
+<div class="col">
+  <section class="card" id="empty" aria-labelledby="em">
+    <h2 id="em">Check your snapshot</h2>
+    <p class="hint">Your lines appear here once your statement is read. Nothing is calculated until you confirm.</p>
+    <div class="skel" aria-hidden="true"><div><span>Salary</span><span>₹ —</span></div><div><span>Rent</span><span>₹ —</span></div>
+      <div><span>EMI</span><span>₹ —</span></div><div><span>Money sent home</span><span>₹ —</span></div>
+      <div><span>SIP and goals</span><span>₹ —</span></div><div><span>Day-to-day spending</span><span>₹ —</span></div></div>
+  </section>
+  <div class="col" id="step2" hidden>
+    <div id="readers"></div>
+    <div id="problems" class="col" style="gap:10px"></div>
+    <div class="ask" id="ask" hidden>
+      <p><strong id="askTitle"></strong></p>
+      <p style="color:var(--mut);font-size:13px">If you skip a question, FinSight uses Claude's reading.</p>
+      <div id="questions"></div>
+    </div>
+    <section class="card" aria-labelledby="s2">
+      <h2 id="s2">Check your snapshot</h2>
+      <p class="hint">Nothing is calculated until you confirm. Monthly amounts are averages over <span id="months">the statement period</span>.</p>
+      <div class="snap" id="snap" aria-live="polite"></div>
+      <h3>Every transaction</h3>
+      <p class="hint">Open a category to see its lines. Change a line's category if we got it wrong.</p>
+      <div id="txns"></div>
+      <div class="actions">
+        <button type="button" class="link danger" id="cancel">Cancel and delete statement</button>
+        <button type="button" class="go" id="confirm">Confirm snapshot</button>
+      </div>
+      <p class="note err" id="err2" role="alert" hidden style="margin-top:12px"></p>
+    </section>
   </div>
-  <div class="row" id="codeWrap" hidden style="margin-top:14px">
-    <label style="flex:1;min-width:220px">Access code<input id="code" type="password" autocomplete="off" style="width:100%"></label>
-    <button type="button" class="go" id="codeGo">Continue</button>
-  </div>
-  <p class="status" id="status" role="status" aria-live="polite"></p>
-  <p class="note err" id="err" role="alert" hidden></p>
-</section>
-
-<section class="step" id="step2" aria-labelledby="s2" hidden>
-  <div class="sh"><span class="num" aria-hidden="true">2</span><h2 id="s2">Check your snapshot</h2></div>
-  <p class="hint">Nothing is calculated until you confirm. Monthly amounts are averages over <span id="months">the statement period</span>.</p>
-  <div id="readers"></div>
-  <div id="problems"></div>
-  <div class="ask" id="ask" hidden>
-    <p><strong id="askTitle"></strong> If you skip a question, FinSight uses Claude's reading.</p>
-    <div id="questions"></div>
-  </div>
-  <div class="snap" id="snap" aria-live="polite"></div>
-  <h3>Every transaction</h3>
-  <p class="hint">Open a category to see its lines. Change a line's category if FinSight got it wrong.</p>
-  <div id="txns"></div>
-  <div class="actions">
-    <button type="button" class="go" id="confirm">Confirm snapshot</button>
-    <button type="button" class="link" id="cancel">Cancel and delete statement</button>
-  </div>
-  <p class="note err" id="err2" role="alert" hidden></p>
-</section>
-<p class="disclaimer">Education only. FinSight never names financial products, and it cannot move money. All totals come from tested code; Claude only reads the statement and suggests categories.</p>
+</div>
 </main>
-
+<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+</div>
+</div>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -170,7 +228,7 @@ async function api(body) {
 
 // ---------- step 1: read ----------
 async function start(f) {
-  fail(""); $("#step2").hidden = true; $("#pwWrap").hidden = true;
+  fail(""); $("#step2").hidden = true; $("#empty").hidden = false; $("#pwWrap").hidden = true;
   if (!f) return;
   if (f.size > 3_000_000) return fail("That file is bigger than 3 MB. Try the PDF your bank emailed you.");
   file = f; $("#dropText").textContent = f.name;
@@ -237,7 +295,7 @@ function showDraft(d) {
     + (cur() !== "INR" ? `<p class="note warn">This statement is in ${esc(cur())}. FinSight's planning works in rupees, so treat the what-if numbers as ${esc(cur())}.</p>` : "")
     + (!n ? `<p class="note warn">No transactions were found on this statement.</p>` : "");
   renderQuestions(); renderTxns(); refresh();
-  $("#step2").hidden = false; $("#s2").scrollIntoView({behavior: "smooth"});
+  $("#empty").hidden = true; $("#step2").hidden = false;
 }
 
 function renderQuestions() {
@@ -316,8 +374,8 @@ function refresh() {   // the server does the maths (deterministic code), the pa
 function renderSnap() {
   const p = profile, L = draft.labels, m = p.period.months;
   $("#months").textContent = m === 1 ? "1 month" : `${m} months`;
-  const row = (title, sub, v) => `<div class="line"><div>${esc(title)}<small>${esc(sub)}</small></div><strong>${money(v)}</strong></div>`;
-  let h = '<div class="group-h">Money in · per month</div>' + row(L.salary, p.income.salary_employer ? `Income · ${p.income.salary_employer}` : "Income", p.income.salary_monthly)
+  const row = (title, sub, v) => `<div class="line"><span>${esc(title)}</span><small>${esc(sub)}</small><strong>${money(v)}</strong></div>`;
+  let h = '<div class="line head"><span>Item</span><small>Notes</small><strong>Amount</strong></div><div class="group-h">Money in · per month</div>' + row(L.salary, p.income.salary_employer ? `Income · ${p.income.salary_employer}` : "Income", p.income.salary_monthly)
     + row(L.other_income, "Interest, transfers in, deposits", p.income.other_income_monthly)
     + '<div class="group-h">Fixed costs · per month</div>' + row(L.rent, "Fixed cost · monthly", p.fixed.rent_monthly)
     + row(L.emi, p.fixed.emi_count ? `${p.fixed.emi_count} loan${p.fixed.emi_count > 1 ? "s" : ""} · ${p.fixed.emi_details}` : "Fixed cost · monthly", p.fixed.emi_monthly_total)
@@ -341,8 +399,8 @@ $("#confirm").onclick = async () => {
 };
 $("#cancel").onclick = () => {
   draft = null; pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile");
-  $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Choose a PDF or drop it here";
-  $("#step2").hidden = true; status("Statement deleted from this page. Nothing was stored."); window.scrollTo({top: 0});
+  $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Bank statement (PDF)";
+  $("#step2").hidden = true; $("#empty").hidden = false; status("Statement deleted from this page. Nothing was stored."); window.scrollTo({top: 0});
 };
 
 // ---------- wiring ----------

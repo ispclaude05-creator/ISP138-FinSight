@@ -103,4 +103,4 @@ def test_sip_question_does_not_match_status():
 
 def test_template_uses_month_after_loan_starts():
     r = E.run_scenario(load_profile("S02"), "home_loan", amount=8_000_000)
-    assert "−" not in template_answer(r, "en") and "-45,324" in template_answer(r, "en")
+    assert "−₹45,324" in template_answer(r, "en")

@@ -45,7 +45,8 @@ async function signInWithGoogle(next = "/") {
   const c = await sb();
   if (!c) throw new Error("Google sign-in is unavailable while the site is in demo mode. Check the Supabase connection.");
   const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-  const redirectTo = `${location.origin}/login?next=${encodeURIComponent(safeNext)}`;
+  // Always return OAuth to the public production site, even if sign-in was started from localhost.
+  const redirectTo = `https://finsight-intake-scenario.vercel.app/login?next=${encodeURIComponent(safeNext)}`;
   const {error} = await c.auth.signInWithOAuth({provider: "google", options: {redirectTo}});
   if (error) throw error;
 }

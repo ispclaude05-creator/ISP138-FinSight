@@ -18,6 +18,9 @@
 .auth .go{justify-content:center;padding:11px}
 .why{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-size:14px}
 .why li{display:flex;gap:10px}.why li::before{content:"✓";color:var(--ok);font-weight:700}
+.google{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;color:#202124;border:1px solid #D5DEEC;border-radius:10px;padding:11px 14px;font:600 14px Figtree,sans-serif;cursor:pointer}
+.google:hover{background:#F8FAFC}.google:disabled{opacity:.6;cursor:wait}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:15px 0}.or::before,.or::after{content:"";height:1px;background:#E2E8F0;flex:1}
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -35,6 +38,8 @@
       <button type="button" role="tab" id="tSignup" aria-selected="false" aria-controls="f">Create account</button>
     </div>
     <p class="note warn" id="demoNote" hidden style="margin-bottom:16px"><strong>Demo mode.</strong> Real accounts aren't switched on for this site yet, so your account and profile are kept only in this browser. Anyone using this browser can see them.</p>
+    <button type="button" class="google" id="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.62 5.9c4.45-4.11 7.14-10.16 7.14-17.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.9l-7.62-5.9c-2.12 1.42-4.84 2.26-8.28 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+    <div class="or" aria-hidden="true">OR CONTINUE WITH EMAIL</div>
     <form id="f" novalidate>
       <label>Email<input id="email" type="email" autocomplete="email" required></label>
       <label>Password<input id="pw" type="password" autocomplete="current-password" minlength="8" required></label>
@@ -80,6 +85,11 @@ const say = (el, msg) => { $("#err").hidden = $("#ok").hidden = true; $(el).text
 
 $("#tLogin").onclick = () => setMode(false);
 $("#tSignup").onclick = () => setMode(true);
+$("#google").onclick = async () => {
+  const btn = $("#google"), old = btn.innerHTML; btn.disabled = true; btn.textContent = "Connecting to Google…";
+  try { await FS.signInWithGoogle(next); }
+  catch (err) { say("#err", err.message || "Google sign-in could not be started."); btn.disabled = false; btn.innerHTML = old; }
+};
 $("#forgot").onclick = async () => {
   const email = $("#email").value.trim();
   if (!email) return say("#err", "Type your email first, then press “Forgot your password?” again.");
@@ -108,7 +118,9 @@ $("#f").onsubmit = async e => {
 };
 setMode(signup);
 FS.mode().then(m => $("#demoNote").hidden = m !== "demo");
-FS.user().then(u => { if (u) FS.load().then(d => location.replace(d.setup_done ? next : "/setup")); });
+const oauthError = new URLSearchParams(location.hash.slice(1)).get("error_description");
+if (oauthError) say("#err", oauthError.replace(/\+/g, " "));
+FS.user().then(u => { if (u) FS.load().then(d => location.replace(d.setup_done ? next : "/setup")); }).catch(err => say("#err", err.message || "Could not restore your sign-in session."));
 </script>
 </body>
 </html>

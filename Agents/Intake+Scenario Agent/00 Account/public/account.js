@@ -41,6 +41,15 @@ async function signUp(email, password) {
   return {confirm: false};
 }
 
+async function signInWithGoogle(next = "/") {
+  const c = await sb();
+  if (!c) throw new Error("Google sign-in is unavailable while the site is in demo mode. Check the Supabase connection.");
+  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const redirectTo = `${location.origin}/login?next=${encodeURIComponent(safeNext)}`;
+  const {error} = await c.auth.signInWithOAuth({provider: "google", options: {redirectTo}});
+  if (error) throw error;
+}
+
 async function signIn(email, password) {
   const c = await sb();
   if (c) { const {error} = await c.auth.signInWithPassword({email, password}); if (error) throw error; return; }
@@ -210,7 +219,7 @@ async function drawSide(side) {
   box.querySelector(".out").onclick = async () => { await signOut(); location.href = "/login"; };
 }
 
-window.FS = {user, mode, signUp, signIn, resetPassword, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard, goalEditor, goalProblem, md, guardTrace, esc};
+window.FS = {user, mode, signUp, signIn, signInWithGoogle, resetPassword, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard, goalEditor, goalProblem, md, guardTrace, esc};
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawSide(side);
 })();

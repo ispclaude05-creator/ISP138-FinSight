@@ -1,0 +1,731 @@
+[
+  {
+    "file": "01_salaried_stable.pdf",
+    "scenario": "salaried_stable",
+    "profile": "Salaried IT employee, stable income, home loan EMI, SIP savings",
+    "tags": [
+      "salaried",
+      "healthy",
+      "emi",
+      "sip"
+    ],
+    "bank": "Kestrel Bank",
+    "holder": "Aarav Mehta",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 148230.55,
+    "closing_balance": 163393.28,
+    "total_credits": 92500,
+    "total_debits": 77337.27,
+    "txn_count": 46,
+    "password": null
+  },
+  {
+    "file": "02_freelancer_irregular.pdf",
+    "scenario": "freelancer_irregular",
+    "profile": "Freelance designer, lumpy income incl. foreign inward remittance, GST + advance tax",
+    "tags": [
+      "freelancer",
+      "irregular_income",
+      "forex_inward",
+      "tax"
+    ],
+    "bank": "Lotus Federal Bank",
+    "holder": "Neha Iyer",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-07-01",
+      "2026-09-30"
+    ],
+    "opening_balance": 41250.0,
+    "closing_balance": 124410.34,
+    "total_credits": 238184,
+    "total_debits": 155023.66,
+    "txn_count": 89,
+    "password": null
+  },
+  {
+    "file": "03_student_low_balance.pdf",
+    "scenario": "student_low_balance",
+    "profile": "College student, parental transfers, scholarship, near-zero balance, min balance penalty",
+    "tags": [
+      "student",
+      "low_balance",
+      "penalty_fee"
+    ],
+    "bank": "Narmada National Bank",
+    "holder": "Krish Shah",
+    "layout": "minimal",
+    "currency": "INR",
+    "period": [
+      "2026-11-01",
+      "2026-11-30"
+    ],
+    "opening_balance": 812.4,
+    "closing_balance": 417.29,
+    "total_credits": 12500,
+    "total_debits": 12895.11,
+    "txn_count": 39,
+    "password": null
+  },
+  {
+    "file": "04_overdraft_negative.pdf",
+    "scenario": "overdraft_negative",
+    "profile": "Account goes into negative (overdraft), OD interest & fees, multiple EMIs",
+    "tags": [
+      "overdraft",
+      "negative_balance",
+      "debt_stress"
+    ],
+    "bank": "Meridian Trust Bank",
+    "holder": "Rohit Verma",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-09-01",
+      "2026-09-30"
+    ],
+    "opening_balance": 2140.0,
+    "closing_balance": -14609.93,
+    "total_credits": 28000,
+    "total_debits": 44749.93,
+    "txn_count": 38,
+    "password": null
+  },
+  {
+    "file": "05_heavy_emi_debt.pdf",
+    "scenario": "heavy_emi_debt",
+    "profile": "7 concurrent loans/EMIs, debt-to-income > 70%, NACH return charge",
+    "tags": [
+      "high_dti",
+      "multiple_loans",
+      "bnpl",
+      "debt_stress"
+    ],
+    "bank": "Kestrel Bank",
+    "holder": "Sanjay Kulkarni",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 9800.0,
+    "closing_balance": 1899.06,
+    "total_credits": 64000,
+    "total_debits": 71900.94,
+    "txn_count": 36,
+    "password": null
+  },
+  {
+    "file": "06_gambling_betting.pdf",
+    "scenario": "gambling_betting",
+    "profile": "Frequent online betting/gaming deposits, occasional winnings - risk flag",
+    "tags": [
+      "gambling",
+      "risk_flag"
+    ],
+    "bank": "Lotus Federal Bank",
+    "holder": "Vikram Joshi",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-08-01",
+      "2026-08-31"
+    ],
+    "opening_balance": 18400.0,
+    "closing_balance": 5917.82,
+    "total_credits": 79800,
+    "total_debits": 92282.18,
+    "txn_count": 59,
+    "password": null
+  },
+  {
+    "file": "07_subscription_heavy.pdf",
+    "scenario": "subscription_heavy",
+    "profile": "8+ recurring subscriptions incl. a duplicate - savings opportunity",
+    "tags": [
+      "subscriptions",
+      "recurring",
+      "duplicate_charge"
+    ],
+    "bank": "Meridian Trust Bank",
+    "holder": "Priya Nair",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-11-30"
+    ],
+    "opening_balance": 56300.0,
+    "closing_balance": 131175.52,
+    "total_credits": 156000,
+    "total_debits": 81124.48,
+    "txn_count": 74,
+    "password": null
+  },
+  {
+    "file": "08_business_current_account.pdf",
+    "scenario": "business_current_account",
+    "profile": "SME current account, high-volume UPI collections, supplier RTGS, payroll, GST",
+    "tags": [
+      "business",
+      "high_volume",
+      "gst",
+      "payroll"
+    ],
+    "bank": "Kestrel Bank",
+    "holder": "Shree Hari Textiles (Prop. Hari Patel)",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-11-01",
+      "2026-11-30"
+    ],
+    "opening_balance": 386000.0,
+    "closing_balance": 287053.04,
+    "total_credits": 803653.04,
+    "total_debits": 902600,
+    "txn_count": 61,
+    "password": null
+  },
+  {
+    "file": "09_retiree_pension.pdf",
+    "scenario": "retiree_pension",
+    "profile": "Retiree: pension + FD/SCSS interest, medical & insurance spends, TDS",
+    "tags": [
+      "retiree",
+      "pension",
+      "interest_income",
+      "tds"
+    ],
+    "bank": "Narmada National Bank",
+    "holder": "Mrs. Kamala Raghavan",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-07-01",
+      "2026-09-30"
+    ],
+    "opening_balance": 412800.0,
+    "closing_balance": 489042.82,
+    "total_credits": 154075,
+    "total_debits": 77832.18,
+    "txn_count": 18,
+    "password": null
+  },
+  {
+    "file": "10_bounced_cheques.pdf",
+    "scenario": "bounced_cheques",
+    "profile": "Cheque bounces (inward & outward), ECS return, penalty charges",
+    "tags": [
+      "bounced_cheque",
+      "penalty_fee",
+      "risk_flag"
+    ],
+    "bank": "Meridian Trust Bank",
+    "holder": "Anil Desai",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 6200.0,
+    "closing_balance": -3034.92,
+    "total_credits": 84000,
+    "total_debits": 93234.92,
+    "txn_count": 32,
+    "password": null
+  },
+  {
+    "file": "11_windfall_large_deposit.pdf",
+    "scenario": "windfall_large_deposit",
+    "profile": "Large one-off inflows (bonus + inheritance) then deployed to MF/FD",
+    "tags": [
+      "windfall",
+      "large_deposit",
+      "investments"
+    ],
+    "bank": "Lotus Federal Bank",
+    "holder": "Ishaan Gupta",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-03-01",
+      "2026-04-30"
+    ],
+    "opening_balance": 231000.0,
+    "closing_balance": 1042443.52,
+    "total_credits": 3190000,
+    "total_debits": 2378556.48,
+    "txn_count": 56,
+    "password": null
+  },
+  {
+    "file": "12_nri_usd_account.pdf",
+    "scenario": "nri_usd_account",
+    "profile": "US checking account of NRI, USD, MM/DD dates, outbound wire to India",
+    "tags": [
+      "foreign_currency",
+      "usd",
+      "remittance_out",
+      "us_format"
+    ],
+    "bank": "Harbor Point Credit Union",
+    "holder": "Arjun Rao",
+    "layout": "us",
+    "currency": "USD",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 6380.12,
+    "closing_balance": 7787.68,
+    "total_credits": 9703.1,
+    "total_debits": 8295.54,
+    "txn_count": 37,
+    "password": null
+  },
+  {
+    "file": "13_dormant_no_activity.pdf",
+    "scenario": "dormant_no_activity",
+    "profile": "Dormant/inoperative account, only interest credits",
+    "tags": [
+      "dormant",
+      "sparse"
+    ],
+    "bank": "Narmada National Bank",
+    "holder": "Meera Pillai",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-01-01",
+      "2026-06-30"
+    ],
+    "opening_balance": 4210.0,
+    "closing_balance": 4292.05,
+    "total_credits": 82.05,
+    "total_debits": 0,
+    "txn_count": 2,
+    "password": null
+  },
+  {
+    "file": "14_empty_zero_txn.pdf",
+    "scenario": "empty_zero_txn",
+    "profile": "Newly opened, zero balance, zero transactions",
+    "tags": [
+      "empty",
+      "zero_txn",
+      "edge_case"
+    ],
+    "bank": "Meridian Trust Bank",
+    "holder": "Kabir Malhotra",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-11-01",
+      "2026-11-30"
+    ],
+    "opening_balance": 0.0,
+    "closing_balance": 0.0,
+    "total_credits": 0,
+    "total_debits": 0,
+    "txn_count": 0,
+    "password": null
+  },
+  {
+    "file": "15_long_multipage.pdf",
+    "scenario": "long_multipage",
+    "profile": "6-month statement, ~400 transactions across many pages",
+    "tags": [
+      "multipage",
+      "high_volume",
+      "salaried"
+    ],
+    "bank": "Kestrel Bank",
+    "holder": "Dr. Ananya Bose",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-01-01",
+      "2026-06-30"
+    ],
+    "opening_balance": 210500.0,
+    "closing_balance": 181885.82,
+    "total_credits": 630000,
+    "total_debits": 658614.18,
+    "txn_count": 365,
+    "password": null
+  },
+  {
+    "file": "16_credit_card_statement.pdf",
+    "scenario": "credit_card_statement",
+    "profile": "Credit card statement (not bank account): limit, min due, EMI conversion, FX markup, refund, finance charges",
+    "tags": [
+      "credit_card",
+      "fx_markup",
+      "refund",
+      "finance_charges"
+    ],
+    "bank": "Northwind Card Services",
+    "holder": "Pooja Agarwal",
+    "layout": "card",
+    "currency": "INR",
+    "period": [
+      "2026-10-16",
+      "2026-11-15"
+    ],
+    "opening_balance": 38250.0,
+    "closing_balance": 91416.59,
+    "total_credits": 40449,
+    "total_debits": 93615.59,
+    "txn_count": 36,
+    "password": null
+  },
+  {
+    "file": "17_joint_account.pdf",
+    "scenario": "joint_account",
+    "profile": "Joint account, two salaries, childcare, family expenses",
+    "tags": [
+      "joint",
+      "dual_income",
+      "family"
+    ],
+    "bank": "Lotus Federal Bank",
+    "holder": "Rahul Sharma & Sneha Sharma",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-09-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 97400.0,
+    "closing_balance": 151935.53,
+    "total_credits": 268000,
+    "total_debits": 213464.47,
+    "txn_count": 85,
+    "password": null
+  },
+  {
+    "file": "18_gig_worker.pdf",
+    "scenario": "gig_worker",
+    "profile": "Gig worker: many small daily payouts, fuel costs, no fixed salary",
+    "tags": [
+      "gig_worker",
+      "irregular_income",
+      "daily_credits"
+    ],
+    "bank": "Narmada National Bank",
+    "holder": "Mohammed Salim",
+    "layout": "minimal",
+    "currency": "INR",
+    "period": [
+      "2026-11-01",
+      "2026-11-30"
+    ],
+    "opening_balance": 3150.0,
+    "closing_balance": 4449.14,
+    "total_credits": 23855.59,
+    "total_debits": 22556.45,
+    "txn_count": 69,
+    "password": null
+  },
+  {
+    "file": "19_investor_heavy.pdf",
+    "scenario": "investor_heavy",
+    "profile": "High saver/investor: SIPs, NPS, PPF, SGB, equity trading, dividends",
+    "tags": [
+      "investor",
+      "high_savings",
+      "dividends"
+    ],
+    "bank": "Kestrel Bank",
+    "holder": "Siddharth Menon",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 183900.0,
+    "closing_balance": 163391.16,
+    "total_credits": 260580,
+    "total_debits": 281088.84,
+    "txn_count": 42,
+    "password": null
+  },
+  {
+    "file": "20_paycheck_to_paycheck.pdf",
+    "scenario": "paycheck_to_paycheck",
+    "profile": "Lives paycheck to paycheck: rent ~45% of income, salary-advance app, near-zero before payday",
+    "tags": [
+      "paycheck_to_paycheck",
+      "low_savings",
+      "payday_loan"
+    ],
+    "bank": "Meridian Trust Bank",
+    "holder": "Pooja Rathod",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-08-01",
+      "2026-09-30"
+    ],
+    "opening_balance": 1240.0,
+    "closing_balance": 8455.82,
+    "total_credits": 69000,
+    "total_debits": 61784.18,
+    "txn_count": 54,
+    "password": null
+  },
+  {
+    "file": "21_cash_heavy.pdf",
+    "scenario": "cash_heavy",
+    "profile": "Cash-heavy: frequent ATM withdrawals, large cash deposits just under 50k, ATM fees",
+    "tags": [
+      "cash_heavy",
+      "aml_flag",
+      "atm_fees"
+    ],
+    "bank": "Narmada National Bank",
+    "holder": "Ramesh Thakor",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 5400.0,
+    "closing_balance": 72249.0,
+    "total_credits": 114000,
+    "total_debits": 47151,
+    "txn_count": 14,
+    "password": null
+  },
+  {
+    "file": "22_job_loss_midway.pdf",
+    "scenario": "job_loss_midway",
+    "profile": "Salary stops after July (layoff): severance, PF withdrawal, then small freelance income",
+    "tags": [
+      "job_loss",
+      "income_drop",
+      "severance"
+    ],
+    "bank": "Lotus Federal Bank",
+    "holder": "Karan Bhatt",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-06-01",
+      "2026-09-30"
+    ],
+    "opening_balance": 64300.0,
+    "closing_balance": 206516.01,
+    "total_credits": 381000,
+    "total_debits": 238783.99,
+    "txn_count": 114,
+    "password": null
+  },
+  {
+    "file": "23_medical_emergency.pdf",
+    "scenario": "medical_emergency",
+    "profile": "Medical emergency: large hospital bills, FD broken, family loan, insurance reimbursement",
+    "tags": [
+      "medical",
+      "emergency",
+      "fd_break",
+      "insurance_claim"
+    ],
+    "bank": "Meridian Trust Bank",
+    "holder": "Lakshmi Reddy",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-09-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 48700.0,
+    "closing_balance": 192523.47,
+    "total_credits": 468500,
+    "total_debits": 324676.53,
+    "txn_count": 54,
+    "password": null
+  },
+  {
+    "file": "24_fraud_disputed.pdf",
+    "scenario": "fraud_disputed",
+    "profile": "Suspicious foreign card txns + UPI scam, card blocked, chargeback & reversal credits",
+    "tags": [
+      "fraud",
+      "disputed",
+      "reversal",
+      "risk_flag"
+    ],
+    "bank": "Kestrel Bank",
+    "holder": "Divya Kapoor",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-11-01",
+      "2026-11-30"
+    ],
+    "opening_balance": 37800.0,
+    "closing_balance": 63911.2,
+    "total_credits": 141120.6,
+    "total_debits": 115009.4,
+    "txn_count": 40,
+    "password": null
+  },
+  {
+    "file": "25_scanned_image_only.pdf",
+    "scenario": "scanned_image_only",
+    "profile": "Scanned/photocopied statement: image-only PDF, slight skew + noise, no text layer (needs OCR)",
+    "tags": [
+      "scanned",
+      "image_only",
+      "ocr_required"
+    ],
+    "bank": "Narmada National Bank",
+    "holder": "Gopal Chauhan",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 8900.0,
+    "closing_balance": 7419.39,
+    "total_credits": 36500,
+    "total_debits": 37980.61,
+    "txn_count": 29,
+    "password": null
+  },
+  {
+    "file": "26_password_protected.pdf",
+    "scenario": "password_protected",
+    "profile": "Encrypted PDF (password = first 4 letters of name + DDMM of DOB: TANV1505), as banks commonly email",
+    "tags": [
+      "encrypted",
+      "password_protected",
+      "edge_case"
+    ],
+    "bank": "Lotus Federal Bank",
+    "holder": "Tanvi Saxena",
+    "layout": "signed",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 27300.0,
+    "closing_balance": 37084.89,
+    "total_credits": 61000,
+    "total_debits": 51215.11,
+    "txn_count": 39,
+    "password": "TANV1505"
+  },
+  {
+    "file": "27_us_style_signed_amounts.pdf",
+    "scenario": "us_style_signed_amounts",
+    "profile": "US checking: semi-monthly payroll, mortgage, student loan, NSF fee & overdraft transfer",
+    "tags": [
+      "us_format",
+      "usd",
+      "nsf",
+      "overdraft_protection"
+    ],
+    "bank": "Harbor Point Credit Union",
+    "holder": "Emily Carter",
+    "layout": "us",
+    "currency": "USD",
+    "period": [
+      "2026-09-01",
+      "2026-09-30"
+    ],
+    "opening_balance": 842.17,
+    "closing_balance": 4218.75,
+    "total_credits": 8400,
+    "total_debits": 5023.42,
+    "txn_count": 34,
+    "password": null
+  },
+  {
+    "file": "28_balance_mismatch.pdf",
+    "scenario": "balance_mismatch",
+    "profile": "Inconsistent data: one running balance and the printed closing balance do not reconcile - validation test / possible tampering",
+    "tags": [
+      "inconsistent",
+      "tampered",
+      "validation_test"
+    ],
+    "bank": "Meridian Trust Bank",
+    "holder": "Harsh Vyas",
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "opening_balance": 15600.0,
+    "closing_balance": 24707.03,
+    "total_credits": 52000,
+    "total_debits": 47892.97,
+    "txn_count": 38,
+    "password": null
+  },
+  {
+    "file": "29_partial_statement_missing_fields.pdf",
+    "scenario": "partial_statement_missing_fields",
+    "profile": "Partial upload: 'Page 2 of 3', no holder name / account no. / summary, transactions only",
+    "tags": [
+      "partial",
+      "missing_fields",
+      "edge_case"
+    ],
+    "bank": "Kestrel Bank",
+    "holder": null,
+    "layout": "classic",
+    "currency": "INR",
+    "period": [
+      "2026-08-01",
+      "2026-08-31"
+    ],
+    "opening_balance": 12000.0,
+    "closing_balance": 15664.76,
+    "total_credits": 44000,
+    "total_debits": 40335.24,
+    "txn_count": 33,
+    "password": null
+  },
+  {
+    "file": "30_gbp_international_student.pdf",
+    "scenario": "gbp_international_student",
+    "profile": "Indian student abroad: GBP account, parental remittances, tuition, part-time wages",
+    "tags": [
+      "foreign_currency",
+      "gbp",
+      "student",
+      "remittance_in"
+    ],
+    "bank": "Albion Student Bank",
+    "holder": "Riya Patel",
+    "layout": "signed",
+    "currency": "GBP",
+    "period": [
+      "2026-10-01",
+      "2026-11-30"
+    ],
+    "opening_balance": 650.0,
+    "closing_balance": 1519.31,
+    "total_credits": 6501.9,
+    "total_debits": 5632.59,
+    "txn_count": 47,
+    "password": null
+  }
+]

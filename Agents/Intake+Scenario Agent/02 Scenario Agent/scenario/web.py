@@ -92,8 +92,8 @@ DEFAULTS = {"rate_pct": C.LOAN_RATE_PCT, "years": C.LOAN_YEARS, "start_in_months
             "emergency_fund_months": C.EMERGENCY_FUND_MONTHS}
 
 
-def handle(raw: bytes):
-    """Returns (status, json-able dict)."""
+def handle(raw: bytes, explain=None):
+    """Returns (status, json-able dict). explain: the combined site passes the Explainer + Compliance Guard pipeline."""
     if len(raw) > MAX_BODY:
         return 413, {"error": "request too large"}
     try:
@@ -110,7 +110,7 @@ def handle(raw: bytes):
             if qtype not in QUESTION_TYPES:
                 raise ValueError("unknown question type")
             engine = run_scenario(profile, qtype, **clean_params(body.get("params")))
-            return 200, {"engine": engine, **agent.explain(profile, question, engine)}
+            return 200, {"engine": engine, **(explain or agent.explain)(profile, question, engine)}
         raise ValueError("action must be understand or run")
     except (ValueError, json.JSONDecodeError) as e:
         return 400, {"error": str(e)}

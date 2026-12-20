@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · My Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.snapline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.snapline:first-child{border-top:0}.snapline strong{font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btns a{text-decoration:none}
+a.btn{display:inline-flex;align-items:center;font-weight:600;font-size:14px;border-radius:8px;border:1px solid #D5DEEC;padding:9px 16px;background:#fff}
+a.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.danger-zone{border-color:#F3C7C2}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" data-page="profile"></aside>
+<div class="main">
+<header class="top"><span class="stepchip">YOUR ACCOUNT</span><h1 id="hello">My Profile</h1><span class="pill" id="modePill">✓ Only you can see this</span></header>
+<main class="content">
+<div class="col" style="position:static">
+  <section class="card" aria-labelledby="h-about">
+    <div class="cardhead"><h2 id="h-about">About you</h2>
+      <div class="seg" role="group" aria-label="Answer language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
+    <p class="hint">Used to shape your answers. The language you pick is used by every agent.</p>
+    <div class="grid">
+      <label>Name<input id="name" maxlength="40"></label>
+      <label>Age<select id="age"><option value="">Prefer not to say</option><option>18–24</option><option>25–29</option><option>30–34</option><option>35–40</option><option>Over 40</option></select></label>
+      <label>City<input id="city" maxlength="40"></label>
+      <label>Work<select id="work"><option value="salaried">Salaried</option><option value="self_employed">Self-employed</option><option value="student">Student / first job soon</option><option value="other">Other</option></select></label>
+      <label>Monthly take-home (₹)<input id="takehome" inputmode="numeric"></label>
+      <label>Money to family<select id="family"><option value="no">No</option><option value="yes">Yes, every month</option><option value="sometimes">Sometimes</option></select></label>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="h-acct">
+    <h2 id="h-acct">Account</h2>
+    <dl class="facts" style="margin-top:10px"><dt>Email</dt><dd id="email"></dd><dt>Account</dt><dd id="kind"></dd><dt>Member since</dt><dd id="since">—</dd></dl>
+    <div class="btns"><button type="button" id="signout">Sign out</button><a class="btn" href="/setup">Redo setup</a></div>
+  </section>
+  <section class="card danger-zone" aria-labelledby="h-del">
+    <h2 id="h-del">Delete your data</h2>
+    <p class="hint">Statements are never stored. These remove what is saved to your account.</p>
+    <div class="btns" style="margin-top:0"><button type="button" class="danger" id="delSnap">Delete saved snapshot</button><button type="button" class="danger" id="delAll">Delete account and all data</button></div>
+    <p class="note err" id="err2" role="alert" hidden style="margin-top:12px"></p>
+  </section>
+</div>
+<div class="col">
+  <section class="card" aria-labelledby="h-goals">
+    <h2 id="h-goals">Your goals</h2>
+    <p class="hint">Every what-if and analysis checks these. Saving here also updates your saved snapshot.</p>
+    <div id="goals"></div>
+    <button type="button" class="add" id="addGoal">+ Add goal</button>
+    <div class="actions"><span class="hint" id="saved" role="status" style="margin:0"></span><button type="button" class="go" id="save">Save changes</button></div>
+    <p class="note err" id="err" role="alert" hidden style="margin-top:12px"></p>
+  </section>
+  <section class="card" aria-labelledby="h-snap">
+    <h2 id="h-snap">Your saved snapshot</h2>
+    <p class="hint" id="snapWhen">The monthly totals from the last statement you confirmed.</p>
+    <div id="snap"></div>
+    <div class="btns" id="snapBtns"></div>
+  </section>
+</div>
+</main>
+<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+</div>
+</div>
+<script src="/account.js"></script>
+<script>
+const $ = s => document.querySelector(s), esc = FS.esc;
+const rupee = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
+let lang = "en", editor, data = {};
+const setLang = l => { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
+const fail = (el, m) => { $(el).textContent = m; $(el).hidden = !m; };
+
+function drawSnap() {
+  const p = data.snapshot;
+  if (!p) {
+    $("#snapWhen").textContent = "Nothing saved yet. Upload a statement and confirm the snapshot; we save only the monthly totals.";
+    $("#snap").innerHTML = ""; $("#delSnap").hidden = true;
+    $("#snapBtns").innerHTML = '<a class="btn go" href="/">Upload a statement</a>'; return;
+  }
+  $("#delSnap").hidden = false;
+  $("#snapWhen").textContent = `Confirmed ${new Date(data.snapshot_at || data.updated_at).toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"})} · statement up to ${p.period?.end || "—"}. Monthly averages.`;
+  const rows = [["Take-home salary", p.income?.salary_monthly], ["Other income", p.income?.other_income_monthly], ["Rent", p.fixed?.rent_monthly],
+    ["Loan EMIs", p.fixed?.emi_monthly_total], ["Sent to family", p.fixed?.family_monthly_total], ["Credit-card bill", p.fixed?.credit_card_bill_monthly],
+    ["Day-to-day spending", p.spending?.monthly_total], [`SIP (${p.sip?.status || "none"})`, p.sip?.monthly], ["Bank balance at the end", p.balances?.closing]];
+  $("#snap").innerHTML = rows.filter(([, v]) => v).map(([l, v]) => `<div class="snapline"><span>${l}</span><strong>${rupee(v)}</strong></div>`).join("")
+    + ((p.flags || []).includes("balance_mismatch") ? '<p class="note warn" style="margin-top:10px">⚠ This statement looked like it was missing a page, so these numbers may be incomplete.</p>' : "");
+  $("#snapBtns").innerHTML = '<a class="btn go" href="/analysis">Get analysis</a><a class="btn" href="/scenario">Run what-ifs</a><a class="btn" href="/">Upload a newer statement</a>';
+}
+
+$("#save").onclick = async () => {
+  fail("#err", ""); $("#saved").textContent = "";
+  const goals = editor.read(), m = FS.goalProblem(goals); if (m) return fail("#err", m);
+  if (!$("#name").value.trim()) return fail("#err", "Your name can't be empty.");
+  const t = $("#takehome").value.replace(/[,\s₹]/g, "");
+  if (t && !(Number(t) > 0 && Number(t) < 1e8)) return fail("#err", "Take-home should be a number of rupees.");
+  const patch = {name: $("#name").value.trim(), age_band: $("#age").value || null, city: $("#city").value.trim() || null, work: $("#work").value,
+    take_home: t ? Number(t) : null, family_support: $("#family").value, language: lang, goals};
+  if (data.snapshot) patch.snapshot = {...data.snapshot, goals, language: lang};   // what-ifs use the new goals right away
+  try { data = await FS.save(patch); $("#saved").textContent = "✓ Saved"; $("#hello").textContent = `${data.name}'s profile`; drawSnap(); }
+  catch (e) { fail("#err", e.message || "Couldn't save. Try again."); }
+};
+$("#addGoal").onclick = () => editor.add() || fail("#err", "You can have up to 8 goals.");
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$("#signout").onclick = async () => { await FS.signOut(); location.href = "/login"; };
+$("#delSnap").onclick = async () => {
+  if (!confirm("Delete your saved snapshot? Your goals and account stay.")) return;
+  try { data = await FS.save({snapshot: undefined, snapshot_at: undefined}); sessionStorage.removeItem("fs_upload_profile"); drawSnap(); }
+  catch (e) { fail("#err2", e.message); }
+};
+$("#delAll").onclick = async () => {
+  if (!confirm("Delete your account, goals and saved snapshot for good? This can't be undone.")) return;
+  try { await FS.deleteAccount(); location.href = "/login?mode=signup"; } catch (e) { fail("#err2", e.message); }
+};
+
+FS.requireUser().then(({user, data: d}) => {
+  data = d;
+  $("#hello").textContent = `${d.name || "Your"}'s profile`;
+  $("#name").value = d.name || ""; $("#age").value = d.age_band || ""; $("#city").value = d.city || ""; $("#work").value = d.work || "salaried";
+  $("#takehome").value = d.take_home || ""; $("#family").value = d.family_support || "no"; setLang(d.language || "en");
+  editor = FS.goalEditor($("#goals"), d.goals || []);
+  $("#email").textContent = user.email;
+  $("#kind").textContent = user.mode === "demo" ? "Demo account (kept in this browser only)" : "FinSight account";
+  if (user.mode === "demo") { $("#modePill").textContent = "Demo · this browser only"; $("#modePill").style.cssText = "background:var(--warnbg);color:#92400E"; }
+  if (d.consent_at) $("#since").textContent = new Date(d.consent_at).toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
+  drawSnap();
+});
+</script>
+</body>
+</html>

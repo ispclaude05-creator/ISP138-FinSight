@@ -1,6 +1,7 @@
-"""Local preview of the combined site (Intake + Scenario):  python serve.py  ->  http://localhost:8000
+"""Local preview of the combined site (all four agents + account pages):  python serve.py  ->  http://localhost:8000
 Same routes and API code as on Vercel."""
 import importlib.util
+import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -14,9 +15,10 @@ def load(name):
     return mod.handler
 
 
-API = {"/api/intake": load("intake"), "/api/ask": load("ask")}
+API = {"/api/intake": load("intake"), "/api/ask": load("ask"), "/api/guard": load("guard")}
+CONFIG = load("config")
 PAGE = load("page")
-ROUTES = {"/": "intake", "/scenario": "scenario", "/profiles.json": "profiles"}
+ROUTES = {r["source"]: r["destination"].split("=")[1] for r in json.load(open(ROOT / "vercel.json"))["rewrites"]}
 
 
 class Local(BaseHTTPRequestHandler):
@@ -26,6 +28,8 @@ class Local(BaseHTTPRequestHandler):
         API[self.path].do_POST(self)
 
     def do_GET(self):
+        if self.path == "/api/config":
+            return CONFIG.do_GET(self)
         name = ROUTES.get(self.path.split("?")[0])
         if not name:
             return self.send_error(404)
@@ -34,5 +38,5 @@ class Local(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print("FinSight (Intake + Scenario) on http://localhost:8000")
+    print("FinSight on http://localhost:8000")
     ThreadingHTTPServer(("", 8000), Local).serve_forever()

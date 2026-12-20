@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · Log in or sign up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.auth{max-width:440px;margin:0 auto;width:100%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #D5DEEC;border-radius:10px;overflow:hidden;margin:0 0 18px}
+.tabs button{border:0;border-radius:0;padding:10px;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.auth form{display:grid;gap:14px}
+.auth .go{justify-content:center;padding:11px}
+.why{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-size:14px}
+.why li{display:flex;gap:10px}.why li::before{content:"✓";color:var(--ok);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" data-page="login"></aside>
+<div class="main">
+<header class="top"><span class="stepchip">YOUR ACCOUNT</span><h1 id="title">Log in to FinSight</h1><span class="pill">✓ Statements never stored</span></header>
+<main class="content">
+<div class="col">
+  <section class="card auth" aria-labelledby="title">
+    <div class="tabs" role="tablist" aria-label="Log in or sign up">
+      <button type="button" role="tab" id="tLogin" aria-selected="true" aria-controls="f">Log in</button>
+      <button type="button" role="tab" id="tSignup" aria-selected="false" aria-controls="f">Create account</button>
+    </div>
+    <p class="note warn" id="demoNote" hidden style="margin-bottom:16px"><strong>Demo mode.</strong> Real accounts aren't switched on for this site yet, so your account and profile are kept only in this browser. Anyone using this browser can see them.</p>
+    <form id="f" novalidate>
+      <label>Email<input id="email" type="email" autocomplete="email" required></label>
+      <label>Password<input id="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+      <label id="pw2Wrap" hidden>Confirm password<input id="pw2" type="password" autocomplete="new-password"></label>
+      <button type="submit" class="go" id="go">Log in</button>
+      <button type="button" class="link" id="forgot">Forgot your password?</button>
+      <p class="note err" id="err" role="alert" hidden></p>
+      <p class="note ok" id="ok" role="status" hidden></p>
+    </form>
+  </section>
+</div>
+<div class="col">
+  <section class="card tint" aria-labelledby="w">
+    <h2 id="w">Why make an account?</h2>
+    <ul class="why" style="margin-top:12px">
+      <li>Your goals are asked once and used by every agent.</li>
+      <li>Your confirmed snapshot is saved, so you don't upload a statement every visit.</li>
+      <li>Only the monthly totals you confirmed are kept. The statement itself is deleted after reading.</li>
+      <li>Delete your account and everything in it from My Profile at any time.</li>
+    </ul>
+  </section>
+</div>
+</main>
+<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+</div>
+</div>
+<script src="/account.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+let signup = new URLSearchParams(location.search).get("mode") === "signup";
+const next = (() => { const n = new URLSearchParams(location.search).get("next") || "/"; return n.startsWith("/") && !n.startsWith("//") ? n : "/"; })();
+
+function setMode(s) {
+  signup = s;
+  $("#tLogin").setAttribute("aria-selected", !s); $("#tSignup").setAttribute("aria-selected", s);
+  $("#title").textContent = s ? "Create your FinSight account" : "Log in to FinSight";
+  $("#go").textContent = s ? "Create account" : "Log in";
+  $("#pw2Wrap").hidden = !s; $("#forgot").hidden = s;
+  $("#pw").autocomplete = s ? "new-password" : "current-password";
+  $("#err").hidden = $("#ok").hidden = true;
+}
+const say = (el, msg) => { $("#err").hidden = $("#ok").hidden = true; $(el).textContent = msg; $(el).hidden = false; };
+
+$("#tLogin").onclick = () => setMode(false);
+$("#tSignup").onclick = () => setMode(true);
+$("#forgot").onclick = async () => {
+  const email = $("#email").value.trim();
+  if (!email) return say("#err", "Type your email first, then press “Forgot your password?” again.");
+  try { await FS.resetPassword(email); say("#ok", "If that email has an account, a reset link is on its way."); }
+  catch (e) { say("#err", e.message); }
+};
+$("#f").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("#email").value.trim().toLowerCase(), pw = $("#pw").value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say("#err", "Enter a valid email address.");
+  if (pw.length < 8) return say("#err", "Passwords are at least 8 characters.");
+  if (signup && pw !== $("#pw2").value) return say("#err", "The two passwords don't match.");
+  const btn = $("#go"), old = btn.textContent; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Please wait…';
+  try {
+    if (signup) {
+      const r = await FS.signUp(email, pw);
+      if (r.confirm) return say("#ok", "Check your email and click the link to confirm your account. It brings you back here to set up your profile.");
+      location.href = "/setup";
+    } else {
+      await FS.signIn(email, pw);
+      const d = await FS.load();
+      location.href = d.setup_done ? next : "/setup";
+    }
+  } catch (err) { say("#err", err.message || "Something went wrong. Try again."); }
+  finally { btn.disabled = false; btn.textContent = old; }
+};
+setMode(signup);
+FS.mode().then(m => $("#demoNote").hidden = m !== "demo");
+FS.user().then(u => { if (u) FS.load().then(d => location.replace(d.setup_done ? next : "/setup")); });
+</script>
+</body>
+</html>

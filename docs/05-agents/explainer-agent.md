@@ -1,6 +1,6 @@
 # Explainer Agent
 
-**Status: PLANNED. Not implemented.**
+**Status: Implemented** in [`Agents/Intake+Scenario Agent/03 Explainer Agent/`](<../../Agents/Intake+Scenario Agent/03 Explainer Agent/README.md>). Every draft goes through the Compliance Guard (one rewrite on rejection, then fixed wording). 7 tests with a scripted model stand-in; real-model testing pending.
 
 | | |
 |---|---|

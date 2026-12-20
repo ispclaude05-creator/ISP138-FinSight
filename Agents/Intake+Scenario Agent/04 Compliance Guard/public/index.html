@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · Advice &amp; Safety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.checks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.checks li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:11px 14px;border-top:1px solid var(--line);font-size:14px}
+.checks li:first-child{border-top:0}
+.checks .n{width:22px;height:22px;border-radius:50%;background:var(--n50);color:var(--blue);font-weight:700;font-size:12px;display:grid;place-items:center}
+.checks small{display:block;color:var(--mut);font-size:12.5px}
+.checks .by{font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.legend{display:grid;gap:10px;margin-top:14px;font-size:13.5px}
+.legend div{display:flex;gap:10px;align-items:baseline}
+.legend .verdict{flex:none;min-width:84px;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:14px}
+.two ul{margin:6px 0 0;padding-left:1.1em}.two h3{margin:0;font-size:13px}
+.log{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.log div{padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.log div:first-child{border-top:0}
+.log small{color:var(--mut);display:block;font-size:12px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" data-page="safety"></aside>
+<div class="main">
+<header class="top"><span class="stepchip">COMPLIANCE GUARD</span><h1>Advice &amp; Safety</h1><span class="pill">✓ Education only · never product advice</span></header>
+<main class="content">
+<div class="col">
+  <section class="card" aria-labelledby="h-ask">
+    <div class="cardhead"><h2 id="h-ask">Can FinSight answer this?</h2>
+      <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
+    <p class="hint">Type a money question. The Compliance Guard tells you whether FinSight can explain it with your numbers, or whether it needs a SEBI-registered investment adviser.</p>
+    <div class="chips" id="examples"></div>
+    <label for="q">Your question</label>
+    <textarea id="q" maxlength="500" placeholder="e.g. Which mutual fund should I start a SIP in?"></textarea>
+    <div class="row" style="margin-top:12px"><button type="button" class="go" id="check">Check my question</button></div>
+    <div id="result" style="margin-top:14px" aria-live="polite"></div>
+    <p class="note err" id="err" role="alert" hidden style="margin-top:12px"></p>
+  </section>
+  <section class="card" aria-labelledby="h-will">
+    <h2 id="h-will">What FinSight will and won't do</h2>
+    <div class="two" style="margin-top:10px">
+      <div><h3 style="color:var(--ok)">✓ Will</h3><ul><li>Explain your own income, spending and goals</li><li>Show what a change does to your monthly savings</li><li>Tell you if a goal is on track, late or out of reach</li><li>Share general steps, like an emergency fund first</li></ul></div>
+      <div><h3 style="color:var(--bad)">✗ Won't</h3><ul><li>Name, rank or suggest a fund, stock, policy or loan</li><li>Tell you to buy, sell, redeem or switch anything</li><li>Promise returns</li><li>Move money, or start or stop an SIP</li></ul></div>
+    </div>
+  </section>
+</div>
+<div class="col">
+  <section class="card" aria-labelledby="h-how">
+    <h2 id="h-how">How every answer is checked</h2>
+    <p class="hint">The Explainer agent writes a draft. A separate Compliance Guard checks it; the writer never checks itself, and the guard never rewrites.</p>
+    <ol class="checks">
+      <li><span class="n">1</span><span>Every number matches the engine<small>A figure that isn't in the calculation result is rejected.</small></span><span class="by">rule</span></li>
+      <li><span class="n">2</span><span>Written in your language<small>English or Hindi, as you chose.</small></span><span class="by">rule</span></li>
+      <li><span class="n">3</span><span>No fund house, broker, insurer or bank named<small>A fixed blocklist of provider names.</small></span><span class="by">rule</span></li>
+      <li><span class="n">4</span><span>No “buy”, “sell”, “switch” or “best fund”<small>Phrases that read as product advice, in English and Hindi.</small></span><span class="by">rule</span></li>
+      <li><span class="n">5</span><span>Reads as education, not advice<small>An AI review of the whole draft, for what fixed rules can't catch.</small></span><span class="by">AI review</span></li>
+    </ol>
+    <div class="legend">
+      <div><span class="verdict approve">Approve</span><span>The draft is shown to you.</span></div>
+      <div><span class="verdict reject">Reject</span><span>The writer gets the reasons and one more try. If it fails again, you see fixed wording with the engine's numbers.</span></div>
+      <div><span class="verdict escalate">Escalate</span><span>The question needs product advice, so FinSight refers you to a SEBI-registered investment adviser.</span></div>
+    </div>
+    <p class="disclaimer">If the guard itself can't run, the draft is rejected: nothing unchecked is ever shown.</p>
+  </section>
+  <section class="card" aria-labelledby="h-log">
+    <div class="cardhead"><h2 id="h-log">Recent checks on this device</h2><button type="button" class="link" id="clear">Clear</button></div>
+    <p class="hint">Verdicts on your last answers from Run What-Ifs and Get Analysis. Kept only in this browser.</p>
+    <div id="log"></div>
+  </section>
+</div>
+</main>
+<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+</div>
+</div>
+<script src="/account.js"></script>
+<script>
+const $ = s => document.querySelector(s), esc = FS.esc;
+const SEBI = "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=13";
+const EXAMPLES = ["Which mutual fund should I start a SIP in?", "Can I afford to send ₹5,000 more home?", "Should I sell my shares to buy a car?", "Should I pause my SIP to build an emergency fund?"];
+let lang = "en";
+const setLang = l => { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
+
+$("#check").onclick = async () => {
+  const q = $("#q").value.trim(); $("#err").hidden = true;
+  if (!q) { $("#err").textContent = "Type a question first."; $("#err").hidden = false; return; }
+  const btn = $("#check"); btn.disabled = true;
+  try {
+    const r = await fetch("/api/guard", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({question: q, language: lang})});
+    const out = await r.json();
+    if (!r.ok) throw new Error(out.error || `Request failed (${r.status})`);
+    $("#result").innerHTML = out.verdict === "escalate"
+      ? `<p class="note warn"><span class="verdict escalate">Escalate</span> ${esc(out.message)}</p><p style="margin:10px 0 0"><a href="${SEBI}" target="_blank" rel="noopener">Find a SEBI-registered investment adviser ↗</a></p>`
+      : `<p class="note ok"><span class="verdict approve">Can answer</span> ${esc(out.message)}</p><p style="margin:10px 0 0"><a href="/scenario">Ask it on Run What-Ifs →</a></p>`;
+  } catch (e) { $("#err").textContent = e.message === "Failed to fetch" ? "Can't reach the FinSight server." : e.message; $("#err").hidden = false; }
+  finally { btn.disabled = false; }
+};
+
+function drawLog() {
+  const log = JSON.parse(localStorage.getItem("fs_guard_log") || "[]");
+  $("#clear").hidden = !log.length;
+  $("#log").innerHTML = log.length ? `<div class="log">${log.map(x => `<div><span class="verdict ${esc(x.verdict)}">${esc(x.verdict)}</span> ${esc(x.question)}
+    <small>${new Date(x.at).toLocaleString("en-IN")}${x.drafts ? ` · ${x.drafts} draft${x.drafts > 1 ? "s" : ""}` : ""}${x.reasons?.length && x.verdict !== "approve" ? " · " + esc(x.reasons.join("; ")) : ""}</small></div>`).join("")}</div>`
+    : '<p class="hint" style="margin:0">No checks yet. Ask a question on <a href="/scenario">Run What-Ifs</a> or open <a href="/analysis">Get Analysis</a>.</p>';
+}
+$("#clear").onclick = () => { localStorage.removeItem("fs_guard_log"); drawLog(); };
+$("#examples").innerHTML = EXAMPLES.map(q => `<button type="button" class="chip">${esc(q)}</button>`).join("");
+$("#examples").onclick = e => { const c = e.target.closest(".chip"); if (c) { $("#q").value = c.textContent; $("#check").click(); } };
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+FS.load().then(d => d?.language && setLang(d.language)).catch(() => {});
+drawLog();
+</script>
+</body>
+</html>

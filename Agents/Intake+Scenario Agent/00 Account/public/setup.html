@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · Set up your account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.wiz{max-width:760px}
+.navrow{display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.review{display:grid;gap:14px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" data-page="profile"></aside>
+<div class="main">
+<header class="top"><span class="stepchip" id="chip">SETUP · 1 OF 3</span><h1>Set up your FinSight account</h1><span class="pill">✓ Takes about 2 minutes</span></header>
+<main class="content one">
+<section class="card wiz" aria-labelledby="stepTitle">
+  <ol class="steps" id="steps"><li>About you</li><li>Your goals</li><li>Confirm</li></ol>
+  <h2 id="stepTitle" tabindex="-1">About you</h2>
+
+  <div data-step="0">
+    <p class="hint">This shapes how FinSight explains things. Only your name is needed; skip anything you'd rather not share.</p>
+    <div class="grid">
+      <label>What should we call you?<input id="name" maxlength="40" autocomplete="given-name" required></label>
+      <label>Age<select id="age"><option value="">Prefer not to say</option><option>18–24</option><option>25–29</option><option>30–34</option><option>35–40</option><option>Over 40</option></select></label>
+      <label>City you live in<input id="city" maxlength="40" list="cities" autocomplete="address-level2"><datalist id="cities"><option>Ahmedabad<option>Bengaluru<option>Chennai<option>Delhi<option>Hyderabad<option>Kolkata<option>Mumbai<option>Pune<option>Jaipur<option>Lucknow</datalist></label>
+      <label>Work<select id="work"><option value="salaried">Salaried</option><option value="self_employed">Self-employed</option><option value="student">Student / first job soon</option><option value="other">Other</option></select></label>
+      <label>Monthly take-home (₹, optional)<input id="takehome" inputmode="numeric" placeholder="e.g. 65000"></label>
+      <label>Do you send money to family?<select id="family"><option value="no">No</option><option value="yes">Yes, every month</option><option value="sometimes">Sometimes</option></select></label>
+    </div>
+    <fieldset style="margin:16px 0 0"><legend>Answers in</legend>
+      <div class="seg" role="group" aria-label="Answer language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div>
+    </fieldset>
+  </div>
+
+  <div data-step="1" hidden>
+    <p class="hint">What are you saving for? FinSight checks every what-if against these. Add 1 to 8 goals; you can change them later in My Profile.</p>
+    <div class="chips" id="ideas" aria-label="Goal ideas"></div>
+    <div id="goals"></div>
+    <button type="button" class="add" id="addGoal">+ Add your own goal</button>
+    <p class="note ok" style="margin-top:14px">Most planners suggest an emergency fund of about 6 months of expenses before anything else. It's already on your list; remove it if you have one.</p>
+  </div>
+
+  <div data-step="2" hidden>
+    <p class="hint">Check your details, then start with your first bank statement.</p>
+    <div class="review" id="review"></div>
+    <label class="check" style="margin-top:16px"><input type="checkbox" id="consent"> I understand FinSight is for education only. It is not a SEBI-registered investment adviser and never recommends funds, stocks, policies or loans.</label>
+    <label class="check" style="margin-top:8px"><input type="checkbox" id="consent2"> I understand my statements are read once and deleted; only the monthly totals I confirm are saved to my account.</label>
+  </div>
+
+  <p class="note err" id="err" role="alert" hidden style="margin-top:14px"></p>
+  <div class="navrow"><button type="button" id="back">Back</button><button type="button" class="go" id="next">Continue</button></div>
+</section>
+</main>
+<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+</div>
+</div>
+<script src="/account.js"></script>
+<script>
+const $ = s => document.querySelector(s), esc = FS.esc;
+const TITLES = ["About you", "Your goals", "Confirm"];
+const IDEAS = [["Emergency fund", 2], ["Down payment for a flat", 5], ["Wedding", 3], ["Car", 3], ["Higher studies", 2], ["Travel", 1], ["Retirement", 25]];
+const ym = years => { const d = new Date(); d.setFullYear(d.getFullYear() + years); return d.toISOString().slice(0, 7); };
+let step = 0, lang = "en", editor;
+const goals = () => editor.read();
+
+const say = m => { $("#err").textContent = m; $("#err").hidden = !m; };
+const setLang = l => { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
+
+function validate() {
+  if (step === 0) {
+    if (!$("#name").value.trim()) return "Tell us what to call you.";
+    const t = $("#takehome").value.replace(/[,\s₹]/g, "");
+    if (t && !(Number(t) > 0 && Number(t) < 1e8)) return "Take-home should be a number of rupees, like 65000.";
+  }
+  if (step === 1) {
+    const m = FS.goalProblem(goals()); if (m) return m;
+  }
+  if (step === 2 && !($("#consent").checked && $("#consent2").checked)) return "Tick both boxes to finish.";
+  return "";
+}
+function data() {
+  const t = $("#takehome").value.replace(/[,\s₹]/g, "");
+  return {name: $("#name").value.trim(), age_band: $("#age").value || null, city: $("#city").value.trim() || null,
+    work: $("#work").value, take_home: t ? Number(t) : null, family_support: $("#family").value, language: lang, goals: goals()};
+}
+const rupee = n => "₹" + Math.round(n).toLocaleString("en-IN");
+function show(n) {
+  step = n;
+  document.querySelectorAll("[data-step]").forEach(s => s.hidden = Number(s.dataset.step) !== n);
+  document.querySelectorAll("#steps li").forEach((li, i) => { li.className = i < n ? "done" : ""; li.toggleAttribute("aria-current", i === n); });
+  $("#chip").textContent = `SETUP · ${n + 1} OF 3`; $("#stepTitle").textContent = TITLES[n];
+  $("#back").hidden = n === 0; $("#next").textContent = n === 2 ? "Finish and upload a statement" : "Continue";
+  if (n === 2) {
+    const d = data();
+    $("#review").innerHTML = `<dl class="facts"><dt>Name</dt><dd>${esc(d.name)}</dd><dt>Age</dt><dd>${esc(d.age_band || "—")}</dd>
+      <dt>City</dt><dd>${esc(d.city || "—")}</dd><dt>Take-home</dt><dd>${d.take_home ? rupee(d.take_home) + " a month" : "—"}</dd>
+      <dt>Answers in</dt><dd>${lang === "hi" ? "हिन्दी" : "English"}</dd></dl>
+      <div class="tablewrap"><table><thead><tr><th>Goal</th><th>Amount</th><th>By</th></tr></thead><tbody>${d.goals.map(g =>
+        `<tr><td>${esc(g.name)}</td><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  say(""); $("#stepTitle").focus();
+}
+
+$("#next").onclick = async () => {
+  const m = validate(); if (m) return say(m);
+  if (step < 2) return show(step + 1);
+  const btn = $("#next"); btn.disabled = true;
+  try { await FS.save({...data(), consent_at: new Date().toISOString(), setup_done: true}); location.href = "/"; }
+  catch (e) { say(e.message || "Couldn't save. Try again."); btn.disabled = false; }
+};
+$("#back").onclick = () => show(step - 1);
+$("#addGoal").onclick = () => editor.add() || say("You can add up to 8 goals.");
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$("#ideas").innerHTML = IDEAS.map(([n, y]) => `<button type="button" class="chip" data-n="${esc(n)}" data-y="${y}">+ ${esc(n)}</button>`).join("");
+$("#ideas").onclick = e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  if (goals().some(g => g.name === c.dataset.n)) return;
+  editor.add({name: c.dataset.n, target_amount: "", target_date: ym(Number(c.dataset.y))}) || say("You can add up to 8 goals.");
+};
+
+FS.requireUser({setup: false}).then(({user, data: d}) => {   // pre-fill when someone comes back to edit
+  $("#name").value = d.name || ""; $("#age").value = d.age_band || ""; $("#city").value = d.city || "";
+  $("#work").value = d.work || "salaried"; $("#takehome").value = d.take_home || ""; $("#family").value = d.family_support || "no";
+  setLang(d.language || "en");
+  editor = FS.goalEditor($("#goals"), d.goals?.length ? d.goals : [{name: "Emergency fund", target_amount: "", target_date: ym(2)}]);
+  show(0);
+});
+</script>
+</body>
+</html>

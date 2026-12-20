@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · Get Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.bars{display:grid;gap:9px;margin-top:10px}
+.bar{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center;font-size:13.5px}
+.bar i{display:block;height:10px;border-radius:999px;background:var(--n300);min-width:2px}
+.bar.left i{background:var(--ok)}.bar.neg i{background:var(--bad)}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.src{font-size:13px;color:var(--mut);margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" data-page="analysis"></aside>
+<div class="main">
+<header class="top"><span class="stepchip">EXPLAINER AGENT</span><h1>Your money, explained</h1><span class="pill">✓ Every answer checked by the Compliance Guard</span></header>
+<main class="content">
+<div class="col">
+  <section class="card" aria-labelledby="h-src">
+    <div class="cardhead"><h2 id="h-src">Whose numbers</h2>
+      <div class="seg" role="group" aria-label="Answer language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
+    <p class="hint">FinSight's engine works out your month and goals; the Explainer agent puts it in plain words; the Compliance Guard checks the words before you see them.</p>
+    <label>Snapshot<select id="pick"></select></label>
+    <p class="src" id="src" style="margin-top:8px"></p>
+    <div class="row" style="margin-top:14px"><button type="button" class="go" id="go">Explain my month</button>
+      <label id="codeWrap" hidden style="flex:1;min-width:160px">Access code<input id="code" type="password" autocomplete="off"></label></div>
+    <p class="note err" id="err" role="alert" hidden style="margin-top:12px"></p>
+  </section>
+  <section class="card tint" aria-labelledby="h-how">
+    <h2 id="h-how">How this answer is made</h2>
+    <ol class="next"><li>The calculation engine works out every number. AI never does the maths.</li>
+      <li>The Explainer agent writes a short explanation using only those numbers.</li>
+      <li>The Compliance Guard approves it, sends it back once, or refers you to a SEBI-registered adviser.</li></ol>
+    <p>See every check on <a href="/safety">Advice &amp; Safety</a>.</p>
+  </section>
+</div>
+<div class="col">
+  <section class="card" id="empty" aria-labelledby="h-e">
+    <h2 id="h-e">Your analysis</h2>
+    <p class="hint">Pick a snapshot and press “Explain my month”. You'll see where your money goes, how your goals are doing, and a plain-language summary.</p>
+    <div class="skel" aria-hidden="true"><div><span>Comes in each month</span><span>₹ —</span></div><div><span>Goes out</span><span>₹ —</span></div><div><span>Left over</span><span>₹ —</span></div><div><span>Emergency fund</span><span>— months</span></div></div>
+  </section>
+  <section class="card" id="res" hidden aria-labelledby="h-r" aria-live="polite">
+    <h2 id="h-r" tabindex="-1">Your month at a glance</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="answer" id="answer"></div>
+    <div id="trace"></div>
+    <h3>Where your money goes each month</h3>
+    <div class="bars" id="bars"></div>
+    <h3>Your goals</h3>
+    <div class="tablewrap"><table id="goals"></table></div>
+    <p class="disclaimer" id="assume"></p>
+    <p class="disclaimer">FinSight never recommends a fund, stock, policy or loan. For advice on specific products, speak to a SEBI-registered investment adviser.</p>
+  </section>
+</div>
+</main>
+<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+</div>
+</div>
+<script src="/account.js"></script>
+<script>
+const $ = s => document.querySelector(s), esc = FS.esc;
+const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
+const Q = {en: "Explain my month in plain words: what comes in, what goes out, what is left over, how my emergency fund and goals are doing, and how much I can safely spend.",
+  hi: "मेरे महीने को आसान शब्दों में समझाइए: कितना आता है, कितना जाता है, कितना बचता है, मेरा इमरजेंसी फंड और लक्ष्य कैसे चल रहे हैं, और मैं कितना सुरक्षित खर्च कर सकता हूँ।"};
+let lang = "en", options = [];
+const setLang = l => { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
+const fail = m => { $("#err").textContent = m; $("#err").hidden = !m; };
+
+async function ask(body) {
+  const code = localStorage.getItem("fs_code"); if (code) body.access_code = code;
+  const r = await fetch("/api/ask", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const out = await r.json().catch(() => ({error: "The server sent an unreadable reply."}));
+  if (r.status === 401) { $("#codeWrap").hidden = false; $("#code").focus(); throw new Error("Enter the access code, then try again."); }
+  if (r.status === 503) throw new Error("The server can't reach the AI right now. Try again in a minute.");
+  if (!r.ok) throw new Error(out.error || `Request failed (${r.status})`);
+  return out;
+}
+
+function render(out) {
+  const e = out.engine, b = e.baseline.monthly, x = e.extra || {};
+  $("#kpis").innerHTML = [["Comes in", rupee(b.income)], ["Goes out", rupee(b.outflow)], ["Left over", rupee(b.surplus)],
+    ["Emergency fund", `${e.baseline.emergency_fund.cover_months} months`], ["Safe to spend this month", x.safe_to_spend != null ? rupee(x.safe_to_spend) : "—"]]
+    .map(([l, v]) => `<div class="kpi"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("");
+  $("#answer").innerHTML = FS.md(out.answer || ""); $("#answer").lang = lang;
+  $("#trace").innerHTML = FS.guardTrace(out);
+  const rows = [["Rent", b.rent], ["Loan EMIs", b.emis], ["Sent to family", b.family], ["Card bill", b.credit_card_bill], ["Spending", b.spending], ["SIP", b.sip]];
+  const top = Math.max(b.income, 1);   // bar widths only; every figure shown is the engine's
+  $("#bars").innerHTML = rows.filter(r => r[1]).concat([["Left over", b.surplus]]).map(([l, v], i, a) =>
+    `<div class="bar${i === a.length - 1 ? (v < 0 ? " neg" : " left") : ""}"><span>${l}</span><i style="width:${Math.min(100, Math.abs(v) / top * 100)}%"></i><strong>${rupee(v)}</strong></div>`).join("");
+  const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
+  $("#goals").innerHTML = `<thead><tr><th>Goal</th><th>Target</th><th>By</th><th>Reached</th><th>Status</th></tr></thead><tbody>` +
+    e.baseline.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td><td>${esc(g.reached || "—")}</td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("") + "</tbody>";
+  const a = e.assumptions;
+  $("#assume").textContent = `Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${a.plan_starts}. ` + (e.notes || []).join(" ");
+}
+
+$("#go").onclick = async () => {
+  fail(""); const o = options[$("#pick").value]; if (!o) return fail("Pick a snapshot first.");
+  if ($("#code").value) localStorage.setItem("fs_code", $("#code").value);
+  const btn = $("#go"), old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Working…';
+  try {
+    const out = await ask({action: "run", profile: {...o.profile, language: lang}, question: Q[lang], question_type: "safe_to_spend", params: {}});
+    FS.logGuard("Get Analysis: explain my month", out.guard, out.fallback);
+    render(out); $("#empty").hidden = true; $("#res").hidden = false; $("#h-r").focus();
+  } catch (e) { fail(e.message === "Failed to fetch" ? "Can't reach the FinSight server." : e.message); }
+  finally { btn.disabled = false; btn.innerHTML = old; }
+};
+$("#pick").onchange = () => { const o = options[$("#pick").value]; $("#src").textContent = o?.note || ""; if (o?.profile.language) setLang(o.profile.language); };
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
+(async () => {
+  const mine = await FS.snapshot().catch(() => null);
+  if (mine) options.push({label: mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot", profile: mine.profile,
+    note: mine.source === "saved" && mine.at ? `Saved ${new Date(mine.at).toLocaleDateString("en-IN")}. Upload a newer statement any time.` : "From the statement you just confirmed."});
+  const samples = await fetch("/profiles.json").then(r => r.json()).catch(() => []);
+  samples.forEach(p => options.push({label: `Sample person ${p.case_id} · salary ${rupee(p.income.salary_monthly)}`, profile: p, note: "A made-up person, to see how it works."}));
+  $("#pick").innerHTML = options.map((o, i) => `<option value="${i}">${esc(o.label)}</option>`).join("");
+  if (!mine) $("#src").innerHTML = 'No snapshot of yours yet. <a href="/">Upload a statement</a> to analyse your own month, or try a sample person.';
+  else $("#pick").onchange();
+  const d = await FS.load().catch(() => null); if (d?.language && !mine) setLang(d.language);
+})();
+</script>
+</body>
+</html>

@@ -6,16 +6,60 @@
     },
     "api/ask.py": {
       "maxDuration": 60,
-      "includeFiles": "02 Scenario Agent/**/*.py"
+      "includeFiles": "**/*.py"
     },
     "api/page.py": {
       "maxDuration": 10,
       "includeFiles": "**/public/**"
+    },
+    "api/guard.py": {
+      "maxDuration": 10,
+      "includeFiles": "04 Compliance Guard/**/*.py"
+    },
+    "api/config.py": {
+      "maxDuration": 10
     }
   },
   "rewrites": [
-    { "source": "/", "destination": "/api/page?name=intake" },
-    { "source": "/scenario", "destination": "/api/page?name=scenario" },
-    { "source": "/profiles.json", "destination": "/api/page?name=profiles" }
+    {
+      "source": "/",
+      "destination": "/api/page?name=intake"
+    },
+    {
+      "source": "/scenario",
+      "destination": "/api/page?name=scenario"
+    },
+    {
+      "source": "/profiles.json",
+      "destination": "/api/page?name=profiles"
+    },
+    {
+      "source": "/analysis",
+      "destination": "/api/page?name=analysis"
+    },
+    {
+      "source": "/safety",
+      "destination": "/api/page?name=safety"
+    },
+    {
+      "source": "/login",
+      "destination": "/api/page?name=login"
+    },
+    {
+      "source": "/setup",
+      "destination": "/api/page?name=setup"
+    },
+    {
+      "source": "/profile",
+      "destination": "/api/page?name=profile"
+    },
+    {
+      "source": "/account.js",
+      "destination": "/api/page?name=account.js"
+    },
+    {
+      "source": "/shell.css",
+      "destination": "/api/page?name=shell.css"
+    }
   ]
 }

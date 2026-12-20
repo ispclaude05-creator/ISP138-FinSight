@@ -121,15 +121,23 @@ td select{margin:0;padding:4px 8px;font-size:12.5px;max-width:190px}
 .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
 .actions .go{padding:11px 20px}
 @media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}.line{grid-template-columns:1fr auto}.line small{grid-column:1;grid-row:2}}
+/* account box in the sidebar */
+.acct{border-top:1px solid #334155;padding-top:14px;display:grid;gap:8px}
+.who{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:4px 6px;border-radius:8px}
+.who:hover{background:var(--navy2)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.who b{display:block;font-size:13px;line-height:1.2}.who small{display:block;font-size:11.5px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.acct .out{color:#94A3B8;font-size:12.5px;padding:2px 6px;text-align:left}
+.acct .out:hover{color:#fff}
+.signin{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;padding:9px 10px;border-radius:8px}
+.signin:hover{background:var(--blue2)}
+.demo{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#FCD34D;padding:0 6px}
+@media (max-width:760px){.acct{border:0;padding:0;margin-left:auto}.who small,.acct .out,.demo{display:none}}
 </style>
 </head>
 <body>
 <div class="app">
-<aside class="side">
-  <a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>FinSight</b><small>Financial Planning</small></span></a>
-  <nav class="nav" aria-label="FinSight"><p class="navlabel">Your plan</p><a href="/" aria-current="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/></svg>Upload Docs</a><a href="/scenario"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/></svg>Run What-Ifs</a><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/></svg>Get Analysis<em>Soon</em></span><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 12.8 4v3.8c0 2.9-2 4.9-4.8 5.9-2.8-1-4.8-3-4.8-5.9V4z"/><path d="m6.2 8 1.3 1.3L10 6.8"/></svg>Advice &amp; Safety<em>Soon</em></span><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.9-2.4 2.8-3.7 5-3.7s4.1 1.3 5 3.7"/></svg>My Profile<em>Soon</em></span></nav>
-  <div class="promise"><b><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/></svg> Privacy promise</b>Your statement is read once and never stored. FinSight never moves money.</div>
-</aside>
+<aside class="side" data-page="intake"></aside>
 <div class="main">
 <header class="top"><span class="stepchip">STEP 1 OF 2</span><h1>Upload Docs &amp; Check Snapshot</h1><span class="pill">✓ Statement never stored</span></header>
 <main class="content">
@@ -197,6 +205,7 @@ td select{margin:0;padding:4px 8px;font-size:12.5px;max-width:190px}
 <footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
 </div>
 </div>
+<script src="/account.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -391,8 +400,11 @@ function renderSnap() {
 $("#confirm").onclick = async () => {
   clearTimeout(timer);
   try {
-    const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l)});
+    const acct = await FS.load().catch(() => null);   // signed in: use the goals and language from account setup
+    const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l),
+      ...(acct?.goals?.length ? {goals: acct.goals} : {}), ...(acct?.language ? {language: acct.language} : {})});
     sessionStorage.setItem("fs_upload_profile", JSON.stringify(out.profile));
+    if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement
     draft = null; pdfB64 = "";
     location.href = "/scenario";
   } catch (e) { fail(e.message, "#err2"); }

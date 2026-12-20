@@ -115,15 +115,30 @@ tbody th{font-weight:600}
 .on_track{background:var(--okbg);color:var(--ok)}.late{background:var(--warnbg);color:#92400E}.unreachable{background:#FDECEA;color:var(--bad)}
 .actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 @media (max-width:640px){.pair strong{font-size:24px}}
+/* account box in the sidebar */
+.acct{border-top:1px solid #334155;padding-top:14px;display:grid;gap:8px}
+.who{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:4px 6px;border-radius:8px}
+.who:hover{background:var(--navy2)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.who b{display:block;font-size:13px;line-height:1.2}.who small{display:block;font-size:11.5px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.acct .out{color:#94A3B8;font-size:12.5px;padding:2px 6px;text-align:left}
+.acct .out:hover{color:#fff}
+.signin{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;padding:9px 10px;border-radius:8px}
+.signin:hover{background:var(--blue2)}
+.demo{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#FCD34D;padding:0 6px}
+@media (max-width:760px){.acct{border:0;padding:0;margin-left:auto}.who small,.acct .out,.demo{display:none}}
+.trace{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;font-size:12.5px;color:var(--mut)}
+.trace b{font-weight:600;color:var(--ink)}
+.verdict{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.verdict.approve{background:var(--okbg);color:var(--ok)}
+.verdict.reject{background:#FDECEA;color:var(--bad)}
+.verdict.escalate{background:var(--warnbg);color:#92400E;border:1px solid var(--warnline)}
+.verdict.skipped{background:#F1F5F9;color:var(--mut)}
 </style>
 </head>
 <body>
 <div class="app">
-<aside class="side">
-  <a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>FinSight</b><small>Financial Planning</small></span></a>
-  <nav class="nav" aria-label="FinSight"><p class="navlabel">Your plan</p><a href="/"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/></svg>Upload Docs</a><a href="/scenario" aria-current="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/></svg>Run What-Ifs</a><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/></svg>Get Analysis<em>Soon</em></span><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 12.8 4v3.8c0 2.9-2 4.9-4.8 5.9-2.8-1-4.8-3-4.8-5.9V4z"/><path d="m6.2 8 1.3 1.3L10 6.8"/></svg>Advice &amp; Safety<em>Soon</em></span><span aria-disabled="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.9-2.4 2.8-3.7 5-3.7s4.1 1.3 5 3.7"/></svg>My Profile<em>Soon</em></span></nav>
-  <div class="promise"><b><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/></svg> Privacy promise</b>Your statement is read once and never stored. FinSight never moves money.</div>
-</aside>
+<aside class="side" data-page="scenario"></aside>
 <div class="main">
 <header class="top"><span class="stepchip">WHAT-IF SIMULATOR</span><h1>Try a change before you make it</h1><span class="pill">✓ Real snapshot stays untouched</span></header>
 <main class="content">
@@ -200,6 +215,7 @@ tbody th{font-weight:600}
     <h2 id="h4s" tabindex="-1">What this change does</h2>
     <div id="kpis"></div>
     <div class="answer" id="answer"></div>
+    <div id="trace"></div>
     <h3>Every month, before and after</h3>
     <div class="tablewrap"><table id="cmp"></table></div>
     <h3>Your goals</h3>
@@ -212,6 +228,7 @@ tbody th{font-weight:600}
 <footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
 </div>
 </div>
+<script src="/account.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const TYPES = {
@@ -329,6 +346,7 @@ $("#runBtn").onclick = async () => {
     $("#runBtn"), $("#err2"));
   if (!out) return;
   if (out.unavailable) { $("#err2").textContent = "The server can't reach the AI right now. Try again in a minute."; $("#err2").hidden = false; return; }
+  window.FS?.logGuard($("#q").value.trim(), out.guard, out.fallback);
   render(out); $("#s4").hidden = false; $("#h4s").focus();
 };
 
@@ -347,6 +365,7 @@ function md(text) {  // tiny, safe markdown: escape first, then bold and bullet 
 function render(out) {
   const e = out.engine;
   $("#answer").innerHTML = md(out.answer || "") + (out.fallback?.startsWith("number") ? `<p class="disclaimer">Shown with fixed wording because the AI explanation didn't pass FinSight's number checks.</p>` : "");
+  $("#trace").innerHTML = window.FS?.guardTrace(out) || "";
   $("#answer").lang = lang;
   const missing = !!e.error;
   for (const id of ["#kpis", "#cmp", "#goalTable", "#assume"]) $(id).innerHTML = "";
@@ -390,14 +409,15 @@ $("#examples").onclick = e => {
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 $("#addGoal").onclick = () => addGoal();
 $("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
-fetch("profiles.json").then(r => r.json()).then(list => {
+fetch("profiles.json").then(r => r.json()).then(async list => {
   samples = list;
   $("#sample").innerHTML += list.map(p => `<option value="${p.case_id}">${p.case_id} · salary ${rupee(p.income.salary_monthly)} · ${p.goals.length} goals${p.flags.length ? " · ⚠ missing page" : ""}</option>`).join("");
-  const up = JSON.parse(sessionStorage.getItem("fs_upload_profile") || "null");   // confirmed on the Upload page
+  const mine = await window.FS?.snapshot().catch(() => null);   // this tab's upload, else the snapshot saved to the account
+  const up = mine && {...mine.profile, case_id: "upload"};
   if (up) {
     up.flags = (up.flags || []).filter(f => f === "balance_mismatch");
     samples.unshift(up);
-    $("#sample").insertAdjacentHTML("afterbegin", '<option value="upload">Your uploaded statement</option>');
+    $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
     $("#sample").value = "upload"; loadSample(up);
   } else { $("#sample").value = "S01"; loadSample(list[0]); }
 }).catch(() => addGoal());

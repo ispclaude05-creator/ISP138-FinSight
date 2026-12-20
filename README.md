@@ -21,10 +21,13 @@ Start with [`docs/README.md`](docs/README.md) for the documentation index and im
 - `wireframes/` — HTML and PNG wireframe prototypes
 - `Agents/Intake+Scenario Agent/01 Intake Agent/` — Intake agent (Python): reads a statement PDF with Tesseract and Claude, compares the two readings, categorises every line, tests and 30 sample statements
 - `Agents/Intake+Scenario Agent/02 Scenario Agent/` — Scenario agent web app (Python): engine, Claude layer, website, Vercel backend, tests and 50-case eval
-- `Agents/Intake+Scenario Agent/` — the combined FinSight app: both agents plus `api/`, `vercel.json`, `requirements.txt`, `serve.py` (one Vercel project)
+- `Agents/Intake+Scenario Agent/03 Explainer Agent/` — Explainer agent: plain-language answers from engine numbers; Get Analysis page
+- `Agents/Intake+Scenario Agent/04 Compliance Guard/` — Compliance Guard: approves, rejects or escalates every draft; Advice & Safety page
+- `Agents/Intake+Scenario Agent/00 Account/` — login, sign-up, account setup (goals), My Profile; Supabase schema
+- `Agents/Intake+Scenario Agent/` — the combined FinSight app: all four agents and the account pages plus `api/`, `vercel.json`, `requirements.txt`, `serve.py` (one Vercel project)
 
-## Combined app: Intake + Scenario
+## Combined app: all four agents + accounts
 
-Both agents run as one website from [`Agents/Intake+Scenario Agent/`](<Agents/Intake+Scenario Agent/README.md>): run and deploy steps are there.
+All four agents and the account pages run as one website from [`Agents/Intake+Scenario Agent/`](<Agents/Intake+Scenario Agent/README.md>): run and deploy steps are there.
 
 **Important:** Deployment of the static showcase does not prove that the planned financial engine, PDF intake backend, production agents, Supabase authentication or automated tests are implemented or operational. See the status dashboard before relying on any implementation claims.

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%2329466C'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23EDE3D6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .hist{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
@@ -31,9 +31,9 @@
 .msg.me{align-self:flex-end;flex-direction:row-reverse}
 .msg .bav{flex:none;width:30px;height:30px}
 .msg .bav svg{width:30px;height:30px}
-.bubble{background:#fff;border:1px solid var(--line2);border-radius:18px 18px 18px 6px;padding:11px 14px;font-size:14.5px;box-shadow:0 10px 24px -18px rgba(15,23,42,.35);min-width:0}
+.bubble{background:#fff;border:1px solid var(--line2);border-radius:18px 18px 18px 6px;padding:11px 14px;font-size:14.5px;box-shadow:0 10px 24px -18px rgba(23,36,61,.35);min-width:0}
 .bubble p{margin:.2em 0}
-.msg.me .bubble{background:var(--grad);color:#fff;border-color:transparent;border-radius:18px 18px 6px 18px;box-shadow:0 12px 26px -14px rgba(37,99,235,.8)}
+.msg.me .bubble{background:#29466C;color:#fff;border-color:transparent;border-radius:18px 18px 6px 18px;box-shadow:0 12px 26px -14px rgba(41,70,108,.8)}
 .msg.wide{max-width:100%;width:100%}.msg.wide .bubble{flex:1}
 .typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--n300);animation:dot 1.2s infinite}
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
@@ -49,7 +49,7 @@
 .pair>div{border:1px solid var(--line2);border-radius:16px;padding:14px 16px;background:#fff}
 .pair small{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
 .pair strong{display:block;font:800 30px/1.15 var(--display);letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
-.pair .with{background:linear-gradient(160deg,var(--n50),#fff);border-color:var(--n100)}
+.pair .with{background:var(--n50);border-color:var(--n100)}
 .pair .with small{color:var(--blue)}.pair .with strong{color:var(--blue2)}
 .pair .neg strong{color:var(--bad)}
 details.more{border:1px solid var(--line2);border-radius:14px;margin-top:10px;background:rgba(255,255,255,.7)}
@@ -63,7 +63,7 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
 .composer .chips::-webkit-scrollbar{display:none}
 .composer .chip{white-space:nowrap}
 .inputrow{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid var(--line2);border-radius:18px;padding:6px 6px 6px 14px;transition:border-color .2s,box-shadow .2s}
-.inputrow:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.14)}
+.inputrow:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(41,70,108,.14)}
 .inputrow textarea{border:0;box-shadow:none!important;margin:0;padding:8px 0;min-height:24px;max-height:140px;resize:none;background:none}
 .send{width:44px;height:44px;padding:0;border-radius:14px;flex:none}
 .tiny{font-size:11.5px;color:var(--mut);margin:8px 2px 0}

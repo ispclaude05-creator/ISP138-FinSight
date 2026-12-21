@@ -253,3 +253,9 @@ thead th{border-top:0;font-size:11.5px;color:var(--mut);font-weight:700;backgrou
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.anim .rv{opacity:1;transform:none}}
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
 html.calm .anim .rv,html.calm .rv{opacity:1;transform:none}
+/* English / हिन्दी switch in every page's top bar */
+.topbar .cta{white-space:nowrap}
+.topbar .langsw{flex:none;align-self:center}
+.topbar .langsw button{padding:7px 14px;font-weight:600}
+@media (max-width:760px){.topbar .langsw button{padding:5px 9px;font-size:12px}.topbar .cta{padding:8px 12px;font-size:13px}}
+@media (max-width:420px){.topbar .brand span{display:none}}

@@ -219,7 +219,8 @@ function drawShell(side) {
   main.insertAdjacentHTML("afterbegin", `<div class="topbar">
     <button type="button" class="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><span></span></button>
     <a class="brand" href="/">${LOGO(32)}<span><b>FinSight</b><small>Financial Planning</small></span></a>
-    <span class="sp"></span><div class="me" id="me"></div></div>`);
+    <span class="sp"></span><div class="seg langsw" role="group" aria-label="Language" data-noi18n><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div>
+    <div class="me" id="me"></div></div>`);
 
   // drawer
   const burger = main.querySelector(".burger"), scrim = document.getElementById("scrim");

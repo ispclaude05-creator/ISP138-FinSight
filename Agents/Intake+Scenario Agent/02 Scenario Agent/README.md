@@ -36,6 +36,7 @@ python -m scenario.profile > public/profiles.json   # refresh the site's sample 
 - `scenario/config.py`: every assumption (loan rate, city multipliers, goal return, emergency-fund rule)
 - `scenario/profile.py`: builds the profile JSON from `tests/data/FinSight_Intake_TestSet.xlsx`; schema in `docs/profile_schema.md`
 - `scenario/engine.py`: the six scenarios: `family_increase`, `home_loan`, `job_switch`, `restart_sip`, `pause_sip_for_ef`, `safe_to_spend`
+- `scenario/reader.py`: built-in question reader (plain rules) used when Claude can't be reached, so typed questions still work
 - `scenario/agent.py`: Claude layer (tool call to the engine, number and language checks, one retry, fixed-template fallback)
 - `evals/run_eval.py`: the 50-case eval
 - `public/index.html`: the website (one file, no build step); `public/profiles.json`: the 50 sample people
@@ -46,7 +47,7 @@ python -m scenario.profile > public/profiles.json   # refresh the site's sample 
 
 - Every number in Claude's answer must appear in the engine output, profile or question. If not, it
   regenerates once and then falls back to a fixed template with the engine's numbers.
-- If Claude is unreachable, the template answer is shown with "AI explanation unavailable".
+- If Claude is unreachable, the built-in reader reads the question and the template answer is shown with "AI explanation unavailable".
 - Statements that don't reconcile (S07, S23) get a ⚠ line saying the numbers may be incomplete.
 - No fund, stock, policy or loan product is ever named; fund scheme names never reach this agent.
 

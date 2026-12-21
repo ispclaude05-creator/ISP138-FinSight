@@ -7,87 +7,23 @@
 <meta name="description" content="Upload a bank statement, check every line, and get your monthly money snapshot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
 <style>
-:root{--n50:#EAF2FF;--n100:#C7DDFF;--n300:#7DA8FF;--blue:#2563EB;--blue2:#1D4ED8;--navy:#0F172A;--navy2:#1E293B;
-  --bg:#F5F7FC;--card:#fff;--ink:#0F172A;--mut:#5B6478;--line:#E2E8F3;--bad:#C2261B;--ok:#0F7A55;--okbg:#E3F5EC;
-  --warnbg:#FFF8E6;--warnline:#F0C450;--r:12px}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--navy) 236px,transparent 236px)}
-.side{background:var(--navy);color:#CBD5E1;display:flex;flex-direction:column;gap:26px;padding:20px 14px;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:0 6px}
-.brand svg{flex:none}.brand b{display:block;font-size:16px;font-weight:700;line-height:1.2}.brand small{display:block;font-size:12px;color:#94A3B8}
-.navlabel{font-size:12px;color:#94A3B8;margin:0 0 6px;padding:0 10px}
-.nav{display:grid;gap:2px}
-.nav a,.nav span{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#CBD5E1;text-decoration:none;font-size:14px;font-weight:500}
-.nav a:hover{background:var(--navy2);color:#fff}
-.nav a[aria-current]{background:var(--blue);color:#fff}
-.nav span{color:#64748B;cursor:default}
-.nav em{margin-left:auto;font-style:normal;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748B;border:1px solid #334155;border-radius:999px;padding:1px 6px}
-.promise{margin-top:auto;background:var(--navy2);border:1px solid #334155;border-radius:10px;padding:12px;font-size:12px;line-height:1.45;color:#94A3B8}
-.promise b{display:flex;align-items:center;gap:6px;color:var(--n300);font-size:12px;margin-bottom:4px}
-.main{display:flex;flex-direction:column;min-width:0}
-.top{display:flex;align-items:center;gap:14px;padding:16px 28px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.stepchip{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;background:var(--n50);color:var(--blue);padding:6px 8px;border-radius:6px;white-space:nowrap}
-.top h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
-.pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--okbg);color:var(--ok);padding:5px 11px;border-radius:999px;white-space:nowrap}
-.content{flex:1;padding:24px 28px 32px;display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);gap:20px;align-items:start}
-.col{display:grid;gap:20px;min-width:0;align-content:start}
-.col:empty,#readers:empty,#problems:empty{display:none}
-.content>.col:first-child{position:sticky;top:24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
-.card.tint{background:var(--n50);border-color:var(--n100)}
-.card h2{font-size:17px;line-height:1.3;margin:0 0 4px;font-weight:700;letter-spacing:-.005em}
-.card h3{font-size:14px;margin:22px 0 4px;font-weight:700}
-.hint{color:var(--mut);font-size:13.5px;margin:0 0 14px}
-.cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-label{display:block;font-size:13px;font-weight:600;color:#334155}
-input,select,textarea{width:100%;margin-top:5px;padding:9px 11px;border:1px solid #D5DEEC;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
-input:hover,select:hover,textarea:hover{border-color:var(--n300)}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible,.drop:focus-within{outline:3px solid var(--n300);outline-offset:1px}
-textarea{min-height:88px;resize:vertical}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-button{font:inherit;font-weight:600;font-size:14px;border-radius:8px;border:1px solid #D5DEEC;padding:9px 16px;cursor:pointer;background:#fff;color:var(--ink)}
-button:hover{border-color:var(--n300)}
-button.go{background:var(--blue);border-color:var(--blue);color:#fff;display:inline-flex;align-items:center;gap:8px}
-button.go:hover{background:var(--blue2);border-color:var(--blue2)}
-button:disabled{opacity:.6;cursor:wait}
-button.link{border:0;background:none;padding:8px 0;font-weight:600}
-button.danger{color:var(--bad)}
-.note{border-radius:10px;padding:11px 14px;font-size:13.5px;margin:0}
-.note.ok{background:var(--okbg);color:#0B5A40}
-.note.warn{background:var(--warnbg);border:1px solid var(--warnline)}
-.note.err{background:#FDECEA;color:var(--bad)}
-.disclaimer{color:var(--mut);font-size:12.5px;margin:14px 0 0}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}
-@keyframes s{to{transform:rotate(1turn)}}
-.foot{padding:14px 28px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);background:var(--card)}
-.skel{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.skel div{display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line);color:#94A3B8;font-size:14px}
-.skel div:first-child{border-top:0}
-@media (max-width:1000px){.content{grid-template-columns:1fr}.content>.col:first-child{position:static}}
-@media (max-width:760px){.app{grid-template-columns:1fr}
-  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px}
-  .app{background:none}.promise,.navlabel,.nav span{display:none}.nav{display:flex;gap:4px;margin-left:auto}
-  .brand small{display:none}.top{padding:14px 16px}.content{padding:16px}.pill{margin-left:0}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
-.drop{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;border:1.5px dashed var(--n300);border-radius:10px;padding:26px 16px;cursor:pointer;background:#F8FBFF}
-.drop.over{background:var(--n50);border-color:var(--blue)}
+.drop{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;border:1.5px dashed var(--n300);border-radius:18px;padding:30px 16px;cursor:pointer;
+  background:linear-gradient(160deg,rgba(248,251,255,.9),rgba(234,242,255,.7));transition:border-color .2s,background .2s,transform .2s var(--ease)}
+.drop:hover{border-color:var(--blue);transform:translateY(-2px)}
+.drop.over{background:var(--n50);border-color:var(--blue);transform:scale(1.01)}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
-.drop strong{font-size:15px;color:var(--blue)}
+.drop .up{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:var(--grad);box-shadow:0 14px 28px -12px rgba(37,99,235,.8);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.drop strong{font:700 16px var(--display);color:var(--ink)}
 .drop .hint{margin:0}
-.fakebtn{margin-top:6px;background:var(--blue);color:#fff;font-weight:600;font-size:14px;padding:8px 16px;border-radius:8px}
+.fakebtn{margin-top:6px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:9px 18px;border-radius:12px;box-shadow:0 10px 24px -12px rgba(37,99,235,.8)}
 .status{margin:12px 0 0;font-size:14px}
 .status:empty{display:none}
-.next{margin:10px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:10px}
-.next li{counter-increment:n;display:flex;gap:10px;font-size:14px}
-.next li::before{content:counter(n);flex:none;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);font-weight:700;font-size:12px;display:grid;place-items:center;border:1px solid var(--n100)}
-.next+p{border-top:1px solid var(--n100);margin:14px 0 0;padding-top:10px;font-size:12.5px;color:var(--mut)}
-.ask{background:var(--warnbg);border:1px solid var(--warnline);border-radius:var(--r);padding:16px 18px}
+.ask{background:linear-gradient(160deg,#FFFBEB,#FFF3CC);border:1px solid var(--warnline);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
 .ask>p{margin:0 0 8px;font-size:14px}
 .ask>p strong{display:flex;align-items:center;gap:8px;font-size:15px}
 .ask>p strong::before{content:"!";width:20px;height:20px;border-radius:50%;border:1.5px solid #B45309;color:#B45309;font-size:12px;display:grid;place-items:center;flex:none}
@@ -95,44 +31,40 @@ button.danger{color:var(--bad)}
 .q:first-of-type{border-top:0}
 .q p{margin:0 0 8px;font-size:14px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts button{background:#fff;font-weight:500;font-size:13px;padding:6px 12px;border-color:#E8D49A}
+.opts button{background:#fff;font-weight:600;font-size:13px;padding:6px 12px;border-color:#E8D49A;border-radius:999px}
 .opts button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .def{font-size:11px;opacity:.75;font-weight:500}
-.snap{border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.line{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
+.snap{border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.85)}
+.line{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line2);font-size:14px;transition:background .2s}
+.line:hover{background:rgba(234,242,255,.5)}
 .line span{font-weight:600}.line small{color:var(--mut);font-size:12.5px}
-.line strong{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.line.head{background:#F8FAFD;border-top:0;padding:9px 16px}
-.line.head span,.line.head small,.line.head strong{font-size:12px;font-weight:600;color:var(--mut)}
-.group-h{background:var(--n50);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#1E3A8A;font-weight:700;padding:7px 16px;border-top:1px solid var(--line)}
-details{border:1px solid var(--line);border-radius:10px;margin:8px 0}
-summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px}
-summary span:last-child{margin-left:auto;color:var(--mut);font-weight:500;font-size:13px}
-details[open] summary{border-bottom:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:7px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
-thead th{border-top:0;font-size:11.5px;color:var(--mut);font-weight:600;background:#F8FAFD}
-td.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-td select{margin:0;padding:4px 8px;font-size:12.5px;max-width:190px}
-.in{color:var(--ok)}
-.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#F1F5F9;white-space:nowrap}
+.line strong{font:700 15px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.line.head{background:rgba(234,242,255,.6);border-top:0;padding:9px 16px}
+.line.head span,.line.head small,.line.head strong{font:700 12px Figtree,sans-serif;color:var(--mut)}
+.group-h{background:linear-gradient(90deg,var(--n50),transparent);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#1E3A8A;font-weight:800;padding:7px 16px;border-top:1px solid var(--line2)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.tools input,.tools select{margin:0;width:auto;flex:1;min-width:150px;padding:8px 11px}
+.tools .go{padding:9px 14px}
+.txwrap{max-height:520px;overflow:auto;border:1px solid var(--line2);border-radius:16px;background:rgba(255,255,255,.88)}
+.txwrap thead th{position:sticky;top:0;z-index:1;background:#EEF4FF}
+#txns td:first-child{white-space:nowrap}
+td.amt,th.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td select{margin:0;padding:5px 8px;font-size:12.5px;max-width:200px;border-radius:9px}
+.in{color:var(--ok);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F1F5F9;white-space:nowrap}
 .tag.both{background:var(--okbg);color:var(--ok)}
 .tag.chk{background:var(--warnbg);color:#92400E}
-.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
-.actions .go{padding:11px 20px}
+.tag.you{background:var(--n50);color:var(--blue2)}
+tr.changed td{background:rgba(234,242,255,.55)}
+.del{padding:3px 9px;font-size:13px;border-radius:8px}
+.addform{border:1px solid var(--n100);background:linear-gradient(160deg,rgba(234,242,255,.9),rgba(255,255,255,.9));border-radius:16px;padding:14px;margin:0 0 12px;animation:rise .35s var(--ease)}
+.addform .grid{grid-template-columns:140px minmax(160px,2fr) minmax(120px,1fr) minmax(150px,1fr)}
+.addform .seg{margin-top:6px}
+.addform .row{justify-content:flex-end;margin-top:12px}
+.empty-row td{text-align:center;color:var(--mut);padding:18px}
+.actions .go{padding:12px 22px}
+@media (max-width:900px){.addform .grid{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}.line{grid-template-columns:1fr auto}.line small{grid-column:1;grid-row:2}}
-/* account box in the sidebar */
-.acct{border-top:1px solid #334155;padding-top:14px;display:grid;gap:8px}
-.who{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:4px 6px;border-radius:8px}
-.who:hover{background:var(--navy2)}
-.av{width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-.who b{display:block;font-size:13px;line-height:1.2}.who small{display:block;font-size:11.5px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
-.acct .out{color:#94A3B8;font-size:12.5px;padding:2px 6px;text-align:left}
-.acct .out:hover{color:#fff}
-.signin{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;padding:9px 10px;border-radius:8px}
-.signin:hover{background:var(--blue2)}
-.demo{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#FCD34D;padding:0 6px}
-@media (max-width:760px){.acct{border:0;padding:0;margin-left:auto}.who small,.acct .out,.demo{display:none}}
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -141,7 +73,8 @@ td select{margin:0;padding:4px 8px;font-size:12.5px;max-width:190px}
 <div class="app">
 <aside class="side" data-page="intake"></aside>
 <div class="main">
-<header class="top"><span class="stepchip">STEP 1 OF 2</span><h1>Upload Docs &amp; Check Snapshot</h1><span class="pill">✓ Statement never stored</span></header>
+<header class="top"><span class="stepchip">AGENT 01 · INTAKE</span><h1>Drop your statement. <em>Get your month.</em></h1>
+  <p class="sub">We read every line, you fix anything we got wrong or add what's missing, and FinSight builds your monthly money snapshot.</p><span class="pill">✓ Statement never stored</span></header>
 <main class="content">
 <div class="col">
   <section class="card" aria-labelledby="s1">
@@ -149,7 +82,8 @@ td select{margin:0;padding:4px 8px;font-size:12.5px;max-width:190px}
     <p class="hint">The PDF your bank emails you, or a scan of a paper statement. We read it, you check it, and you get one clear monthly picture.</p>
     <label class="drop" id="drop">
       <input type="file" id="file" accept="application/pdf,.pdf">
-      <strong id="dropText">Bank statement (PDF)</strong>
+      <span class="up" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/></svg></span>
+      <strong id="dropText">Drop your bank statement (PDF)</strong>
       <span class="hint">Any bank, up to 3 MB. Password-protected PDFs are fine: we'll ask for the password.</span>
       <span class="fakebtn" aria-hidden="true">Choose PDF</span>
     </label>
@@ -193,8 +127,22 @@ td select{margin:0;padding:4px 8px;font-size:12.5px;max-width:190px}
       <p class="hint">Nothing is calculated until you confirm. Monthly amounts are averages over <span id="months">the statement period</span>.</p>
       <div class="snap" id="snap" aria-live="polite"></div>
       <h3>Every transaction</h3>
-      <p class="hint">Open a category to see its lines. Change a line's category if we got it wrong.</p>
-      <div id="txns"></div>
+      <p class="hint">Change any line's category, or add a line the statement doesn't show (cash spends, rent paid by UPI from another account). The snapshot updates as you go.</p>
+      <div class="tools"><input id="find" type="search" placeholder="Search lines…" aria-label="Search lines">
+        <select id="show" aria-label="Show category"><option value="">All categories</option></select>
+        <button type="button" class="go" id="addLine">+ Add a line</button></div>
+      <form class="addform" id="addForm" hidden novalidate>
+        <div class="grid">
+          <label>Date<input type="date" id="nDate" required></label>
+          <label>Description<input id="nDesc" maxlength="120" placeholder="e.g. Cash to house help" required></label>
+          <label>Amount (₹)<input id="nAmt" inputmode="decimal" placeholder="e.g. 3000" required></label>
+          <label>Category<select id="nCat"></select></label>
+        </div>
+        <div class="seg" role="group" aria-label="Money in or out" id="nDir"><button type="button" data-dir="out" aria-pressed="true">Money out</button><button type="button" data-dir="in" aria-pressed="false">Money in</button></div>
+        <p class="note err" id="nErr" role="alert" hidden style="margin-top:10px"></p>
+        <div class="row"><button type="button" id="nCancel">Cancel</button><button type="submit" class="go">Add line</button></div>
+      </form>
+      <div class="txwrap"><table id="txns"></table></div>
       <div class="actions">
         <button type="button" class="link danger" id="cancel">Cancel and delete statement</button>
         <button type="button" class="go" id="confirm">Confirm snapshot</button>
@@ -215,7 +163,7 @@ const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", 
 const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund"];
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/";
 const TESSERACT = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
-let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, profile = null, timer = null;
+let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, added = [], profile = null, timer = null;
 
 const cur = () => draft?.header?.currency || "INR";
 const money = n => {
@@ -292,7 +240,7 @@ async function ocr(password) {   // scanned PDF: Tesseract runs here in your bro
 
 // ---------- step 2: check ----------
 function showDraft(d) {
-  draft = d; answers = {}; edits = {};
+  draft = d; answers = {}; edits = {}; added = []; $("#addForm").hidden = true; $("#find").value = "";
   d.questions.forEach((q, i) => answers[i] = q.default);
   const r = d.readers, n = d.lines.length;
   const tess = r.tesseract === "tesseract" ? "Tesseract OCR" : "the PDF's own text";
@@ -340,7 +288,8 @@ function finalLines() {   // the user's answers applied; unanswered questions ke
     out.push({id: l.id, status: l.status, date: src.date, description: src.description, amount: src.amount,
               balance: src.balance ?? null, category: edits[l.id] || cat[l.id] || l.category});
   }
-  return out;
+  for (const l of added) out.push({...l, status: "manual", balance: null, manual: true});   // lines you added
+  return out;   // statement order: the running-balance check depends on it
 }
 
 function finalHeader() {
@@ -349,27 +298,57 @@ function finalHeader() {
   return h;
 }
 
+const IN_CATS = ["salary", "other_income", "refund"];
+const catsFor = amount => ORDER.filter(c => (amount > 0) === IN_CATS.includes(c));
 function renderTxns() {
-  const lines = finalLines(), by = {};
-  for (const l of lines) (by[l.category] ??= []).push(l);
-  const opt = (l) => ORDER.filter(c => (l.amount > 0) === ["salary", "other_income", "refund"].includes(c))
-    .map(c => `<option value="${c}"${c === l.category ? " selected" : ""}>${esc(draft.labels[c])}</option>`).join("");
-  const tag = s => s === "matched" ? '<span class="tag both">both readers</span>' : s === "single" ? "" : '<span class="tag chk">you checked</span>';
-  $("#txns").innerHTML = ORDER.filter(c => by[c]).map(c => {
-    const rows = by[c], total = rows.reduce((s, l) => s + l.amount, 0);
-    return `<details><summary><span>${esc(draft.labels[c])}</span><span>${rows.length} line${rows.length > 1 ? "s" : ""} · ${money(total)}</span></summary>
-      <table><thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Read by</th><th>Category</th></tr></thead><tbody>` +
-      rows.map(l => `<tr><td>${esc(l.date)}</td><td>${esc(l.description)}</td><td class="amt${l.amount > 0 ? " in" : ""}">${money(l.amount)}</td><td>${tag(l.status)}</td>
-        <td><select data-id="${l.id}" aria-label="Category for ${esc(l.description)}">${opt(l)}</select></td></tr>`).join("") + "</tbody></table></details>";
-  }).join("");
+  const lines = finalLines(), q = $("#find").value.trim().toLowerCase(), only = $("#show").value;
+  const shown = lines.filter(l => (!only || l.category === only) && (!q || `${l.description} ${l.date} ${draft.labels[l.category]}`.toLowerCase().includes(q)));
+  const opt = l => catsFor(l.amount).map(c => `<option value="${c}"${c === l.category ? " selected" : ""}>${esc(draft.labels[c])}</option>`).join("");
+  const tag = s => s === "matched" ? '<span class="tag both">both readers</span>' : s === "manual" ? '<span class="tag you">added by you</span>'
+    : s === "single" ? '<span class="tag">one reader</span>' : '<span class="tag chk">you checked</span>';
+  $("#txns").innerHTML = `<thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Read by</th><th>Category</th><th><span class="sr" hidden>Remove</span></th></tr></thead><tbody>` +
+    (shown.map(l => `<tr${edits[l.id] ? ' class="changed"' : ""}><td>${esc(l.date)}</td><td>${esc(l.description)}</td><td class="amt${l.amount > 0 ? " in" : ""}">${money(l.amount)}</td><td>${tag(l.status)}</td>
+      <td><select data-id="${l.id}" aria-label="Category for ${esc(l.description)}">${opt(l)}</select></td>
+      <td>${l.status === "manual" ? `<button type="button" class="del" data-del="${l.id}" aria-label="Remove ${esc(l.description)}">×</button>` : ""}</td></tr>`).join("")
+     || `<tr class="empty-row"><td colspan="6">No lines match.</td></tr>`) + "</tbody>";
+  const counts = {}; lines.forEach(l => counts[l.category] = (counts[l.category] || 0) + 1);
+  const keep = $("#show").value;
+  $("#show").innerHTML = `<option value="">All categories · ${lines.length} lines</option>` + ORDER.filter(c => counts[c]).map(c => `<option value="${c}">${esc(draft.labels[c])} · ${counts[c]}</option>`).join("");
+  $("#show").value = counts[keep] ? keep : "";
 }
-
 $("#txns").onchange = e => {
   if (!e.target.matches("select[data-id]")) return;
-  edits[+e.target.dataset.id] = e.target.value;
-  const open = [...document.querySelectorAll("#txns details[open] summary span:first-child")].map(s => s.textContent);
+  const id = +e.target.dataset.id, m = added.find(l => l.id === id);
+  if (m) m.category = e.target.value; else edits[id] = e.target.value;
   renderTxns(); refresh();
-  document.querySelectorAll("#txns details").forEach(d => { if (open.includes(d.querySelector("summary span").textContent)) d.open = true; });
+};
+$("#txns").onclick = e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  added = added.filter(l => l.id !== +b.dataset.del); renderTxns(); refresh();
+};
+$("#find").oninput = $("#show").onchange = () => renderTxns();
+
+// ---------- add a line the statement doesn't show ----------
+let dir = "out";
+const fillCats = () => { $("#nCat").innerHTML = catsFor(dir === "in" ? 1 : -1).map(c => `<option value="${c}"${c === (dir === "in" ? "other_income" : "other") ? " selected" : ""}>${esc(draft.labels[c])}</option>`).join(""); };
+$("#nDir").onclick = e => { const b = e.target.closest("[data-dir]"); if (!b) return; dir = b.dataset.dir;
+  $("#nDir").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); fillCats(); };
+$("#addLine").onclick = () => {
+  const f = $("#addForm"); f.hidden = !f.hidden; if (f.hidden) return;
+  $("#nDate").value = draft.header.period_end || new Date().toISOString().slice(0, 10);
+  $("#nDate").min = draft.header.period_start || ""; $("#nDate").max = draft.header.period_end || "";
+  fillCats(); $("#nDesc").focus();
+};
+$("#nCancel").onclick = () => { $("#addForm").hidden = true; $("#nErr").hidden = true; };
+$("#addForm").onsubmit = e => {
+  e.preventDefault();
+  const amt = Number($("#nAmt").value.replace(/[,₹\s]/g, "")), desc = $("#nDesc").value.trim(), d = $("#nDate").value;
+  const err = !/^\d{4}-\d{2}-\d{2}$/.test(d) ? "Pick a date." : !desc ? "Add a short description." : !(amt > 0 && amt < 1e9) ? "Type the amount in rupees, like 3000." : "";
+  if (err) { $("#nErr").textContent = err; $("#nErr").hidden = false; return; }
+  const id = Math.max(-1, ...draft.lines.map(l => l.id), ...added.map(l => l.id)) + 1;
+  added.push({id, date: d, description: desc, amount: dir === "in" ? amt : -amt, category: $("#nCat").value});
+  $("#nDesc").value = $("#nAmt").value = ""; $("#nErr").hidden = true; $("#addForm").hidden = true;
+  $("#find").value = ""; $("#show").value = ""; renderTxns(); refresh();
 };
 
 function refresh() {   // the server does the maths (deterministic code), the page only shows it
@@ -412,8 +391,8 @@ $("#confirm").onclick = async () => {
   } catch (e) { fail(e.message, "#err2"); }
 };
 $("#cancel").onclick = () => {
-  draft = null; pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile");
-  $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Bank statement (PDF)";
+  draft = null; added = []; pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile");
+  $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Drop your bank statement (PDF)";
   $("#step2").hidden = true; $("#empty").hidden = false; status("Statement deleted from this page. Nothing was stored."); window.scrollTo({top: 0});
 };
 

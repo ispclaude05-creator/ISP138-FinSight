@@ -6,17 +6,48 @@
 <title>FinSight · My Profile</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
-.snapline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.who-card{text-align:center;padding-top:28px}
+.who-card .av.big{margin:0 auto 14px}
+.who-card h2{font-size:22px}
+.who-card .em{color:var(--mut);font-size:13.5px;margin:0;overflow-wrap:anywhere}
+.badges{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.tag2{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--n50);color:var(--blue2)}
+.tag2.demo2{background:var(--warnbg);color:#92400E}
+.tabs{display:grid;gap:4px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line2);text-align:left}
+.tabs a,.tabs button{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;border:0;background:none;width:100%;text-align:left;cursor:pointer}
+.tabs a:hover,.tabs button:hover{background:var(--n50)}
+.tabs a[aria-current]{background:var(--grad);color:#fff;box-shadow:0 10px 22px -12px rgba(37,99,235,.8)}
+.tabs a[aria-current] svg{color:#fff}
+.tabs svg{color:var(--blue);flex:none}
+.tabs .out{color:var(--bad)}.tabs .out svg{color:var(--bad)}
+.panel{animation:rise .45s var(--ease)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.stat{border-radius:18px;padding:16px;background:linear-gradient(160deg,#fff,rgba(234,242,255,.9));border:1px solid var(--n100)}
+.stat small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.stat strong{display:block;font:800 24px/1.2 var(--display);letter-spacing:-.02em;margin-top:4px}
+.stat span{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.stat.dark{background:linear-gradient(150deg,#0B1A3F,#1D4ED8);border-color:transparent;color:#fff}
+.stat.dark small,.stat.dark span{color:#C7DDFF}
+.snapline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line2);font-size:14px}
 .snapline:first-child{border-top:0}.snapline strong{font-variant-numeric:tabular-nums}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.btns a{text-decoration:none}
-a.btn{display:inline-flex;align-items:center;font-weight:600;font-size:14px;border-radius:8px;border:1px solid #D5DEEC;padding:9px 16px;background:#fff}
-a.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
-.danger-zone{border-color:#F3C7C2}
+a.btn{display:inline-flex;align-items:center;font-weight:600;font-size:14px;border-radius:12px;border:1px solid var(--line2);padding:10px 16px;background:#fff;text-decoration:none;color:var(--ink);transition:transform .2s var(--ease)}
+a.btn:hover{transform:translateY(-1px);border-color:var(--n300)}
+a.btn.go{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 24px -12px rgba(37,99,235,.8)}
+.set{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line2)}
+.set:first-of-type{border-top:0}
+.set b{display:block;font-size:14.5px}.set small{display:block;color:var(--mut);font-size:13px}
+.switch{position:relative;width:48px;height:28px;border-radius:999px;padding:0;border:0;background:#CBD5E1;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.25);transition:transform .25s var(--ease)}
+.switch[aria-checked=true]{background:var(--grad)}.switch[aria-checked=true]::after{transform:translateX(20px)}
+.pwrow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:10px}
+.danger-zone{border-color:#F3C7C2!important}
+.saved{color:var(--ok);font-weight:700;font-size:13px}
+@media (max-width:640px){.pwrow,.set{grid-template-columns:1fr}}
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -25,48 +56,96 @@ a.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
 <div class="app">
 <aside class="side" data-page="profile"></aside>
 <div class="main">
-<header class="top"><span class="stepchip">YOUR ACCOUNT</span><h1 id="hello">My Profile</h1><span class="pill" id="modePill">✓ Only you can see this</span></header>
-<main class="content">
-<div class="col" style="position:static">
-  <section class="card" aria-labelledby="h-about">
-    <div class="cardhead"><h2 id="h-about">About you</h2>
-      <div class="seg" role="group" aria-label="Answer language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
-    <p class="hint">Used to shape your answers. The language you pick is used by every agent.</p>
+<header class="top"><span class="stepchip">YOUR ACCOUNT</span><h1 id="hello">My Profile</h1>
+  <p class="sub">Everything FinSight knows about you, in one place. Edit it, change your settings, or take your data with you.</p>
+  <span class="pill" id="modePill">✓ Only you can see this</span></header>
+<main class="content" style="grid-template-columns:minmax(280px,340px) minmax(0,1fr)">
+<div class="col">
+  <section class="card who-card" aria-label="Your account">
+    <span class="av big" id="bigAv" aria-hidden="true">·</span>
+    <h2 id="whoName">Loading…</h2>
+    <p class="em" id="whoEmail"></p>
+    <div class="badges" id="badges"></div>
+    <nav class="tabs" aria-label="Profile sections" id="tabs">
+      <a href="#overview" data-tab="overview"></a><a href="#edit" data-tab="edit"></a><a href="#goals" data-tab="goals"></a>
+      <a href="#settings" data-tab="settings"></a><a href="#privacy" data-tab="privacy"></a>
+      <button type="button" class="out" id="signout"></button>
+    </nav>
+  </section>
+</div>
+
+<div class="col">
+  <!-- Overview -->
+  <section class="card panel" data-panel="overview" aria-labelledby="h-ov">
+    <h2 id="h-ov">At a glance</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section class="card panel" data-panel="overview" aria-labelledby="h-snap">
+    <div class="cardhead"><h2 id="h-snap">Your saved snapshot</h2></div>
+    <p class="hint" id="snapWhen">The monthly totals from the last statement you confirmed.</p>
+    <div id="snap"></div>
+    <div class="btns" id="snapBtns"></div>
+  </section>
+
+  <!-- Edit profile -->
+  <section class="card panel" data-panel="edit" aria-labelledby="h-about" hidden>
+    <h2 id="h-about">Edit profile</h2>
+    <p class="hint">Used to shape your answers. Only your name is required.</p>
     <div class="grid">
-      <label>Name<input id="name" maxlength="40"></label>
+      <label>Name<input id="name" maxlength="40" autocomplete="given-name"></label>
       <label>Age<select id="age"><option value="">Prefer not to say</option><option>18–24</option><option>25–29</option><option>30–34</option><option>35–40</option><option>Over 40</option></select></label>
-      <label>City<input id="city" maxlength="40"></label>
+      <label>City<input id="city" maxlength="40" list="cities"><datalist id="cities"><option>Ahmedabad<option>Bengaluru<option>Chennai<option>Delhi<option>Hyderabad<option>Kolkata<option>Mumbai<option>Pune<option>Jaipur<option>Lucknow</datalist></label>
       <label>Work<select id="work"><option value="salaried">Salaried</option><option value="self_employed">Self-employed</option><option value="student">Student / first job soon</option><option value="other">Other</option></select></label>
       <label>Monthly take-home (₹)<input id="takehome" inputmode="numeric"></label>
       <label>Money to family<select id="family"><option value="no">No</option><option value="yes">Yes, every month</option><option value="sometimes">Sometimes</option></select></label>
     </div>
+    <div class="actions"><span class="saved" id="savedA" role="status"></span><button type="button" class="go" id="saveAbout">Save profile</button></div>
+    <p class="note err" id="errA" role="alert" hidden style="margin-top:12px"></p>
   </section>
-  <section class="card" aria-labelledby="h-acct">
-    <h2 id="h-acct">Account</h2>
-    <dl class="facts" style="margin-top:10px"><dt>Email</dt><dd id="email"></dd><dt>Account</dt><dd id="kind"></dd><dt>Member since</dt><dd id="since">—</dd></dl>
-    <div class="btns"><button type="button" id="signout">Sign out</button><a class="btn" href="/setup">Redo setup</a></div>
-  </section>
-  <section class="card danger-zone" aria-labelledby="h-del">
-    <h2 id="h-del">Delete your data</h2>
-    <p class="hint">Statements are never stored. These remove what is saved to your account.</p>
-    <div class="btns" style="margin-top:0"><button type="button" class="danger" id="delSnap">Delete saved snapshot</button><button type="button" class="danger" id="delAll">Delete account and all data</button></div>
-    <p class="note err" id="err2" role="alert" hidden style="margin-top:12px"></p>
-  </section>
-</div>
-<div class="col">
-  <section class="card" aria-labelledby="h-goals">
-    <h2 id="h-goals">Your goals</h2>
-    <p class="hint">Every what-if and analysis checks these. Saving here also updates your saved snapshot.</p>
+
+  <!-- Goals -->
+  <section class="card panel" data-panel="goals" aria-labelledby="h-goals" hidden>
+    <h2 id="h-goals">My goals</h2>
+    <p class="hint">Every what-if and analysis checks these. Tap an idea to add it (tap again to remove), or add your own.</p>
+    <div class="chips" id="ideas" aria-label="Goal ideas"></div>
     <div id="goals"></div>
-    <button type="button" class="add" id="addGoal">+ Add goal</button>
-    <div class="actions"><span class="hint" id="saved" role="status" style="margin:0"></span><button type="button" class="go" id="save">Save changes</button></div>
-    <p class="note err" id="err" role="alert" hidden style="margin-top:12px"></p>
+    <button type="button" class="add" id="addGoal">+ Add your own goal</button>
+    <div class="actions"><span class="saved" id="savedG" role="status"></span><button type="button" class="go" id="saveGoals">Save goals</button></div>
+    <p class="note err" id="errG" role="alert" hidden style="margin-top:12px"></p>
   </section>
-  <section class="card" aria-labelledby="h-snap">
-    <h2 id="h-snap">Your saved snapshot</h2>
-    <p class="hint" id="snapWhen">The monthly totals from the last statement you confirmed.</p>
-    <div id="snap"></div>
-    <div class="btns" id="snapBtns"></div>
+
+  <!-- Settings -->
+  <section class="card panel" data-panel="settings" aria-labelledby="h-set" hidden>
+    <h2 id="h-set">Settings</h2>
+    <div class="set"><span><b>Answer language</b><small>Every agent answers in this language.</small></span>
+      <div class="seg" role="group" aria-label="Answer language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
+    <div class="set"><span><b>Motion and 3D effects</b><small>Animated background, the 3D orb and card effects. Turn off for a calmer, faster page. Saved on this device.</small></span>
+      <button type="button" class="switch" role="switch" id="motion" aria-checked="true" aria-label="Motion and 3D effects"></button></div>
+    <div class="set"><span><b>Site access code</b><small id="codeState">Not saved on this device.</small></span>
+      <button type="button" id="forgetCode">Forget code</button></div>
+    <div class="set"><span><b>Account setup</b><small>Walk through the setup questions again.</small></span><a class="btn" href="/setup">Redo setup</a></div>
+    <div class="set" style="display:block"><b>Change password</b><small style="color:var(--mut)">At least 8 characters.</small>
+      <div class="pwrow"><label>New password<input type="password" id="pw1" autocomplete="new-password" minlength="8"></label>
+        <label>Confirm new password<input type="password" id="pw2" autocomplete="new-password"></label>
+        <button type="button" class="go" id="changePw">Update</button></div></div>
+    <p class="note err" id="errS" role="alert" hidden style="margin-top:12px"></p>
+    <p class="note ok" id="okS" role="status" hidden style="margin-top:12px"></p>
+  </section>
+
+  <!-- Privacy & data -->
+  <section class="card panel" data-panel="privacy" aria-labelledby="h-priv" hidden>
+    <h2 id="h-priv">Privacy &amp; data</h2>
+    <p class="hint">Statements are never stored. Your account keeps only your profile, goals and the monthly totals you confirmed.</p>
+    <div class="set"><span><b>Download my data</b><small>Everything saved to your account, as a JSON file.</small></span><button type="button" id="download">Download</button></div>
+    <div class="set"><span><b>Clear this device</b><small>Removes the Compliance Guard history and access code kept in this browser.</small></span><button type="button" id="clearDevice">Clear</button></div>
+    <div class="set"><span><b>Delete saved snapshot</b><small>Your goals and account stay.</small></span><button type="button" class="danger" id="delSnap">Delete snapshot</button></div>
+    <p class="note ok" id="okP" role="status" hidden style="margin-top:12px"></p>
+  </section>
+  <section class="card panel danger-zone" data-panel="privacy" aria-labelledby="h-del" hidden>
+    <h2 id="h-del">Delete account</h2>
+    <p class="hint">Deletes your account, goals and saved snapshot for good. This can't be undone.</p>
+    <button type="button" class="danger" id="delAll">Delete account and all data</button>
+    <p class="note err" id="errP" role="alert" hidden style="margin-top:12px"></p>
   </section>
 </div>
 </main>
@@ -77,19 +156,51 @@ a.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
 <script>
 const $ = s => document.querySelector(s), esc = FS.esc;
 const rupee = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
-let lang = "en", editor, data = {};
-const setLang = l => { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
-const fail = (el, m) => { $(el).textContent = m; $(el).hidden = !m; };
+const nice = d => new Date(d).toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
+const TABS = {overview: "Overview", edit: "Edit profile", goals: "My goals", settings: "Settings", privacy: "Privacy &amp; data"};
+const TICON = {overview: '<path d="M2.5 8.5 8 3l5.5 5.5M4 7.5V13h8V7.5"/>', edit: '<path d="M10.5 2.8 13.2 5.5 6 12.7H3.3V10z"/>', goals: '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/>',
+  settings: '<circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>',
+  privacy: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/>', out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>'};
+const ic = p => `<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+let data = {}, me = null, lang = "en";
+const say = (el, m) => { $(el).textContent = m; $(el).hidden = !m; };
+const flash = el => { if ($(el).classList.contains("note")) return; $(el).textContent = "✓ Saved"; setTimeout(() => $(el).textContent = "", 2500); };
+
+// tabs (#overview, #edit, #goals, #settings, #privacy) — the profile menu at the top right links straight to them
+document.querySelectorAll("#tabs [data-tab]").forEach(a => a.innerHTML = ic(TICON[a.dataset.tab]) + TABS[a.dataset.tab]);
+$("#signout").innerHTML = ic(TICON.out) + "Log out";
+function tab() {
+  const t = TABS[location.hash.slice(1)] ? location.hash.slice(1) : "overview";
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== t);
+  document.querySelectorAll("#tabs [data-tab]").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === t));
+}
+addEventListener("hashchange", tab); tab();
+
+function drawWho() {
+  const name = data.name || me.email.split("@")[0];
+  $("#hello").innerHTML = `Hey ${esc(name)}, <em>this is your space.</em>`;
+  $("#bigAv").textContent = name[0].toUpperCase(); $("#whoName").textContent = name; $("#whoEmail").textContent = me.email;
+  $("#badges").innerHTML = (me.mode === "demo" ? '<span class="tag2 demo2">Demo · this browser only</span>' : '<span class="tag2">FinSight account</span>')
+    + (data.consent_at ? `<span class="tag2">Since ${new Date(data.consent_at).toLocaleDateString("en-IN", {month: "short", year: "numeric"})}</span>` : "")
+    + `<span class="tag2">${data.language === "hi" ? "हिन्दी" : "English"}</span>`;
+  const goals = data.goals || [], next = [...goals].sort((a, b) => a.target_date.localeCompare(b.target_date))[0];
+  $("#stats").innerHTML = [
+    ["dark", "Goals", String(goals.length), goals.length ? `${goals.length === 1 ? "goal" : "goals"} on your list` : "Add one in My goals"],
+    ["", "Next goal", next ? esc(next.name) : "—", next ? `${rupee(next.target_amount)} by ${esc(next.target_date)}` : ""],
+    ["", "Saved snapshot", data.snapshot ? "Saved" : "None yet", data.snapshot ? `Statement up to ${esc(data.snapshot.period?.end || "—")}` : "Upload a statement"],
+    ["", "Take-home", data.snapshot?.income?.salary_monthly ? rupee(data.snapshot.income.salary_monthly) : data.take_home ? rupee(data.take_home) : "—", "a month"],
+  ].map(([c, l, v, sub]) => `<div class="stat tilt ${c}"><small>${l}</small><strong>${v}</strong><span>${sub}</span></div>`).join("");
+}
 
 function drawSnap() {
   const p = data.snapshot;
   if (!p) {
     $("#snapWhen").textContent = "Nothing saved yet. Upload a statement and confirm the snapshot; we save only the monthly totals.";
-    $("#snap").innerHTML = ""; $("#delSnap").hidden = true;
+    $("#snap").innerHTML = ""; $("#delSnap").disabled = true;
     $("#snapBtns").innerHTML = '<a class="btn go" href="/">Upload a statement</a>'; return;
   }
-  $("#delSnap").hidden = false;
-  $("#snapWhen").textContent = `Confirmed ${new Date(data.snapshot_at || data.updated_at).toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"})} · statement up to ${p.period?.end || "—"}. Monthly averages.`;
+  $("#delSnap").disabled = false;
+  $("#snapWhen").textContent = `Confirmed ${nice(data.snapshot_at || data.updated_at)} · statement up to ${p.period?.end || "—"}. Monthly averages.`;
   const rows = [["Take-home salary", p.income?.salary_monthly], ["Other income", p.income?.other_income_monthly], ["Rent", p.fixed?.rent_monthly],
     ["Loan EMIs", p.fixed?.emi_monthly_total], ["Sent to family", p.fixed?.family_monthly_total], ["Credit-card bill", p.fixed?.credit_card_bill_monthly],
     ["Day-to-day spending", p.spending?.monthly_total], [`SIP (${p.sip?.status || "none"})`, p.sip?.monthly], ["Bank balance at the end", p.balances?.closing]];
@@ -98,43 +209,73 @@ function drawSnap() {
   $("#snapBtns").innerHTML = '<a class="btn go" href="/analysis">Get analysis</a><a class="btn" href="/scenario">Run what-ifs</a><a class="btn" href="/">Upload a newer statement</a>';
 }
 
-$("#save").onclick = async () => {
-  fail("#err", ""); $("#saved").textContent = "";
-  const goals = editor.read(), m = FS.goalProblem(goals); if (m) return fail("#err", m);
-  if (!$("#name").value.trim()) return fail("#err", "Your name can't be empty.");
+async function save(patch, err, ok) {
+  say(err, "");
+  try { data = await FS.save(patch); drawWho(); drawSnap(); flash(ok); return true; }
+  catch (e) { say(err, e.message || "Couldn't save. Try again."); return false; }
+}
+
+// edit profile
+$("#saveAbout").onclick = () => {
+  if (!$("#name").value.trim()) return say("#errA", "Your name can't be empty.");
   const t = $("#takehome").value.replace(/[,\s₹]/g, "");
-  if (t && !(Number(t) > 0 && Number(t) < 1e8)) return fail("#err", "Take-home should be a number of rupees.");
-  const patch = {name: $("#name").value.trim(), age_band: $("#age").value || null, city: $("#city").value.trim() || null, work: $("#work").value,
-    take_home: t ? Number(t) : null, family_support: $("#family").value, language: lang, goals};
-  if (data.snapshot) patch.snapshot = {...data.snapshot, goals, language: lang};   // what-ifs use the new goals right away
-  try { data = await FS.save(patch); $("#saved").textContent = "✓ Saved"; $("#hello").textContent = `${data.name}'s profile`; drawSnap(); }
-  catch (e) { fail("#err", e.message || "Couldn't save. Try again."); }
+  if (t && !(Number(t) > 0 && Number(t) < 1e8)) return say("#errA", "Take-home should be a number of rupees.");
+  save({name: $("#name").value.trim(), age_band: $("#age").value || null, city: $("#city").value.trim() || null, work: $("#work").value,
+    take_home: t ? Number(t) : null, family_support: $("#family").value}, "#errA", "#savedA");
 };
-$("#addGoal").onclick = () => editor.add() || fail("#err", "You can have up to 8 goals.");
-document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
-$("#signout").onclick = async () => { await FS.signOut(); location.href = "/login"; };
+
+// goals: usable at once, filled in when the account loads
+const editor = FS.goalIdeas($("#ideas"), $("#goals"), [], m => say("#errG", m));
+$("#addGoal").onclick = () => editor.add(undefined, ".gn") || say("#errG", "You can have up to 8 goals.");
+$("#saveGoals").onclick = () => {
+  const goals = editor.read(), m = FS.goalProblem(goals); if (m) return say("#errG", m);
+  const patch = {goals}; if (data.snapshot) patch.snapshot = {...data.snapshot, goals};   // what-ifs use the new goals right away
+  save(patch, "#errG", "#savedG");
+};
+
+// settings
+const setLang = l => { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = async () => {
+  setLang(b.dataset.lang); const patch = {language: lang}; if (data.snapshot) patch.snapshot = {...data.snapshot, language: lang};
+  if (await save(patch, "#errS", "#okS")) { say("#okS", lang === "hi" ? "Answers will now be in Hindi." : "Answers will now be in English."); }
+});
+$("#motion").setAttribute("aria-checked", FS.motionOn());
+$("#motion").onclick = () => { const on = $("#motion").getAttribute("aria-checked") !== "true"; FS.setMotion(on); $("#motion").setAttribute("aria-checked", on); };
+const codeState = () => { const has = !!localStorage.getItem("fs_code"); $("#codeState").textContent = has ? "Saved on this device." : "Not saved on this device."; $("#forgetCode").disabled = !has; };
+$("#forgetCode").onclick = () => { localStorage.removeItem("fs_code"); codeState(); };
+codeState();
+$("#changePw").onclick = async () => {
+  say("#errS", ""); say("#okS", "");
+  if ($("#pw1").value !== $("#pw2").value) return say("#errS", "The two passwords don't match.");
+  try { await FS.changePassword($("#pw1").value); $("#pw1").value = $("#pw2").value = ""; say("#okS", "Password updated."); }
+  catch (e) { say("#errS", e.message || "Couldn't change the password."); }
+};
+
+// privacy & data
+$("#download").onclick = () => {
+  const blob = new Blob([JSON.stringify({email: me.email, ...data}, null, 2)], {type: "application/json"});
+  const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(blob), download: "finsight-my-data.json"}); a.click(); URL.revokeObjectURL(a.href);
+};
+$("#clearDevice").onclick = () => { localStorage.removeItem("fs_guard_log"); localStorage.removeItem("fs_code"); codeState(); say("#okP", "This device's FinSight history is cleared."); };
 $("#delSnap").onclick = async () => {
   if (!confirm("Delete your saved snapshot? Your goals and account stay.")) return;
-  try { data = await FS.save({snapshot: undefined, snapshot_at: undefined}); sessionStorage.removeItem("fs_upload_profile"); drawSnap(); }
-  catch (e) { fail("#err2", e.message); }
+  sessionStorage.removeItem("fs_upload_profile");
+  if (await save({snapshot: undefined, snapshot_at: undefined}, "#errP", "#okP")) say("#okP", "Saved snapshot deleted.");
 };
 $("#delAll").onclick = async () => {
   if (!confirm("Delete your account, goals and saved snapshot for good? This can't be undone.")) return;
-  try { await FS.deleteAccount(); location.href = "/login?mode=signup"; } catch (e) { fail("#err2", e.message); }
+  try { await FS.deleteAccount(); location.href = "/login?mode=signup"; } catch (e) { say("#errP", e.message); }
 };
+$("#signout").onclick = async () => { await FS.signOut(); location.href = "/login"; };
 
 FS.requireUser().then(({user, data: d}) => {
-  data = d;
-  $("#hello").textContent = `${d.name || "Your"}'s profile`;
+  me = user; data = d;
   $("#name").value = d.name || ""; $("#age").value = d.age_band || ""; $("#city").value = d.city || ""; $("#work").value = d.work || "salaried";
   $("#takehome").value = d.take_home || ""; $("#family").value = d.family_support || "no"; setLang(d.language || "en");
-  editor = FS.goalEditor($("#goals"), d.goals || []);
-  $("#email").textContent = user.email;
-  $("#kind").textContent = user.mode === "demo" ? "Demo account (kept in this browser only)" : "FinSight account";
-  if (user.mode === "demo") { $("#modePill").textContent = "Demo · this browser only"; $("#modePill").style.cssText = "background:var(--warnbg);color:#92400E"; }
-  if (d.consent_at) $("#since").textContent = new Date(d.consent_at).toLocaleDateString("en-IN", {day: "numeric", month: "long", year: "numeric"});
-  drawSnap();
-});
+  editor.set(d.goals || []);
+  if (user.mode === "demo") { $("#modePill").textContent = "Demo · this browser only"; $("#modePill").style.cssText = "background:rgba(245,158,11,.18);color:#FDE68A;border-color:rgba(253,230,138,.35)"; }
+  drawWho(); drawSnap();
+}).catch(e => { $("#whoName").textContent = "Couldn't load your account"; say("#errA", e.message || "Network error. Refresh to try again."); });
 </script>
 </body>
 </html>

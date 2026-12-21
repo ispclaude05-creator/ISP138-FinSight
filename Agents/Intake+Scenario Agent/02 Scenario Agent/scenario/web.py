@@ -5,7 +5,7 @@ import math
 import os
 import re
 
-from . import agent
+from . import agent, reader
 from . import config as C
 from .engine import QUESTION_TYPES, run_scenario
 
@@ -104,7 +104,10 @@ def handle(raw: bytes, explain=None):
         profile = clean_profile(body.get("profile"))
         question = _text(body.get("question"), "question", MAX_QUESTION)
         if body.get("action") == "understand":
-            return 200, {**agent.understand(profile, question), "defaults": DEFAULTS}
+            try:
+                return 200, {**agent.understand(profile, question), "reader": "claude", "defaults": DEFAULTS}
+            except (agent.anthropic.APIError, TypeError):  # no AI: the built-in rules still read the question
+                return 200, {**reader.read(question), "reader": "rules", "defaults": DEFAULTS}
         if body.get("action") == "run":
             qtype = body.get("question_type")
             if qtype not in QUESTION_TYPES:

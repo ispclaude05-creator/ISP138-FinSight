@@ -3,137 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinSight · What if?</title>
+<title>FinSight · Run What-Ifs</title>
 <meta name="description" content="Ask FinSight what happens to your money and goals if something changes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
 <style>
-:root{--n50:#EAF2FF;--n100:#C7DDFF;--n300:#7DA8FF;--blue:#2563EB;--blue2:#1D4ED8;--navy:#0F172A;--navy2:#1E293B;
-  --bg:#F5F7FC;--card:#fff;--ink:#0F172A;--mut:#5B6478;--line:#E2E8F3;--bad:#C2261B;--ok:#0F7A55;--okbg:#E3F5EC;
-  --warnbg:#FFF8E6;--warnline:#F0C450;--r:12px}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--navy) 236px,transparent 236px)}
-.side{background:var(--navy);color:#CBD5E1;display:flex;flex-direction:column;gap:26px;padding:20px 14px;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:0 6px}
-.brand svg{flex:none}.brand b{display:block;font-size:16px;font-weight:700;line-height:1.2}.brand small{display:block;font-size:12px;color:#94A3B8}
-.navlabel{font-size:12px;color:#94A3B8;margin:0 0 6px;padding:0 10px}
-.nav{display:grid;gap:2px}
-.nav a,.nav span{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#CBD5E1;text-decoration:none;font-size:14px;font-weight:500}
-.nav a:hover{background:var(--navy2);color:#fff}
-.nav a[aria-current]{background:var(--blue);color:#fff}
-.nav span{color:#64748B;cursor:default}
-.nav em{margin-left:auto;font-style:normal;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748B;border:1px solid #334155;border-radius:999px;padding:1px 6px}
-.promise{margin-top:auto;background:var(--navy2);border:1px solid #334155;border-radius:10px;padding:12px;font-size:12px;line-height:1.45;color:#94A3B8}
-.promise b{display:flex;align-items:center;gap:6px;color:var(--n300);font-size:12px;margin-bottom:4px}
-.main{display:flex;flex-direction:column;min-width:0}
-.top{display:flex;align-items:center;gap:14px;padding:16px 28px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.stepchip{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;background:var(--n50);color:var(--blue);padding:6px 8px;border-radius:6px;white-space:nowrap}
-.top h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
-.pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--okbg);color:var(--ok);padding:5px 11px;border-radius:999px;white-space:nowrap}
-.content{flex:1;padding:24px 28px 32px;display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);gap:20px;align-items:start}
-.col{display:grid;gap:20px;min-width:0;align-content:start}
-.col:empty,#readers:empty,#problems:empty{display:none}
-.content>.col:first-child{position:sticky;top:24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
-.card.tint{background:var(--n50);border-color:var(--n100)}
-.card h2{font-size:17px;line-height:1.3;margin:0 0 4px;font-weight:700;letter-spacing:-.005em}
-.card h3{font-size:14px;margin:22px 0 4px;font-weight:700}
-.hint{color:var(--mut);font-size:13.5px;margin:0 0 14px}
-.cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-label{display:block;font-size:13px;font-weight:600;color:#334155}
-input,select,textarea{width:100%;margin-top:5px;padding:9px 11px;border:1px solid #D5DEEC;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
-input:hover,select:hover,textarea:hover{border-color:var(--n300)}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible,.drop:focus-within{outline:3px solid var(--n300);outline-offset:1px}
-textarea{min-height:88px;resize:vertical}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-button{font:inherit;font-weight:600;font-size:14px;border-radius:8px;border:1px solid #D5DEEC;padding:9px 16px;cursor:pointer;background:#fff;color:var(--ink)}
-button:hover{border-color:var(--n300)}
-button.go{background:var(--blue);border-color:var(--blue);color:#fff;display:inline-flex;align-items:center;gap:8px}
-button.go:hover{background:var(--blue2);border-color:var(--blue2)}
-button:disabled{opacity:.6;cursor:wait}
-button.link{border:0;background:none;padding:8px 0;font-weight:600}
-button.danger{color:var(--bad)}
-.note{border-radius:10px;padding:11px 14px;font-size:13.5px;margin:0}
-.note.ok{background:var(--okbg);color:#0B5A40}
-.note.warn{background:var(--warnbg);border:1px solid var(--warnline)}
-.note.err{background:#FDECEA;color:var(--bad)}
-.disclaimer{color:var(--mut);font-size:12.5px;margin:14px 0 0}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}
-@keyframes s{to{transform:rotate(1turn)}}
-.foot{padding:14px 28px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);background:var(--card)}
-.skel{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.skel div{display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line);color:#94A3B8;font-size:14px}
-.skel div:first-child{border-top:0}
-@media (max-width:1000px){.content{grid-template-columns:1fr}.content>.col:first-child{position:static}}
-@media (max-width:760px){.app{grid-template-columns:1fr}
-  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px}
-  .app{background:none}.promise,.navlabel,.nav span{display:none}.nav{display:flex;gap:4px;margin-left:auto}
-  .brand small{display:none}.top{padding:14px 16px}.content{padding:16px}.pill{margin-left:0}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px}
-fieldset{border:0;padding:0;margin:0 0 16px}
-legend{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#1E3A8A;margin-bottom:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-button.chip{border-radius:999px;font-weight:600;font-size:12.5px;padding:5px 12px;background:var(--n50);border-color:transparent;color:#1E3A8A}
-button.chip:hover{border-color:var(--n300)}
-button.chip[aria-pressed=true]{background:var(--blue);color:#fff}
-button.add{font-size:13px;padding:6px 12px;margin-top:10px}
-button.x{border:0;background:none;padding:6px 8px;font-size:18px;line-height:1;color:var(--mut)}
-.goals{display:grid;gap:8px}
-.goal{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.goal label:first-child{grid-column:1/-1}
-.seg{display:inline-flex;border:1px solid #D5DEEC;border-radius:8px;overflow:hidden}
-.seg button{border:0;border-radius:0;padding:6px 12px;font-weight:600;font-size:13px}
-.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
-.understood{background:var(--n50);border-radius:10px;padding:12px 14px;margin:0 0 16px;font-size:14px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px}
-.pair>div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.pair small{display:block;font-size:12.5px;color:var(--mut);font-weight:500}
-.pair strong{display:block;font-size:30px;line-height:1.15;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
-.pair .with{background:var(--n50);border-color:var(--n100)}
-.pair .with small{color:var(--blue);font-weight:600}.pair .with strong{color:var(--blue2)}
+.content.chatlayout{grid-template-columns:minmax(0,7fr) minmax(320px,4fr)}
+.chat{display:flex;flex-direction:column;padding:0;height:min(820px,calc(100vh - 110px));min-height:560px;overflow:hidden}
+.chathead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2);background:rgba(255,255,255,.6)}
+.chathead b{display:block;font:700 16px/1.2 var(--display)}
+.chathead small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12.5px}
+.live{width:8px;height:8px;border-radius:50%;background:#10B981;box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:ping 2s infinite}
+.live.off{background:#F59E0B;animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.chathead .sp{flex:1}
+.msgs{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.msg{display:flex;gap:10px;align-items:flex-end;max-width:92%;animation:msgin .45s var(--ease) both}
+@keyframes msgin{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg .bav{flex:none;width:30px;height:30px}
+.msg .bav svg{width:30px;height:30px}
+.bubble{background:#fff;border:1px solid var(--line2);border-radius:18px 18px 18px 6px;padding:11px 14px;font-size:14.5px;box-shadow:0 10px 24px -18px rgba(15,23,42,.35);min-width:0}
+.bubble p{margin:.2em 0}
+.msg.me .bubble{background:var(--grad);color:#fff;border-color:transparent;border-radius:18px 18px 6px 18px;box-shadow:0 12px 26px -14px rgba(37,99,235,.8)}
+.msg.wide{max-width:100%;width:100%}.msg.wide .bubble{flex:1}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--n300);animation:dot 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.via{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--blue2);background:var(--n50);border-radius:999px;padding:2px 9px;margin:0 0 8px}
+.via.rules{color:#92400E;background:var(--warnbg)}
+.setup{display:grid;gap:10px;margin-top:10px}
+.setup .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.setup label.req input:placeholder-shown{border-color:#F0C450;background:#FFFDF5}
+.setup .row{justify-content:flex-start}
+.setup.locked{opacity:.65;pointer-events:none}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}
+.pair>div{border:1px solid var(--line2);border-radius:16px;padding:14px 16px;background:#fff}
+.pair small{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+.pair strong{display:block;font:800 30px/1.15 var(--display);letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.pair .with{background:linear-gradient(160deg,var(--n50),#fff);border-color:var(--n100)}
+.pair .with small{color:var(--blue)}.pair .with strong{color:var(--blue2)}
 .pair .neg strong{color:var(--bad)}
-.answer{margin-top:14px;background:#F8FAFD;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px}
-.answer p{margin:.35em 0}.answer ul{margin:.35em 0;padding-left:1.2em}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 0}
-.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.kpi small{display:block;color:var(--mut);font-size:12px}
-.kpi strong{font-size:18px;letter-spacing:-.01em}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:right;padding:8px 12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}
-thead th{border-top:0;font-size:11.5px;color:var(--mut);font-weight:600;background:#F8FAFD}
-tbody th{font-weight:600}
-.neg{color:var(--bad)}
-.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.on_track{background:var(--okbg);color:var(--ok)}.late{background:var(--warnbg);color:#92400E}.unreachable{background:#FDECEA;color:var(--bad)}
-.actions{display:flex;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-@media (max-width:640px){.pair strong{font-size:24px}}
-/* account box in the sidebar */
-.acct{border-top:1px solid #334155;padding-top:14px;display:grid;gap:8px}
-.who{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:4px 6px;border-radius:8px}
-.who:hover{background:var(--navy2)}
-.av{width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-.who b{display:block;font-size:13px;line-height:1.2}.who small{display:block;font-size:11.5px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
-.acct .out{color:#94A3B8;font-size:12.5px;padding:2px 6px;text-align:left}
-.acct .out:hover{color:#fff}
-.signin{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;padding:9px 10px;border-radius:8px}
-.signin:hover{background:var(--blue2)}
-.demo{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#FCD34D;padding:0 6px}
-@media (max-width:760px){.acct{border:0;padding:0;margin-left:auto}.who small,.acct .out,.demo{display:none}}
-.trace{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;font-size:12.5px;color:var(--mut)}
-.trace b{font-weight:600;color:var(--ink)}
-.verdict{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
-.verdict.approve{background:var(--okbg);color:var(--ok)}
-.verdict.reject{background:#FDECEA;color:var(--bad)}
-.verdict.escalate{background:var(--warnbg);color:#92400E;border:1px solid var(--warnline)}
-.verdict.skipped{background:#F1F5F9;color:var(--mut)}
+details.more{border:1px solid var(--line2);border-radius:14px;margin-top:10px;background:rgba(255,255,255,.7)}
+details.more summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13.5px;list-style:none;display:flex;justify-content:space-between}
+details.more summary::after{content:"+";color:var(--blue);font-size:16px;line-height:1}
+details.more[open] summary::after{content:"−"}
+details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius:0 0 14px 14px}
+.cmp th,.cmp td{text-align:right;font-variant-numeric:tabular-nums}.cmp th:first-child,.cmp td:first-child{text-align:left}
+.composer{border-top:1px solid var(--line2);padding:12px 16px 14px;background:rgba(255,255,255,.7)}
+.composer .chips{margin:0 0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.composer .chips::-webkit-scrollbar{display:none}
+.composer .chip{white-space:nowrap}
+.inputrow{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid var(--line2);border-radius:18px;padding:6px 6px 6px 14px;transition:border-color .2s,box-shadow .2s}
+.inputrow:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.14)}
+.inputrow textarea{border:0;box-shadow:none!important;margin:0;padding:8px 0;min-height:24px;max-height:140px;resize:none;background:none}
+.send{width:44px;height:44px;padding:0;border-radius:14px;flex:none}
+.tiny{font-size:11.5px;color:var(--mut);margin:8px 2px 0}
+.snapcard summary{list-style:none;cursor:pointer}
+.snapcard summary::-webkit-details-marker{display:none}
+.snapcard .goal{grid-template-columns:1fr 1fr auto}.snapcard .goal label:first-child{grid-column:1/-1}
+.src{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:0 0 14px}
+@media (max-width:1100px){.content.chatlayout{grid-template-columns:1fr}.chat{height:min(760px,calc(100svh - 80px));min-height:480px}}
+@media (max-width:640px){.pair strong{font-size:24px}.msg{max-width:100%}.msg.wide .bav{display:none}.msgs{padding:14px}}
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -142,26 +77,35 @@ tbody th{font-weight:600}
 <div class="app">
 <aside class="side" data-page="scenario"></aside>
 <div class="main">
-<header class="top"><span class="stepchip">WHAT-IF SIMULATOR</span><h1>Try a change before you make it</h1><span class="pill">✓ Real snapshot stays untouched</span></header>
-<main class="content">
-<form id="f" class="col" novalidate>
-  <section class="card" aria-labelledby="h2s">
-    <h2 id="h2s">What if…?</h2>
-    <p class="hint">Pick a life change or type your own question to see how it changes what you save each month.</p>
-    <div class="chips" id="examples"></div>
-    <label for="q">Your question</label>
-    <textarea id="q" maxlength="500" placeholder="e.g. What happens if I pause my ₹6,000 SIP for 3 months?"></textarea>
-    <div class="row" style="margin-top:12px"><button class="go" id="readBtn" type="submit">Read my question</button>
-      <label id="codeWrap" hidden style="flex:1;min-width:180px">Access code<input id="code" type="password" autocomplete="off"></label></div>
-    <p class="note err" id="err1" role="alert" hidden style="margin-top:12px"></p>
+<header class="top"><span class="stepchip">AGENT 02 · SCENARIO</span><h1>Ask anything. <em>See it before you live it.</em></h1>
+  <p class="sub">Type a what-if in your own words: a new job, a home loan, more money home, pausing your SIP. FinSight shows what it changes in your month and your goals.</p>
+  <span class="pill">✓ Real snapshot stays untouched</span></header>
+<main class="content chatlayout">
+<div class="col">
+  <section class="card chat" aria-label="Chat with FinSight">
+    <div class="chathead"><span id="botLogo"></span><span><b>FinSight what-if assistant</b><small><i class="live" id="live"></i><span id="liveText">Ready</span></small></span>
+      <span class="sp"></span><button type="button" class="link" id="clearChat">New chat</button></div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Conversation"></div>
+    <div class="composer">
+      <div class="chips" id="examples" aria-label="Example questions"></div>
+      <form class="inputrow" id="ask" novalidate>
+        <label for="q" hidden>Your question</label>
+        <textarea id="q" rows="1" maxlength="500" placeholder="Ask a what-if… e.g. What if I take an ₹80 lakh home loan next year?"></textarea>
+        <button type="submit" class="go send" id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+      </form>
+      <div class="row" id="codeWrap" hidden style="margin-top:10px"><label style="flex:1">Access code<input id="code" type="password" autocomplete="off"></label><button type="button" class="go" id="codeGo">Save</button></div>
+      <p class="tiny">Enter to send · Shift+Enter for a new line · every number comes from FinSight's engine, never from AI.</p>
+    </div>
   </section>
+</div>
 
-  <section class="card" aria-labelledby="h1s">
-    <div class="cardhead"><h2 id="h1s">Your snapshot</h2>
+<form class="col" id="f" novalidate>
+  <section class="card snapcard" aria-labelledby="h1s">
+    <div class="cardhead"><h2 id="h1s">Numbers I'm using</h2>
       <div class="seg" role="group" aria-label="Answer language">
         <button type="button" data-lang="en" aria-pressed="true">English</button>
         <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
-    <p class="hint">Monthly amounts in ₹. Use your confirmed statement, a sample person, or your own numbers.</p>
+    <p class="hint">Monthly amounts in ₹. Change anything here and your next question uses it.</p>
     <label style="margin-bottom:16px">Whose numbers<select id="sample"><option value="">Type my own numbers</option></select></label>
     <fieldset><legend>Money in</legend><div class="grid">
       <label>Take-home salary<input inputmode="decimal" name="income.salary_monthly" required></label>
@@ -181,66 +125,28 @@ tbody th{font-weight:600}
       <label>Mutual funds value<input inputmode="decimal" name="investments.mf_total_value"></label>
     </div></fieldset>
     <fieldset style="margin:0"><legend>Goals</legend>
-      <div class="goals" id="goals"></div>
+      <div id="goals"></div>
       <button type="button" class="add" id="addGoal">+ Add goal</button>
     </fieldset>
     <p class="note warn" id="flagNote" hidden style="margin-top:14px">⚠ This statement looks like it is missing a page, so its numbers may be incomplete. FinSight will say so in the answer.</p>
   </section>
 </form>
-
-<div class="col">
-  <section class="card" id="empty" aria-labelledby="em">
-    <h2 id="em">We set up this change</h2>
-    <p class="hint">Ask a question on the left. You'll see what FinSight understood before anything is calculated, then your numbers now and with the change.</p>
-    <div class="pair" aria-hidden="true"><div><small>Now · left over each month</small><strong style="color:#CBD5E1">₹ —</strong></div>
-      <div class="with"><small>With this change</small><strong style="color:var(--n100)">₹ —</strong></div></div>
-  </section>
-
-  <section class="card" id="s3" aria-labelledby="h3s" hidden>
-    <h2 id="h3s" tabindex="-1">We set up this change</h2>
-    <p class="hint">Confirm the numbers below. Nothing is calculated until you do, and every figure comes from our calculation engine, not from AI.</p>
-    <p class="understood" id="understood"></p>
-    <div class="grid" id="params">
-      <label>Change<select id="qtype"></select></label>
-      <label data-p="amount"><span id="amountLabel">Amount (₹)</span><input inputmode="decimal" id="p_amount"></label>
-      <label data-p="hike_pct">Salary hike (%)<input inputmode="decimal" id="p_hike_pct"></label>
-      <label data-p="city">New city<input id="p_city" list="cities"><datalist id="cities"></datalist></label>
-      <label data-p="rate_pct">Interest rate (% a year)<input inputmode="decimal" id="p_rate_pct"></label>
-      <label data-p="years">Loan length (years)<input inputmode="numeric" id="p_years"></label>
-      <label data-p="start_in_months">Starts in (months)<input inputmode="numeric" id="p_start_in_months"></label>
-    </div>
-    <div class="actions"><button class="go" id="runBtn" type="button">Confirm and calculate</button></div>
-    <p class="note err" id="err2" role="alert" hidden style="margin-top:12px"></p>
-  </section>
-
-  <section class="card" id="s4" aria-labelledby="h4s" hidden aria-live="polite">
-    <h2 id="h4s" tabindex="-1">What this change does</h2>
-    <div id="kpis"></div>
-    <div class="answer" id="answer"></div>
-    <div id="trace"></div>
-    <h3>Every month, before and after</h3>
-    <div class="tablewrap"><table id="cmp"></table></div>
-    <h3>Your goals</h3>
-    <div class="tablewrap"><table id="goalTable"></table></div>
-    <p class="disclaimer" id="assume"></p>
-    <p class="disclaimer">FinSight never moves money, starts or stops an SIP, or recommends a fund, stock, policy or loan. For advice on specific products, speak to a SEBI-registered adviser.</p>
-  </section>
-</div>
 </main>
 <footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
 </div>
 </div>
 <script src="/account.js"></script>
 <script>
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), esc = FS.esc;
 const TYPES = {
-  family_increase: {label: "Send more money to family", p: ["amount"], amount: "Extra per month (₹)"},
-  home_loan: {label: "Take a home loan", p: ["amount", "rate_pct", "years", "start_in_months"], amount: "Loan amount (₹)"},
-  job_switch: {label: "Switch jobs / move city", p: ["hike_pct", "city"]},
-  restart_sip: {label: "Restart my SIP", p: ["amount"], amount: "SIP per month (₹, blank = last amount)"},
-  pause_sip_for_ef: {label: "Pause my SIP to build an emergency fund", p: []},
-  safe_to_spend: {label: "How much can I safely spend", p: []},
+  family_increase: {label: "Send more money to family", p: ["amount"], need: ["amount"], amount: "Extra per month (₹)"},
+  home_loan: {label: "Take a home loan", p: ["amount", "rate_pct", "years", "start_in_months"], need: ["amount"], amount: "Loan amount (₹)"},
+  job_switch: {label: "Switch jobs / move city", p: ["hike_pct", "city"], need: ["hike_pct", "city"]},
+  restart_sip: {label: "Restart my SIP", p: ["amount"], need: [], amount: "SIP per month (₹, blank = last amount)"},
+  pause_sip_for_ef: {label: "Pause my SIP to build an emergency fund", p: [], need: []},
+  safe_to_spend: {label: "How much I can safely spend", p: [], need: []},
 };
+const PLABEL = {hike_pct: "Salary hike (%)", city: "New city", rate_pct: "Interest rate (% a year)", years: "Loan length (years)", start_in_months: "Starts in (months)"};
 const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fund first?"],
   ["New job", "What if I switch jobs for a 30% hike but move to Bengaluru?"],
   ["Home loan", "What if I take a Rs 80 lakh home loan next year?"],
@@ -248,173 +154,162 @@ const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fun
   ["Restart SIP", "Can I restart my SIP and still save for the flat?"],
   ["Safe to spend", "How much can I safely spend this month and still reach my goals?"]];
 const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-let samples = [], lang = "en", flags = [], periodEnd = lastMonth(), defaults = null;
+let samples = [], lang = "en", flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "";
 
 function lastMonth() { const d = new Date(); d.setDate(0); return d.toISOString().slice(0, 7); }
-const field = n => document.querySelector(`[name="${n}"]`);
 
-function addGoal(g = {name: "", target_amount: "", target_date: ""}) {
-  if ($("#goals").children.length >= 8) return;
-  const row = document.createElement("div"); row.className = "goal";
-  row.innerHTML = `<label>Goal<input class="gn" value="${esc(g.name)}" maxlength="60" placeholder="e.g. Down payment for a flat"></label>
-    <label>Target (₹)<input class="ga" inputmode="decimal" value="${esc(g.target_amount)}"></label>
-    <label>By<input class="gd" type="month" value="${esc(g.target_date)}"></label>
-    <button type="button" class="x" aria-label="Remove goal">×</button>`;
-  row.querySelector(".x").onclick = () => row.remove();
-  $("#goals").append(row);
-}
-
+// ---------- the numbers panel ----------
 function loadSample(p) {
-  for (const el of document.querySelectorAll("[name]")) {
-    const v = el.name.split(".").reduce((o, k) => o?.[k], p);
-    el.value = v ?? "";
-  }
-  $("#goals").innerHTML = ""; (p.goals || []).forEach(addGoal); if (!p.goals?.length) addGoal();
+  for (const el of document.querySelectorAll("#f [name]")) el.value = el.name.split(".").reduce((o, k) => o?.[k], p) ?? "";
+  editor.set(p.goals?.length ? p.goals : [{name: "", target_amount: "", target_date: ""}]);
   flags = p.flags || []; periodEnd = p.period?.end || lastMonth();
   $("#flagNote").hidden = !flags.length;
-  setLang(p.language || "en");
-  if (p.question) $("#q").value = p.question;
+  setLang(p.language || lang);
 }
-
-function setLang(l) {
-  lang = l;
-  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
-}
-
+function setLang(l) { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); }
+const num = v => v === "" || v == null ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
 function profile() {
-  const p = {flags, period: {end: periodEnd}, language: lang, goals: []};
-  for (const el of document.querySelectorAll("[name]")) {
+  const p = {flags, period: {end: periodEnd}, language: lang, goals: editor.read()};
+  for (const el of document.querySelectorAll("#f [name]")) {
     const ks = el.name.split("."); (p[ks[0]] ??= {})[ks[1]] = el.tagName === "SELECT" ? el.value : num(el.value);
   }
-  for (const r of document.querySelectorAll(".goal"))
-    p.goals.push({name: r.querySelector(".gn").value, target_amount: num(r.querySelector(".ga").value), target_date: r.querySelector(".gd").value});
   return p;
 }
-const num = v => v === "" ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
 
-async function api(body, btn, errEl) {
-  errEl.hidden = true; const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Working…';
+// ---------- chat ----------
+const msgs = $("#msgs");
+const scroll = () => requestAnimationFrame(() => msgs.scrollTop = msgs.scrollHeight);
+function bot(html, wide) {
+  msgs.insertAdjacentHTML("beforeend", `<div class="msg bot${wide ? " wide" : ""}"><span class="bav">${FS.LOGO(30)}</span><div class="bubble">${html}</div></div>`);
+  scroll(); return msgs.lastElementChild.querySelector(".bubble");
+}
+function me(text) { msgs.insertAdjacentHTML("beforeend", `<div class="msg me"><div class="bubble">${esc(text)}</div></div>`); scroll(); }
+function typing() { const b = bot('<span class="typing" aria-label="FinSight is thinking"><span></span><span></span><span></span></span>'); return b.parentElement; }
+const live = (text, on = true) => { $("#liveText").textContent = text; $("#live").classList.toggle("off", !on); };
+
+async function api(body) {
+  const code = localStorage.getItem("fs_code"); if (code) body.access_code = code;
+  let r;
+  try { r = await fetch("/api/ask", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}); }
+  catch { throw new Error("I can't reach the FinSight server. Check your connection and try again."); }
+  const out = await r.json().catch(() => ({error: "The server sent an unreadable reply."}));
+  if (r.status === 401) { $("#codeWrap").hidden = false; $("#code").focus(); throw new Error("This site needs an access code. Type it below the chat box, then ask again."); }
+  if (r.status === 503) throw new Error("The AI is busy right now. Try again in a minute.");
+  if (!r.ok) throw new Error(out.error || `Request failed (${r.status})`);
+  return out;
+}
+
+async function ask(q) {
+  if (!q) return;
+  me(q); $("#q").value = ""; grow();
+  const t = typing();
   try {
-    const code = localStorage.getItem("fs_code"); if (code) body.access_code = code;
-    const r = await fetch("/api/ask", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
-    const out = await r.json().catch(() => ({error: "The server sent an unreadable reply."}));
-    if (r.status === 401) { $("#codeWrap").hidden = false; $("#code").focus(); throw new Error("Enter the access code, then try again."); }
-    if (r.status === 503) return {unavailable: true};
-    if (!r.ok) throw new Error(out.error || `Request failed (${r.status})`);
-    return out;
-  } catch (e) { errEl.textContent = e.message === "Failed to fetch" ? "Can't reach the FinSight server." : e.message; errEl.hidden = false; return null; }
-  finally { btn.disabled = false; btn.innerHTML = old; }
+    const out = await api({action: "understand", profile: profile(), question: q});
+    t.remove(); defaults = out.defaults || defaults;
+    live(out.reader === "rules" ? "AI offline · built-in reader" : "AI online", out.reader !== "rules");
+    if (out.question_type) setup(out.question_type, out.params || {}, q, out.reader);
+    else notUnderstood(q, out.reader);
+  } catch (e) { t.remove(); bot(`<p>${esc(e.message)}</p>`); }
 }
 
-function showParams(type, params = {}) {
-  $("#qtype").value = type;
-  const t = TYPES[type];
-  document.querySelectorAll("[data-p]").forEach(l => l.hidden = !t.p.includes(l.dataset.p));
-  $("#amountLabel").textContent = t.amount || "Amount (₹)";
-  for (const k of ["amount", "hike_pct", "city", "rate_pct", "years", "start_in_months"]) {
-    const el = $("#p_" + k); if (params[k] != null) el.value = params[k];
-    if (defaults && defaults[k] != null) el.placeholder = `default ${defaults[k]}`;
-  }
+function notUnderstood(q, reader) {
+  const b = bot(`<p>I couldn't match that to a change I can calculate${reader === "rules" ? " (the AI is offline, so I'm using FinSight's built-in reader)" : ""}. Try saying it another way, or pick one:</p>
+    <div class="qchips">${Object.entries(TYPES).map(([k, t]) => `<button type="button" class="chip" data-t="${k}">${esc(t.label)}</button>`).join("")}</div>`);
+  b.querySelector(".qchips").onclick = e => { const c = e.target.closest("[data-t]"); if (c) { me(c.textContent); setup(c.dataset.t, {}, q, "picked"); } };
 }
 
-$("#f").onsubmit = async e => {
-  e.preventDefault();
-  const q = $("#q").value.trim();
-  if (!q) { $("#err1").textContent = "Type a question first."; $("#err1").hidden = false; $("#q").focus(); return; }
-  if ($("#code").value) localStorage.setItem("fs_code", $("#code").value);
-  const out = await api({action: "understand", profile: profile(), question: q}, $("#readBtn"), $("#err1"));
-  if (!out) return;
-  defaults = out.defaults || defaults;
-  if (defaults) $("#cities").innerHTML = defaults.cities.map(c => `<option value="${esc(c)}">`).join("");
-  for (const k of ["amount", "hike_pct", "city", "rate_pct", "years", "start_in_months"]) $("#p_" + k).value = "";
-  if (out.question_type) {
-    $("#understood").innerHTML = `I read this as <strong>${esc(TYPES[out.question_type].label.toLowerCase())}</strong>. Check the details below.`;
-    showParams(out.question_type, out.params);
-  } else {
-    $("#understood").textContent = out.unavailable ? "The AI can't read questions right now. Pick the scenario yourself; the maths still works."
-      : "I couldn't tell which scenario you mean. Pick one below.";
-    showParams($("#qtype").value || "safe_to_spend");
-  }
-  $("#empty").hidden = true; $("#s4").hidden = true; $("#s3").hidden = false; $("#h3s").focus();
-};
-
-$("#qtype").onchange = () => showParams($("#qtype").value);
-
-$("#runBtn").onclick = async () => {
-  const params = {};
-  for (const l of document.querySelectorAll("[data-p]:not([hidden]) input")) params[l.id.slice(2)] = l.value.trim() || null;
-  const out = await api({action: "run", profile: profile(), question: $("#q").value.trim(), question_type: $("#qtype").value, params},
-    $("#runBtn"), $("#err2"));
-  if (!out) return;
-  if (out.unavailable) { $("#err2").textContent = "The server can't reach the AI right now. Try again in a minute."; $("#err2").hidden = false; return; }
-  window.FS?.logGuard($("#q").value.trim(), out.guard, out.fallback);
-  render(out); $("#s4").hidden = false; $("#h4s").focus();
-};
-
-function md(text) {  // tiny, safe markdown: escape first, then bold and bullet lists
-  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").split("\n");
-  let html = "", inList = false;
-  for (const l of lines) {
-    const li = l.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
-    if (li && !inList) { html += "<ul>"; inList = true; }
-    if (!li && inList) { html += "</ul>"; inList = false; }
-    if (li) html += `<li>${li[1]}</li>`; else if (l.trim() && !/^#+\s*$/.test(l)) html += `<p>${l.replace(/^#+\s*/, "")}</p>`;
-  }
-  return html + (inList ? "</ul>" : "");
+function setup(type, params, q, reader) {
+  const via = reader === "rules" ? '<span class="via rules">Read by FinSight\'s built-in reader · AI offline</span>'
+    : reader === "claude" ? '<span class="via">✦ Read by Claude</span>' : "";
+  const b = bot(`${via}<p class="lead"></p><form class="setup" novalidate>
+      <label>Change<select class="qt">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}"${k === type ? " selected" : ""}>${t.label}</option>`).join("")}</select></label>
+      <div class="grid ps"></div>
+      <p class="note err" role="alert" hidden></p>
+      <div class="row"><button type="submit" class="go run">Calculate</button><button type="button" class="link nope">Not what I meant</button></div></form>`);
+  const form = b.querySelector("form"), sel = form.querySelector(".qt");
+  const draw = t => {
+    const T = TYPES[t];
+    b.querySelector(".lead").innerHTML = `Got it: <strong>${esc(T.label.toLowerCase())}</strong>. ${T.p.length ? "Check the details, then calculate. Blank fields use FinSight's standard assumptions." : "Nothing else needed. Ready when you are."}`;
+    form.querySelector(".ps").innerHTML = T.p.map(k => {
+      const lbl = k === "amount" ? T.amount : PLABEL[k], v = params[k] ?? "", ph = defaults?.[k] != null ? `default ${defaults[k]}` : T.need.includes(k) ? "needed" : "";
+      return `<label class="${T.need.includes(k) ? "req" : ""}">${esc(lbl)}<input data-k="${k}" ${k === "city" ? 'list="cities"' : 'inputmode="decimal"'} value="${esc(v)}" placeholder="${esc(ph)}"></label>`;
+    }).join("") + (T.p.includes("city") ? `<datalist id="cities">${(defaults?.cities || ["bengaluru"]).map(c => `<option value="${esc(c)}">`).join("")}</datalist>` : "");
+  };
+  draw(type);
+  sel.onchange = () => { params = {}; draw(sel.value); };
+  form.querySelector(".nope").onclick = () => { form.classList.add("locked"); bot("<p>No problem. Ask it another way, or tap one of the examples below.</p>"); $("#q").focus(); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const t = sel.value, p = {}, err = form.querySelector(".err");
+    form.querySelectorAll("[data-k]").forEach(i => p[i.dataset.k] = i.value.trim().replace(/[,₹\s]/g, "") || null);
+    const missing = TYPES[t].need.filter(k => !p[k]);
+    if (missing.length) { err.textContent = `I need ${missing.map(k => (k === "amount" ? TYPES[t].amount : PLABEL[k]).toLowerCase()).join(" and ")} to calculate this.`; err.hidden = false; form.querySelector(`[data-k="${missing[0]}"]`).focus(); return; }
+    err.hidden = true; form.classList.add("locked");
+    const w = typing();
+    try {
+      const out = await api({action: "run", profile: profile(), question: q, question_type: t, params: p});
+      w.remove(); FS.logGuard(q, out.guard, out.fallback); result(out, t, p, q);
+    } catch (e2) { w.remove(); form.classList.remove("locked"); err.textContent = e2.message; err.hidden = false; }
+  };
+  form.querySelector("input, select").focus({preventScroll: true});
 }
 
-function render(out) {
+function result(out, type, params, q) {
   const e = out.engine;
-  $("#answer").innerHTML = md(out.answer || "") + (out.fallback?.startsWith("number") ? `<p class="disclaimer">Shown with fixed wording because the AI explanation didn't pass FinSight's number checks.</p>` : "");
-  $("#trace").innerHTML = window.FS?.guardTrace(out) || "";
-  $("#answer").lang = lang;
-  const missing = !!e.error;
-  for (const id of ["#kpis", "#cmp", "#goalTable", "#assume"]) $(id).innerHTML = "";
-  document.querySelectorAll("#s4 h3").forEach(h => h.hidden = missing);
-  if (missing) return;
-  const b = e.baseline.monthly, s = e.scenario.monthly, later = e.scenario.monthly_from_month;
-  const k = [["Saved each month now", rupee(b.surplus)], ["After the change", rupee((later || {monthly: s}).monthly.surplus)],
-    ["Emergency fund cover", `${e.scenario.emergency_fund.cover_months} months`]];
-  const x = e.extra || {};
+  if (e.error) {
+    const b = bot(`<div class="answer" lang="${lang}">${FS.md(out.answer || "I need a little more information to calculate this.")}</div>`);
+    return setup(type, params, q, "picked");
+  }
+  const b0 = e.baseline.monthly, s = e.scenario.monthly, later = e.scenario.monthly_from_month, after = (later || {monthly: s}).monthly.surplus, x = e.extra || {};
+  const k = [["Emergency fund cover", `${e.scenario.emergency_fund.cover_months} months`]];
   if (x.new_emi != null) k.push(["New EMI", rupee(x.new_emi)], ["EMIs ÷ income after", `${x.emi_to_income_pct_after}%`]);
   if (x.safe_to_spend != null) k.push(["Safe to spend this month", rupee(x.safe_to_spend)]);
-  if (x.months_to_emergency_fund_without_sip !== undefined)
-    k.push(["Months to emergency fund, SIP paused", x.months_to_emergency_fund_without_sip ?? "never"]);
-  const after = (later || {monthly: s}).monthly.surplus;
-  $("#kpis").innerHTML = `<div class="pair"><div><small>Now · left over each month</small><strong>${rupee(b.surplus)}</strong></div>
-    <div class="with${after < 0 ? " neg" : ""}"><small>With this change${later ? ` · from month ${later.starts_in_months}` : ""}</small><strong>${rupee(after)}</strong></div></div>`
-    + `<div class="kpis">${k.slice(2).map(([a, v]) => `<div class="kpi"><small>${a}</small><strong>${esc(v)}</strong></div>`).join("")}</div>`;
-  const rows = [["Income", "income"], ["Rent", "rent"], ["EMIs", "emis"], ["Family", "family"], ["Card bill", "credit_card_bill"],
-    ["Spending", "spending"], ["SIP", "sip"], ["Left over", "surplus"]];
-  const cols = [["Now", b], ["After", s]]; if (later) cols.push([`From month ${later.starts_in_months}`, later.monthly]);
-  $("#cmp").innerHTML = `<thead><tr><th scope="col">Per month</th>${cols.map(c => `<th scope="col">${c[0]}</th>`).join("")}</tr></thead><tbody>` +
-    rows.map(([l, key]) => `<tr><th scope="row">${l}</th>${cols.map(c => `<td class="${c[1][key] < 0 ? "neg" : ""}">${rupee(c[1][key])}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  if (x.months_to_emergency_fund_without_sip !== undefined) k.push(["Months to emergency fund, SIP paused", x.months_to_emergency_fund_without_sip ?? "never"]);
+  const rows = [["Income", "income"], ["Rent", "rent"], ["EMIs", "emis"], ["Family", "family"], ["Card bill", "credit_card_bill"], ["Spending", "spending"], ["SIP", "sip"], ["Left over", "surplus"]];
+  const cols = [["Now", b0], ["After", s]]; if (later) cols.push([`From month ${later.starts_in_months}`, later.monthly]);
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
-  const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g]));
-  $("#goalTable").innerHTML = `<thead><tr><th scope="col">Goal</th><th scope="col">Target</th><th scope="col">By</th><th scope="col">Now</th><th scope="col">After</th></tr></thead><tbody>` +
-    e.scenario.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td>
-      <td><span class="badge ${before[g.goal].status}">${status(before[g.goal])}</span></td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("") + "</tbody>";
-  const a = e.assumptions;
-  $("#assume").textContent = `Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${a.plan_starts}` +
-    (a.loan_rate_pct ? `, loan at ${a.loan_rate_pct}% for ${a.loan_years} years` : "") +
-    (a.city_rent_multiplier ? `, rent ×${a.city_rent_multiplier} and spending ×${a.city_spending_multiplier} in the new city` : "") + ". " + (e.notes || []).join(" ");
+  const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g])), a = e.assumptions;
+  const b = bot(`<div class="pair"><div class="tilt"><small>Now · left over each month</small><strong>${rupee(b0.surplus)}</strong></div>
+      <div class="with tilt${after < 0 ? " neg" : ""}"><small>With this change${later ? ` · from month ${later.starts_in_months}` : ""}</small><strong>${rupee(after)}</strong></div></div>
+    <div class="kpis">${k.map(([l, v]) => `<div class="kpi tilt"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("")}</div>
+    <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>${FS.guardTrace(out)}
+    <details class="more"><summary>Every month, before and after</summary><div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">Per month</th>${cols.map(c => `<th scope="col">${c[0]}</th>`).join("")}</tr></thead><tbody>${
+      rows.map(([l, key]) => `<tr><th scope="row">${l}</th>${cols.map(c => `<td class="${c[1][key] < 0 ? "neg" : ""}">${rupee(c[1][key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
+    <details class="more"><summary>Your goals</summary><div class="tablewrap"><table><thead><tr><th scope="col">Goal</th><th scope="col">Target</th><th scope="col">By</th><th scope="col">Now</th><th scope="col">After</th></tr></thead><tbody>${
+      e.scenario.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td><td><span class="badge ${before[g.goal].status}">${status(before[g.goal])}</span></td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("")}</tbody></table></div></details>
+    <p class="disclaimer">Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${esc(a.plan_starts)}${a.loan_rate_pct ? `, loan at ${a.loan_rate_pct}% for ${a.loan_years} years` : ""}${a.city_rent_multiplier ? `, rent ×${a.city_rent_multiplier} and spending ×${a.city_spending_multiplier} in the new city` : ""}. ${esc((e.notes || []).join(" "))}</p>
+    <div class="qchips"><button type="button" class="chip again">Change the numbers</button><button type="button" class="chip other">Ask something else</button></div>`, true);
+  requestAnimationFrame(() => requestAnimationFrame(() => msgs.scrollTop += b.parentElement.getBoundingClientRect().top - msgs.getBoundingClientRect().top - 12));   // show the result from its top
+  b.querySelector(".again").onclick = () => setup(type, params, q, "picked");
+  b.querySelector(".other").onclick = () => $("#q").focus();
 }
 
-$("#qtype").innerHTML = Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join("");
-$("#examples").innerHTML = EXAMPLES.map(([l, q]) => `<button type="button" class="chip" data-q="${esc(q)}" aria-pressed="false">${esc(l)}</button>`).join("");
-$("#examples").onclick = e => {
-  const c = e.target.closest(".chip"); if (!c) return;
-  document.querySelectorAll("#examples .chip").forEach(b => b.setAttribute("aria-pressed", b === c));
-  $("#q").value = c.dataset.q; $("#q").focus();
-};
+function greet() {
+  msgs.innerHTML = "";
+  bot(`<p><strong>Hi${who ? ` ${esc(who)}` : ""}!</strong> Ask me what happens if something changes: a new job, a home loan, sending more home, pausing or restarting your SIP, or how much you can safely spend.</p>
+    <p class="hint" style="margin:6px 0 0">I'll show you what I understood first. Nothing is calculated until you say so, and every number comes from FinSight's engine.</p>`);
+}
+
+// ---------- wiring ----------
+const grow = () => { const q = $("#q"); q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 140) + "px"; };
+$("#q").oninput = grow;
+$("#q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#ask").requestSubmit(); } };
+$("#ask").onsubmit = e => { e.preventDefault(); ask($("#q").value.trim()); };
+$("#codeGo").onclick = () => { localStorage.setItem("fs_code", $("#code").value); $("#codeWrap").hidden = true; bot("<p>Saved. Ask your question again.</p>"); };
+$("#examples").innerHTML = EXAMPLES.map(([l, q]) => `<button type="button" class="chip" data-q="${esc(q)}">${esc(l)}</button>`).join("");
+$("#examples").onclick = e => { const c = e.target.closest(".chip"); if (c) ask(c.dataset.q); };
+$("#clearChat").onclick = greet;
+$("#botLogo").innerHTML = FS.LOGO(38);
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
-$("#addGoal").onclick = () => addGoal();
+editor = FS.goalEditor($("#goals"), []);
+$("#addGoal").onclick = () => editor.add(undefined, ".gn");
 $("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
-fetch("profiles.json").then(r => r.json()).then(async list => {
+greet();
+FS.load().then(d => { if (d?.name) { who = d.name; greet(); } }).catch(() => {});
+fetch("/profiles.json").then(r => r.json()).then(async list => {
   samples = list;
-  $("#sample").innerHTML += list.map(p => `<option value="${p.case_id}">${p.case_id} · salary ${rupee(p.income.salary_monthly)} · ${p.goals.length} goals${p.flags.length ? " · ⚠ missing page" : ""}</option>`).join("");
-  const mine = await window.FS?.snapshot().catch(() => null);   // this tab's upload, else the snapshot saved to the account
+  $("#sample").innerHTML += list.map(p => `<option value="${p.case_id}">Sample ${p.case_id} · salary ${rupee(p.income.salary_monthly)} · ${p.goals.length} goals${p.flags.length ? " · ⚠ missing page" : ""}</option>`).join("");
+  const mine = await FS.snapshot().catch(() => null);   // this tab's upload, else the snapshot saved to the account
   const up = mine && {...mine.profile, case_id: "upload"};
   if (up) {
     up.flags = (up.flags || []).filter(f => f === "balance_mismatch");
@@ -422,7 +317,7 @@ fetch("profiles.json").then(r => r.json()).then(async list => {
     $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
     $("#sample").value = "upload"; loadSample(up);
   } else { $("#sample").value = "S01"; loadSample(list[0]); }
-}).catch(() => addGoal());
+}).catch(() => editor.set([{name: "", target_amount: "", target_date: ""}]));
 </script>
 </body>
 </html>

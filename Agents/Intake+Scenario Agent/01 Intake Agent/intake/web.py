@@ -45,7 +45,8 @@ def clean_lines(lines):
                     "description": str(l.get("description") or "")[:200],
                     "amount": _num(l.get("amount"), f"line {i} amount"),
                     "balance": _num(l.get("balance"), f"line {i} balance", nullable=True),
-                    "category": l["category"]})
+                    "category": l["category"],
+                    "manual": l.get("manual") is True})   # added by the user, not on the statement
     return out
 
 

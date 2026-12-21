@@ -6,14 +6,16 @@
 <title>FinSight · Get Analysis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .bars{display:grid;gap:9px;margin-top:10px}
 .bar{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center;font-size:13.5px}
-.bar i{display:block;height:10px;border-radius:999px;background:var(--n300);min-width:2px}
-.bar.left i{background:var(--ok)}.bar.neg i{background:var(--bad)}
+.bar i{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,#7DA8FF,#2563EB);min-width:2px;transform-origin:left;animation:grow 1s var(--ease) both}
+.bar:nth-child(2) i{animation-delay:.06s}.bar:nth-child(3) i{animation-delay:.12s}.bar:nth-child(4) i{animation-delay:.18s}.bar:nth-child(5) i{animation-delay:.24s}.bar:nth-child(6) i{animation-delay:.3s}.bar:nth-child(7) i{animation-delay:.36s}
+@keyframes grow{from{transform:scaleX(0)}}
+.bar.left i{background:linear-gradient(90deg,#6EE7B7,#0F7A55)}.bar.neg i{background:var(--bad)}
 .bar strong{text-align:right;font-variant-numeric:tabular-nums}
 .src{font-size:13px;color:var(--mut);margin:0}
 </style>
@@ -24,7 +26,8 @@
 <div class="app">
 <aside class="side" data-page="analysis"></aside>
 <div class="main">
-<header class="top"><span class="stepchip">EXPLAINER AGENT</span><h1>Your money, explained</h1><span class="pill">✓ Every answer checked by the Compliance Guard</span></header>
+<header class="top"><span class="stepchip">AGENT 03 · EXPLAINER</span><h1>Your money, <em>explained like a friend would.</em></h1>
+  <p class="sub">Where it comes from, where it goes, what's left, and how your goals are doing, in plain English or Hindi.</p><span class="pill">✓ Every answer checked by the Compliance Guard</span></header>
 <main class="content">
 <div class="col">
   <section class="card" aria-labelledby="h-src">
@@ -92,7 +95,7 @@ function render(out) {
   const e = out.engine, b = e.baseline.monthly, x = e.extra || {};
   $("#kpis").innerHTML = [["Comes in", rupee(b.income)], ["Goes out", rupee(b.outflow)], ["Left over", rupee(b.surplus)],
     ["Emergency fund", `${e.baseline.emergency_fund.cover_months} months`], ["Safe to spend this month", x.safe_to_spend != null ? rupee(x.safe_to_spend) : "—"]]
-    .map(([l, v]) => `<div class="kpi"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("");
+    .map(([l, v]) => `<div class="kpi tilt"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("");
   $("#answer").innerHTML = FS.md(out.answer || ""); $("#answer").lang = lang;
   $("#trace").innerHTML = FS.guardTrace(out);
   const rows = [["Rent", b.rent], ["Loan EMIs", b.emis], ["Sent to family", b.family], ["Card bill", b.credit_card_bill], ["Spending", b.spending], ["SIP", b.sip]];

@@ -208,3 +208,14 @@ def test_snapshot_is_accepted_by_scenario_agent(m, monkeypatch):
         assert p["income"]["salary_monthly"] == 92500 and p["fixed"]["emi_count"] == 1
         assert p["sip"] == {"status": "active", "monthly": 10000}
         assert p["balances"]["closing"] == m["closing_balance"]
+
+
+def test_user_added_line_counts_but_does_not_break_balance_check(monkeypatch):
+    monkeypatch.setattr(pipeline.reader_claude, "read", lambda *a: (_ for _ in ()).throw(TypeError()))
+    _, d = post({"action": "read", "pdf": b64("01_salaried_stable.pdf")})
+    cash = {"date": d["header"]["period_end"], "description": "Cash to maid", "amount": -3000.0, "balance": None,
+            "category": "other", "manual": True}
+    s, out = post({"action": "snapshot", "header": d["header"], "lines": d["lines"] + [cash]})
+    assert s == 200 and out["problems"] == [] and out["profile"]["flags"] == []
+    _, before = post({"action": "snapshot", "header": d["header"], "lines": d["lines"]})
+    assert out["profile"]["spending"]["monthly_total"] == before["profile"]["spending"]["monthly_total"] + 3000

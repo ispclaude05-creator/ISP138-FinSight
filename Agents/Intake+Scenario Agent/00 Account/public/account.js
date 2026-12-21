@@ -133,23 +133,45 @@ function logGuard(question, guard, fallback) {
 }
 
 // Goal rows (name, amount, month), used by setup and My Profile. read() returns the filled-in rows.
-function goalEditor(box, list = []) {
-  const add = (g = {name: "", target_amount: "", target_date: ""}) => {
+// The editor works as soon as the page loads; pages fill it in with set() once the account has loaded.
+function goalEditor(box, list = [], onChange = () => {}) {
+  const add = (g = {name: "", target_amount: "", target_date: ""}, focus) => {
     if (box.children.length >= 8) return false;
     const row = document.createElement("div"); row.className = "goal";
     row.innerHTML = `<label>Goal<input class="gn" maxlength="60" value="${esc(g.name)}" placeholder="e.g. Down payment for a flat"></label>
       <label>Amount (₹)<input class="ga" inputmode="numeric" value="${esc(g.target_amount)}" placeholder="e.g. 300000"></label>
       <label>By<input class="gd" type="month" value="${esc(g.target_date)}"></label>
       <button type="button" class="x" aria-label="Remove goal">×</button>`;
-    row.querySelector(".x").onclick = () => row.remove();
-    box.append(row);
+    row.querySelector(".x").onclick = () => { row.remove(); onChange(); };
+    row.querySelector(".gn").oninput = () => onChange();
+    box.append(row); onChange();
+    if (focus) row.querySelector(focus).focus();
     return true;
   };
-  box.innerHTML = ""; list.forEach(add);
+  const set = l => { box.innerHTML = ""; (l || []).forEach(g => add(g)); onChange(); };
+  const names = () => [...box.querySelectorAll(".gn")].map(i => i.value.trim().toLowerCase());
+  const remove = name => { [...box.querySelectorAll(".goal")].find(r => r.querySelector(".gn").value.trim().toLowerCase() === name.toLowerCase())?.remove(); onChange(); };
   const read = () => [...box.querySelectorAll(".goal")].map(r => ({name: r.querySelector(".gn").value.trim(),
     target_amount: Number(r.querySelector(".ga").value.replace(/[,\s₹]/g, "")), target_date: r.querySelector(".gd").value}))
     .filter(g => g.name || g.target_amount || g.target_date);
-  return {add, read};
+  set(list);
+  return {add, read, set, names, remove};
+}
+// Goal ideas as toggle chips: pressed = on your list. Click to add (cursor lands on the amount) or remove.
+const IDEAS = [["Emergency fund", 2], ["Down payment for a flat", 5], ["Wedding", 3], ["Car", 3], ["Higher studies", 2], ["Travel", 1], ["Retirement", 25]];
+const ym = years => { const d = new Date(); d.setFullYear(d.getFullYear() + years); return d.toISOString().slice(0, 7); };
+function goalIdeas(chips, box, list, say = () => {}) {
+  let ed;
+  const sync = () => chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", !!ed && ed.names().includes(c.dataset.n.toLowerCase())));
+  chips.innerHTML = IDEAS.map(([n, y]) => `<button type="button" class="chip" data-n="${esc(n)}" data-y="${y}" aria-pressed="false">${esc(n)}</button>`).join("");
+  ed = goalEditor(box, list, sync);
+  chips.onclick = e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    if (ed.names().includes(c.dataset.n.toLowerCase())) return ed.remove(c.dataset.n);
+    ed.add({name: c.dataset.n, target_amount: "", target_date: ym(Number(c.dataset.y))}, ".ga") || say("You can have up to 8 goals.");
+  };
+  sync();
+  return ed;
 }
 function goalProblem(goals) {
   const now = new Date().toISOString().slice(0, 7);
@@ -191,36 +213,132 @@ function guardTrace(out) {
     + (!["approve", "skipped"].includes(g.verdict) && g.reasons?.length ? `<p class="disclaimer" style="margin-top:4px">Guard's reasons: ${esc(g.reasons.join("; "))}</p>` : "");
 }
 
-// ---------- sidebar ----------
-const I = p => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const NAV = [
-  ["intake", "/", "Upload Docs", I('<path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/>')],
-  ["scenario", "/scenario", "Run What-Ifs", I('<path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/>')],
-  ["analysis", "/analysis", "Get Analysis", I('<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/>')],
-  ["safety", "/safety", "Advice &amp; Safety", I('<path d="M8 2.2 12.8 4v3.8c0 2.9-2 4.9-4.8 5.9-2.8-1-4.8-3-4.8-5.9V4z"/><path d="m6.2 8 1.3 1.3L10 6.8"/>')],
-  ["profile", "/profile", "My Profile", I('<circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.9-2.4 2.8-3.7 5-3.7s4.1 1.3 5 3.7"/>')],
-];
-const LOGO = '<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2563EB"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Change the password of the signed-in account.
+async function changePassword(pw) {
+  if (String(pw).length < 8) throw new Error("Passwords are at least 8 characters.");
+  const u = await user(); if (!u) throw new Error("Log in first.");
+  if (u.mode === "cloud") { const {error} = await (await sb()).auth.updateUser({password: pw}); if (error) throw error; return; }
+  const users = LS.get("fs_demo_users") || {}; users[u.email] = await hash(u.email + ":" + pw); LS.set("fs_demo_users", users);
+}
 
-async function drawSide(side) {
-  const page = side.dataset.page;
-  side.innerHTML = `<a class="brand" href="/">${LOGO}<span><b>FinSight</b><small>Financial Planning</small></span></a>
-    <nav class="nav" aria-label="FinSight"><p class="navlabel">Your plan</p>${NAV.map(([k, href, label, icon]) =>
-      `<a href="${href}"${k === page ? ' aria-current="page"' : ""}>${icon}${label}</a>`).join("")}</nav>
-    <div class="promise"><b>${I('<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/>')} Privacy promise</b>Your statement is read once and never stored. FinSight never moves money.</div>
-    <div class="acct" id="acct"></div>`;
-  const box = side.querySelector("#acct");
+// Motion on/off (Settings in My Profile). The system's "reduce motion" setting always wins in CSS.
+const motionOn = () => localStorage.getItem("fs_motion") !== "off";
+function setMotion(on) { localStorage.setItem("fs_motion", on ? "on" : "off"); document.documentElement.classList.toggle("calm", !on); }
+
+// ---------- app shell: top bar, hamburger drawer, profile menu, hero decoration, motion ----------
+const I = (p, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  intake: '<path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/>',
+  scenario: '<path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/>',
+  analysis: '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/>',
+  safety: '<path d="M8 2.2 12.8 4v3.8c0 2.9-2 4.9-4.8 5.9-2.8-1-4.8-3-4.8-5.9V4z"/><path d="m6.2 8 1.3 1.3L10 6.8"/>',
+  profile: '<circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.9-2.4 2.8-3.7 5-3.7s4.1 1.3 5 3.7"/>',
+  edit: '<path d="M10.5 2.8 13.2 5.5 6 12.7H3.3V10z"/>',
+  goals: '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/>',
+  settings: '<circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>',
+  privacy: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/>',
+  out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>',
+};
+const NAV = [
+  ["intake", "/", "Upload Docs", "Read your statement"],
+  ["scenario", "/scenario", "Run What-Ifs", "Chat about a change"],
+  ["analysis", "/analysis", "Get Analysis", "Your month, explained"],
+  ["safety", "/safety", "Advice &amp; Safety", "What we will and won't say"],
+  ["profile", "/profile", "My Profile", "Goals, settings, data"],
+];
+let logoN = 0;
+const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CARET = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
+
+function drawShell(side) {
+  const page = side.dataset.page, main = document.querySelector(".main"), here = NAV.find(n => n[0] === page);
+  document.documentElement.classList.toggle("calm", !motionOn());
+  document.body.insertAdjacentHTML("afterbegin", '<div class="flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scrim" id="scrim"></div>');
+  side.id = "drawer"; side.setAttribute("aria-label", "FinSight menu");
+  side.innerHTML = `<div class="head"><a class="brand" href="/">${LOGO()}<span><b>FinSight</b><small>Financial Planning</small></span></a>
+      <button type="button" class="close" aria-label="Close menu">×</button></div>
+    <nav class="nav" aria-label="FinSight"><p class="navlabel">Your plan</p>${NAV.map(([k, href, label, sub], i) =>
+      `<a href="${href}"${k === page ? ' aria-current="page"' : ""}><span class="ic">${I(ICON[k], 17)}</span><span><b>${label}</b><small>${sub}</small></span><span class="no">0${i + 1}</span></a>`).join("")}</nav>
+    <div class="promise"><b>${I(ICON.privacy)} Privacy promise</b>Your statement is read once and never stored. FinSight never moves money.</div>`;
+  main.insertAdjacentHTML("afterbegin", `<div class="topbar">
+    <button type="button" class="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><span></span></button>
+    <a class="brand" href="/">${LOGO(32)}<span><b>FinSight</b><small>Financial Planning</small></span></a>
+    ${here ? `<span class="crumb">${I(ICON[page])}<b>${here[2]}</b></span>` : ""}
+    <span class="sp"></span><div class="me" id="me"></div></div>`);
+
+  // drawer
+  const burger = main.querySelector(".burger"), scrim = document.getElementById("scrim");
+  const open = on => {
+    side.classList.toggle("open", on); scrim.classList.toggle("on", on); burger.setAttribute("aria-expanded", on);
+    if (on) side.querySelector(".nav a").focus(); else burger.focus();
+  };
+  burger.onclick = () => open(true);
+  scrim.onclick = side.querySelector(".close").onclick = () => open(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) open(false); });
+
+  // hero: 3D orb + pointer parallax
+  const hero = document.querySelector("header.top");
+  if (hero) {
+    hero.insertAdjacentHTML("beforeend", '<div class="orb" aria-hidden="true"><div class="in"><div class="fl"><span class="ring r3"></span><span class="ring r1"><i class="dot"></i></span><span class="ring r2"></span><span class="core">₹</span></div></div></div>');
+    const orb = hero.querySelector(".orb .in");
+    hero.addEventListener("pointermove", e => {
+      const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      orb.style.setProperty("--ry", `${x * 40}deg`); orb.style.setProperty("--rx", `${-y * 40}deg`);
+    });
+    hero.addEventListener("pointerleave", () => { orb.style.setProperty("--ry", "0deg"); orb.style.setProperty("--rx", "0deg"); });
+  }
+
+  // entrance + scroll reveal for cards (also cards added later, like chat results)
+  if (motionOn() && !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    document.body.classList.add("anim");
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("shown"); io.unobserve(e.target); } }), {threshold: .08});
+    let n = 0;
+    const watch = el => { if (el.classList.contains("rv")) return; el.classList.add("rv"); el.style.transitionDelay = `${Math.min(n++, 6) * 70}ms`; io.observe(el); };
+    document.querySelectorAll(".content .card, .content .ask").forEach(watch);
+    setTimeout(() => { n = 0; document.querySelectorAll(".rv").forEach(el => el.style.transitionDelay = ""); }, 1200);
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(x => x.nodeType === 1 && x.matches?.(".content .card") && watch(x))))
+      .observe(document.querySelector(".content") || document.body, {childList: true, subtree: true});
+  }
+  // 3D tilt on anything marked .tilt
+  document.addEventListener("pointermove", e => {
+    const t = e.target.closest?.(".tilt"); if (!t || !motionOn()) return;
+    const r = t.getBoundingClientRect();
+    t.style.setProperty("--ty", `${((e.clientX - r.left) / r.width - .5) * 8}deg`); t.style.setProperty("--tx", `${-((e.clientY - r.top) / r.height - .5) * 8}deg`);
+  });
+  document.addEventListener("pointerout", e => { const t = e.target.closest?.(".tilt"); if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty("--tx"); t.style.removeProperty("--ty"); } });
+
+  drawMe(document.getElementById("me"));
+}
+
+async function drawMe(box) {
   const u = await user().catch(() => null);
-  if (!u) { box.innerHTML = '<a class="signin" href="/login">Log in or sign up</a>'; return; }
+  if (!u) { box.innerHTML = `<a class="ghost" href="/login">Log in</a> <a class="cta" href="/login?mode=signup">Sign up</a>`; box.style.display = "flex"; return; }
   const d = await load().catch(() => ({})) || {};
-  const name = d.name || u.email.split("@")[0];
-  box.innerHTML = `${u.mode === "demo" ? '<span class="demo">Demo account · this browser only</span>' : ""}
-    <a class="who" href="/profile"><span class="av" aria-hidden="true">${esc(name[0].toUpperCase())}</span><span><b>${esc(name)}</b><small>${esc(u.email)}</small></span></a>
-    <button type="button" class="link out">Sign out</button>`;
+  const name = d.name || u.email.split("@")[0], ini = esc(name[0].toUpperCase());
+  const item = (href, ic, label) => `<a role="menuitem" href="${href}">${I(ICON[ic])}${label}</a>`;
+  box.innerHTML = `<button type="button" class="avbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="meMenu"><span class="av" aria-hidden="true">${ini}</span><span class="nm">${esc(name)}</span>${CARET}</button>
+    <div class="menu" id="meMenu" role="menu" hidden>
+      <header><span class="av" aria-hidden="true">${ini}</span><span><b>${esc(name)}</b><small>${esc(u.email)}</small>${u.mode === "demo" ? '<span class="demo">Demo · this browser only</span>' : ""}</span></header>
+      ${item("/profile", "profile", "My profile")}${item("/profile#edit", "edit", "Edit profile")}${item("/profile#goals", "goals", "My goals")}
+      ${item("/profile#settings", "settings", "Settings")}${item("/profile#privacy", "privacy", "Privacy &amp; data")}<hr>
+      <button type="button" role="menuitem" class="out">${I(ICON.out)}Log out</button></div>`;
+  const btn = box.querySelector(".avbtn"), menu = box.querySelector(".menu");
+  const show = on => { menu.hidden = !on; btn.setAttribute("aria-expanded", on); if (on) menu.querySelector("a").focus(); };
+  btn.onclick = () => show(menu.hidden);
+  document.addEventListener("click", e => { if (!box.contains(e.target)) show(false); });
+  box.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !menu.hidden) { show(false); btn.focus(); }
+    if (["ArrowDown", "ArrowUp"].includes(e.key) && !menu.hidden) {
+      const items = [...menu.querySelectorAll("[role=menuitem]")], i = items.indexOf(document.activeElement);
+      items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); e.preventDefault();
+    }
+  });
+  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => show(false)));
   box.querySelector(".out").onclick = async () => { await signOut(); location.href = "/login"; };
 }
 
-window.FS = {user, mode, signUp, signIn, signInWithGoogle, resetPassword, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard, goalEditor, goalProblem, md, guardTrace, esc};
+window.FS = {user, mode, signUp, signIn, signInWithGoogle, resetPassword, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
+  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, changePassword, motionOn, setMotion, LOGO};
 const side = document.querySelector("aside.side[data-page]");
-if (side) drawSide(side);
+if (side) drawShell(side);
 })();

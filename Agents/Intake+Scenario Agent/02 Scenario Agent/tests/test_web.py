@@ -29,9 +29,13 @@ def test_run_without_key_still_answers_from_engine(monkeypatch):
     assert out["fallback"].startswith("claude_unavailable") and "₹" in out["answer"]
 
 
-def test_understand_without_key_is_503(monkeypatch):
+def test_understand_without_key_uses_built_in_reader(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    assert call({"action": "understand", "profile": load_profile("S01"), "question": "more money home?"})[0] == 503
+    status, out = call({"action": "understand", "profile": load_profile("S01"), "question": "What if I take a 80 lakh home loan next year?"})
+    assert status == 200 and out["reader"] == "rules" and out["question_type"] == "home_loan"
+    assert out["params"]["amount"] == 8_000_000 and out["params"]["start_in_months"] == 12
+    status, out = call({"action": "understand", "profile": load_profile("S01"), "question": "tell me a joke"})
+    assert status == 200 and out["error"] == "not_understood"
 
 
 def test_access_code(monkeypatch):

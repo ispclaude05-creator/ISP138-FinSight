@@ -231,6 +231,6 @@ def check_balances(header, txns):
         problems.append(f"{bad_rows} running balance(s) don't follow from the line before")
     o, c = header.get("opening_balance"), header.get("closing_balance")
     if o is not None and c is not None and header.get("statement_type") == "bank":
-        if abs(o + sum(t["amount"] for t in txns) - c) > 0.05:
+        if abs(o + sum(t["amount"] for t in txns if not t.get("manual")) - c) > 0.05:   # lines the user added aren't on the statement
             problems.append("opening balance + transactions doesn't equal the closing balance")
     return problems

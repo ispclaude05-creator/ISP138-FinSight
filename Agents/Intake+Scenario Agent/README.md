@@ -8,7 +8,7 @@ Every answer is written by the Explainer agent and approved by the Compliance Gu
 |---|---|---|
 | `/login`, `/setup`, `/profile` | Log in / sign up, account setup, My Profile | `00 Account/` |
 | `/` | Upload Docs (Intake agent) | `01 Intake Agent/` |
-| `/scenario` | Run What-Ifs (Scenario agent) | `02 Scenario Agent/` |
+| `/scenario` | Run What-Ifs: chat with the Scenario agent | `02 Scenario Agent/` |
 | `/analysis` | Get Analysis (Explainer agent) | `03 Explainer Agent/` |
 | `/safety` | Advice & Safety (Compliance Guard) | `04 Compliance Guard/` |
 

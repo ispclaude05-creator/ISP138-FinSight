@@ -102,6 +102,8 @@ def handle(raw: bytes, explain=None):
         if code and body.get("access_code") != code:
             return 401, {"error": "wrong access code"}
         profile = clean_profile(body.get("profile"))
+        if body.get("action") == "numbers":  # engine only, no AI: the dashboard's month, goal timeline and safe-to-spend
+            return 200, {"engine": run_scenario(profile, "safe_to_spend"), "defaults": DEFAULTS}
         question = _text(body.get("question"), "question", MAX_QUESTION)
         if body.get("action") == "understand":
             try:
@@ -114,7 +116,7 @@ def handle(raw: bytes, explain=None):
                 raise ValueError("unknown question type")
             engine = run_scenario(profile, qtype, **clean_params(body.get("params")))
             return 200, {"engine": engine, **(explain or agent.explain)(profile, question, engine)}
-        raise ValueError("action must be understand or run")
+        raise ValueError("action must be understand, run or numbers")
     except (ValueError, json.JSONDecodeError) as e:
         return 400, {"error": str(e)}
     except (agent.anthropic.APIError, TypeError) as e:  # TypeError: no API key configured

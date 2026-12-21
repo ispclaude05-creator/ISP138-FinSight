@@ -7,8 +7,8 @@ import anthropic
 
 from . import config as C
 
-SYSTEM = """You are FinSight's Explainer agent. FinSight helps young salaried Indians understand their money.
-You get the user's confirmed profile, their question and the result of FinSight's calculation engine.
+SYSTEM = """You are Finora's Explainer agent. Finora helps young salaried Indians understand their money.
+You get the user's confirmed profile, their question and the result of Finora's calculation engine.
 Explain the engine result; never calculate, estimate, round or convert numbers yourself.
 
 Write under 180 words in the language you are told (en = English; hi = Hindi in Devanagari script, digits 0-9):

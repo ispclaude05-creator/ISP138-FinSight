@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinSight · Advice &amp; Safety</title>
+<title>Finora · Advice &amp; Safety</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23271526'/><stop offset='.5' stop-color='%2355263F'/><stop offset='1' stop-color='%239C465E'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><path d='M11.5 23.5V8.5h10M11.5 16h7.5' fill='none' stroke='%23E8D2A2' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/><circle cx='22.5' cy='22' r='2.1' fill='%23B18A49'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .checks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -39,9 +39,9 @@
 <main class="content">
 <div class="col">
   <section class="card" aria-labelledby="h-ask">
-    <div class="cardhead"><h2 id="h-ask">Can FinSight answer this?</h2>
+    <div class="cardhead"><h2 id="h-ask">Can Finora answer this?</h2>
       <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
-    <p class="hint">Type a money question. The Compliance Guard tells you whether FinSight can explain it with your numbers, or whether it needs a SEBI-registered investment adviser.</p>
+    <p class="hint">Type a money question. The Compliance Guard tells you whether Finora can explain it with your numbers, or whether it needs a SEBI-registered investment adviser.</p>
     <div class="chips" id="examples"></div>
     <label for="q">Your question</label>
     <textarea id="q" maxlength="500" placeholder="e.g. Which mutual fund should I start a SIP in?"></textarea>
@@ -50,7 +50,7 @@
     <p class="note err" id="err" role="alert" hidden style="margin-top:12px"></p>
   </section>
   <section class="card" aria-labelledby="h-will">
-    <h2 id="h-will">What FinSight will and won't do</h2>
+    <h2 id="h-will">What Finora will and won't do</h2>
     <div class="two" style="margin-top:10px">
       <div><h3 style="color:var(--ok)">✓ Will</h3><ul><li>Explain your own income, spending and goals</li><li>Show what a change does to your monthly savings</li><li>Tell you if a goal is on track, late or out of reach</li><li>Share general steps, like an emergency fund first</li></ul></div>
       <div><h3 style="color:var(--bad)">✗ Won't</h3><ul><li>Name, rank or suggest a fund, stock, policy or loan</li><li>Tell you to buy, sell, redeem or switch anything</li><li>Promise returns</li><li>Move money, or start or stop an SIP</li></ul></div>
@@ -71,7 +71,7 @@
     <div class="legend">
       <div><span class="verdict approve">Approve</span><span>The draft is shown to you.</span></div>
       <div><span class="verdict reject">Reject</span><span>The writer gets the reasons and one more try. If it fails again, you see fixed wording with the engine's numbers.</span></div>
-      <div><span class="verdict escalate">Escalate</span><span>The question needs product advice, so FinSight refers you to a SEBI-registered investment adviser.</span></div>
+      <div><span class="verdict escalate">Escalate</span><span>The question needs product advice, so Finora refers you to a SEBI-registered investment adviser.</span></div>
     </div>
     <p class="disclaimer">If the guard itself can't run, the draft is rejected: nothing unchecked is ever shown.</p>
   </section>
@@ -82,7 +82,7 @@
   </section>
 </div>
 </main>
-<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+<footer class="foot">Finora · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
 </div>
 </div>
 <script src="/account.js"></script>
@@ -104,7 +104,7 @@ $("#check").onclick = async () => {
     $("#result").innerHTML = out.verdict === "escalate"
       ? `<p class="note warn"><span class="verdict escalate">Escalate</span> ${esc(out.message)}</p><p style="margin:10px 0 0"><a href="${SEBI}" target="_blank" rel="noopener">Find a SEBI-registered investment adviser ↗</a></p>`
       : `<p class="note ok"><span class="verdict approve">Can answer</span> ${esc(out.message)}</p><p style="margin:10px 0 0"><a href="/scenario">Ask it on Run What-Ifs →</a></p>`;
-  } catch (e) { $("#err").textContent = e.message === "Failed to fetch" ? "Can't reach the FinSight server." : e.message; $("#err").hidden = false; }
+  } catch (e) { $("#err").textContent = e.message === "Failed to fetch" ? "Can't reach the Finora server." : e.message; $("#err").hidden = false; }
   finally { btn.disabled = false; }
 };
 

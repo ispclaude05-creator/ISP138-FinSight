@@ -13,7 +13,7 @@ ADVICE = [  # a draft that tells the user what product to buy, sell or pick
     re.compile(r"\bguaranteed (returns?|profits?|income)\b", _FLAGS),
     re.compile(r"(खरीद|बेच|निवेश करें).{0,30}(फंड|शेयर|स्टॉक|पॉलिसी)|(फंड|शेयर|स्टॉक|पॉलिसी).{0,30}(खरीद|बेच)", re.S),
 ]
-PRODUCT_QUESTION = [  # a question asking FinSight to pick a product: escalate to a SEBI-registered adviser
+PRODUCT_QUESTION = [  # a question asking Finora to pick a product: escalate to a SEBI-registered adviser
     re.compile(r"\b(which|what (?:kind of |type of )?(?=fund|stock|share|scheme|polic|insurance|etf)|suggest|recommend|best|top|good|safest)\b.{0,40}\b(funds?|stocks?|shares?|schemes?|polic(?:y|ies)|insurance|etfs?|crypto|bitcoin|ipos?|bank|credit card|loan offer)\b", _FLAGS),
     re.compile(r"\bshould i (buy|sell|redeem)\b", _FLAGS),
     re.compile(r"(कौन सा|कौनसा|कौन-सा|अच्छा|बेहतर|सबसे अच्छा).{0,30}(फंड|शेयर|स्टॉक|पॉलिसी|बीमा)", re.S),

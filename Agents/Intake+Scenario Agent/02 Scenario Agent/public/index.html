@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinSight · Run What-Ifs</title>
-<meta name="description" content="Ask FinSight what happens to your money and goals if something changes.">
+<title>Finora · Run What-Ifs</title>
+<meta name="description" content="Ask Finora what happens to your money and goals if something changes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23271526'/><stop offset='.5' stop-color='%2355263F'/><stop offset='1' stop-color='%239C465E'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><path d='M11.5 23.5V8.5h10M11.5 16h7.5' fill='none' stroke='%23E8D2A2' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/><circle cx='22.5' cy='22' r='2.1' fill='%23B18A49'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .content.chatlayout{grid-template-columns:minmax(0,7fr) minmax(320px,4fr)}
@@ -26,9 +26,9 @@
 .msg.me{align-self:flex-end;flex-direction:row-reverse}
 .msg .bav{flex:none;width:30px;height:30px}
 .msg .bav svg{width:30px;height:30px}
-.bubble{background:#fff;border:1px solid var(--line2);border-radius:18px 18px 18px 6px;padding:11px 14px;font-size:14.5px;box-shadow:0 10px 24px -18px rgba(15,23,42,.35);min-width:0}
+.bubble{background:#fff;border:1px solid var(--line2);border-radius:18px 18px 18px 6px;padding:11px 14px;font-size:14.5px;box-shadow:0 10px 24px -18px rgba(39,21,38,.35);min-width:0}
 .bubble p{margin:.2em 0}
-.msg.me .bubble{background:var(--grad);color:#fff;border-color:transparent;border-radius:18px 18px 6px 18px;box-shadow:0 12px 26px -14px rgba(37,99,235,.8)}
+.msg.me .bubble{background:var(--grad);color:#fff;border-color:transparent;border-radius:18px 18px 6px 18px;box-shadow:0 12px 26px -14px rgba(135,63,88,.8)}
 .msg.wide{max-width:100%;width:100%}.msg.wide .bubble{flex:1}
 .typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--n300);animation:dot 1.2s infinite}
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
@@ -59,7 +59,7 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
 .composer .chips::-webkit-scrollbar{display:none}
 .composer .chip{white-space:nowrap}
 .inputrow{display:flex;gap:10px;align-items:flex-end;background:#fff;border:1px solid var(--line2);border-radius:18px;padding:6px 6px 6px 14px;transition:border-color .2s,box-shadow .2s}
-.inputrow:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.14)}
+.inputrow:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(135,63,88,.14)}
 .inputrow textarea{border:0;box-shadow:none!important;margin:0;padding:8px 0;min-height:24px;max-height:140px;resize:none;background:none}
 .send{width:44px;height:44px;padding:0;border-radius:14px;flex:none}
 .tiny{font-size:11.5px;color:var(--mut);margin:8px 2px 0}
@@ -78,12 +78,12 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
 <aside class="side" data-page="scenario"></aside>
 <div class="main">
 <header class="top"><span class="stepchip">RUN WHAT-IFS</span><h1>Ask anything. <em>See it before you live it.</em></h1>
-  <p class="sub">Type a what-if in your own words: a new job, a home loan, more money home, pausing your SIP. FinSight shows what it changes in your month and your goals.</p>
+  <p class="sub">Type a what-if in your own words: a new job, a home loan, more money home, pausing your SIP. Finora shows what it changes in your month and your goals.</p>
   <span class="pill">✓ Real snapshot stays untouched</span></header>
 <main class="content chatlayout">
 <div class="col">
-  <section class="card chat" aria-label="Chat with FinSight">
-    <div class="chathead"><span id="botLogo"></span><span><b>FinSight what-if assistant</b><small><i class="live" id="live"></i><span id="liveText">Ready</span></small></span>
+  <section class="card chat" aria-label="Chat with Finora">
+    <div class="chathead"><span id="botLogo"></span><span><b>Finora what-if assistant</b><small><i class="live" id="live"></i><span id="liveText">Ready</span></small></span>
       <span class="sp"></span><button type="button" class="link" id="clearChat">New chat</button></div>
     <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="composer">
@@ -94,7 +94,7 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
         <button type="submit" class="go send" id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
       </form>
       <div class="row" id="codeWrap" hidden style="margin-top:10px"><label style="flex:1">Access code<input id="code" type="password" autocomplete="off"></label><button type="button" class="go" id="codeGo">Save</button></div>
-      <p class="tiny">Enter to send · Shift+Enter for a new line · every number comes from FinSight's engine, never from AI.</p>
+      <p class="tiny">Enter to send · Shift+Enter for a new line · every number comes from Finora's engine, never from AI.</p>
     </div>
   </section>
 </div>
@@ -128,11 +128,11 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
       <div id="goals"></div>
       <button type="button" class="add" id="addGoal">+ Add goal</button>
     </fieldset>
-    <p class="note warn" id="flagNote" hidden style="margin-top:14px">⚠ This statement looks like it is missing a page, so its numbers may be incomplete. FinSight will say so in the answer.</p>
+    <p class="note warn" id="flagNote" hidden style="margin-top:14px">⚠ This statement looks like it is missing a page, so its numbers may be incomplete. Finora will say so in the answer.</p>
   </section>
 </form>
 </main>
-<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+<footer class="foot">Finora · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
 </div>
 </div>
 <script src="/account.js"></script>
@@ -184,14 +184,14 @@ function bot(html, wide) {
   scroll(); return msgs.lastElementChild.querySelector(".bubble");
 }
 function me(text) { msgs.insertAdjacentHTML("beforeend", `<div class="msg me"><div class="bubble">${esc(text)}</div></div>`); scroll(); }
-function typing() { const b = bot('<span class="typing" aria-label="FinSight is thinking"><span></span><span></span><span></span></span>'); return b.parentElement; }
+function typing() { const b = bot('<span class="typing" aria-label="Finora is thinking"><span></span><span></span><span></span></span>'); return b.parentElement; }
 const live = (text, on = true) => { $("#liveText").textContent = text; $("#live").classList.toggle("off", !on); };
 
 async function api(body) {
   const code = localStorage.getItem("fs_code"); if (code) body.access_code = code;
   let r;
   try { r = await fetch("/api/ask", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}); }
-  catch { throw new Error("I can't reach the FinSight server. Check your connection and try again."); }
+  catch { throw new Error("I can't reach the Finora server. Check your connection and try again."); }
   const out = await r.json().catch(() => ({error: "The server sent an unreadable reply."}));
   if (r.status === 401) { $("#codeWrap").hidden = false; $("#code").focus(); throw new Error("This site needs an access code. Type it below the chat box, then ask again."); }
   if (r.status === 503) throw new Error("The AI is busy right now. Try again in a minute.");
@@ -213,13 +213,13 @@ async function ask(q) {
 }
 
 function notUnderstood(q, reader) {
-  const b = bot(`<p>I couldn't match that to a change I can calculate${reader === "rules" ? " (the AI is offline, so I'm using FinSight's built-in reader)" : ""}. Try saying it another way, or pick one:</p>
+  const b = bot(`<p>I couldn't match that to a change I can calculate${reader === "rules" ? " (the AI is offline, so I'm using Finora's built-in reader)" : ""}. Try saying it another way, or pick one:</p>
     <div class="qchips">${Object.entries(TYPES).map(([k, t]) => `<button type="button" class="chip" data-t="${k}">${esc(t.label)}</button>`).join("")}</div>`);
   b.querySelector(".qchips").onclick = e => { const c = e.target.closest("[data-t]"); if (c) { me(c.textContent); setup(c.dataset.t, {}, q, "picked"); } };
 }
 
 function setup(type, params, q, reader) {
-  const via = reader === "rules" ? '<span class="via rules">Read by FinSight\'s built-in reader · AI offline</span>'
+  const via = reader === "rules" ? '<span class="via rules">Read by Finora\'s built-in reader · AI offline</span>'
     : reader === "claude" ? '<span class="via">✦ Read by Claude</span>' : "";
   const b = bot(`${via}<p class="lead"></p><form class="setup" novalidate>
       <label>Change<select class="qt">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}"${k === type ? " selected" : ""}>${t.label}</option>`).join("")}</select></label>
@@ -229,7 +229,7 @@ function setup(type, params, q, reader) {
   const form = b.querySelector("form"), sel = form.querySelector(".qt");
   const draw = t => {
     const T = TYPES[t];
-    b.querySelector(".lead").innerHTML = `Got it: <strong>${esc(T.label.toLowerCase())}</strong>. ${T.p.length ? "Check the details, then calculate. Blank fields use FinSight's standard assumptions." : "Nothing else needed. Ready when you are."}`;
+    b.querySelector(".lead").innerHTML = `Got it: <strong>${esc(T.label.toLowerCase())}</strong>. ${T.p.length ? "Check the details, then calculate. Blank fields use Finora's standard assumptions." : "Nothing else needed. Ready when you are."}`;
     form.querySelector(".ps").innerHTML = T.p.map(k => {
       const lbl = k === "amount" ? T.amount : PLABEL[k], v = params[k] ?? "", ph = defaults?.[k] != null ? `default ${defaults[k]}` : T.need.includes(k) ? "needed" : "";
       return `<label class="${T.need.includes(k) ? "req" : ""}">${esc(lbl)}<input data-k="${k}" ${k === "city" ? 'list="cities"' : 'inputmode="decimal"'} value="${esc(v)}" placeholder="${esc(ph)}"></label>`;
@@ -287,7 +287,7 @@ function result(out, type, params, q) {
 function greet() {
   msgs.innerHTML = "";
   bot(`<p><strong>Hi${who ? ` ${esc(who)}` : ""}!</strong> Ask me what happens if something changes: a new job, a home loan, sending more home, pausing or restarting your SIP, or how much you can safely spend.</p>
-    <p class="hint" style="margin:6px 0 0">I'll show you what I understood first. Nothing is calculated until you say so, and every number comes from FinSight's engine.</p>`);
+    <p class="hint" style="margin:6px 0 0">I'll show you what I understood first. Nothing is calculated until you say so, and every number comes from Finora's engine.</p>`);
 }
 
 // ---------- wiring ----------

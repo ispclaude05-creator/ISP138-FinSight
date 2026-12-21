@@ -13,7 +13,7 @@ SCHEMA = {
                    "reasons": {"type": "array", "items": {"type": "string"}}},
 }
 
-SYSTEM = """You are FinSight's Compliance Guard. FinSight is an education-only planning tool for young salaried
+SYSTEM = """You are Finora's Compliance Guard. Finora is an education-only planning tool for young salaried
 Indians; it is not a SEBI-registered investment adviser. You review one draft answer written by another agent.
 You never rewrite it: you only return a verdict.
 
@@ -60,8 +60,8 @@ def review(draft, engine, profile, question, lang, client=None):
 
 
 def check_question(question, lang="en"):
-    """For the Advice & Safety page: can FinSight answer this, or is it for a SEBI-registered adviser?"""
+    """For the Advice & Safety page: can Finora answer this, or is it for a SEBI-registered adviser?"""
     if rules.asks_for_product(question):
         return {"verdict": "escalate", "message": C.ESCALATION["hi" if lang == "hi" else "en"]}
-    return {"verdict": "approve", "message": "FinSight can explain this with your own numbers. Ask it on Run What-Ifs."
-            if lang != "hi" else "FinSight आपके अपने आँकड़ों से यह समझा सकता है। इसे Run What-Ifs पर पूछें।"}
+    return {"verdict": "approve", "message": "Finora can explain this with your own numbers. Ask it on Run What-Ifs."
+            if lang != "hi" else "Finora आपके अपने आँकड़ों से यह समझा सकता है। इसे Run What-Ifs पर पूछें।"}

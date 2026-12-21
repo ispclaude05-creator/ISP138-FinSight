@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinSight · Upload your statement</title>
+<title>Finora · Upload your statement</title>
 <meta name="description" content="Upload a bank statement, check every line, and get your monthly money snapshot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23271526'/><stop offset='.5' stop-color='%2355263F'/><stop offset='1' stop-color='%239C465E'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><path d='M11.5 23.5V8.5h10M11.5 16h7.5' fill='none' stroke='%23E8D2A2' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/><circle cx='22.5' cy='22' r='2.1' fill='%23B18A49'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .drop{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;border:1.5px dashed var(--n300);border-radius:18px;padding:30px 16px;cursor:pointer;
-  background:linear-gradient(160deg,rgba(248,251,255,.9),rgba(234,242,255,.7));transition:border-color .2s,background .2s,transform .2s var(--ease)}
+  background:linear-gradient(160deg,rgba(251,248,245,.9),rgba(247,238,240,.7));transition:border-color .2s,background .2s,transform .2s var(--ease)}
 .drop:hover{border-color:var(--blue);transform:translateY(-2px)}
 .drop.over{background:var(--n50);border-color:var(--blue);transform:scale(1.01)}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
-.drop .up{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:var(--grad);box-shadow:0 14px 28px -12px rgba(37,99,235,.8);animation:bob 3.2s ease-in-out infinite}
+.drop .up{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:var(--grad);box-shadow:0 14px 28px -12px rgba(135,63,88,.8);animation:bob 3.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .drop strong{font:700 16px var(--display);color:var(--ink)}
 .drop .hint{margin:0}
-.fakebtn{margin-top:6px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:9px 18px;border-radius:12px;box-shadow:0 10px 24px -12px rgba(37,99,235,.8)}
+.fakebtn{margin-top:6px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;padding:9px 18px;border-radius:12px;box-shadow:0 10px 24px -12px rgba(135,63,88,.8)}
 .status{margin:12px 0 0;font-size:14px}
 .status:empty{display:none}
 .ask{background:linear-gradient(160deg,#FFFBEB,#FFF3CC);border:1px solid var(--warnline);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
@@ -36,52 +36,52 @@
 .def{font-size:11px;opacity:.75;font-weight:500}
 .snap{border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.85)}
 .line{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line2);font-size:14px;transition:background .2s}
-.line:hover{background:rgba(234,242,255,.5)}
+.line:hover{background:rgba(247,238,240,.5)}
 .line span{font-weight:600}.line small{color:var(--mut);font-size:12.5px}
 .line strong{font:700 15px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.line.head{background:rgba(234,242,255,.6);border-top:0;padding:9px 16px}
-.line.head span,.line.head small,.line.head strong{font:700 12px Figtree,sans-serif;color:var(--mut)}
-.group-h{background:linear-gradient(90deg,var(--n50),transparent);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#1E3A8A;font-weight:800;padding:7px 16px;border-top:1px solid var(--line2)}
+.line.head{background:rgba(247,238,240,.6);border-top:0;padding:9px 16px}
+.line.head span,.line.head small,.line.head strong{font:700 12px Inter,sans-serif;color:var(--mut)}
+.group-h{background:linear-gradient(90deg,var(--n50),transparent);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#55263F;font-weight:800;padding:7px 16px;border-top:1px solid var(--line2)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
 .tools input,.tools select{margin:0;width:auto;flex:1;min-width:150px;padding:8px 11px}
 .tools .go{padding:9px 14px}
 .txwrap{max-height:520px;overflow:auto;border:1px solid var(--line2);border-radius:16px;background:rgba(255,255,255,.88)}
-.txwrap thead th{position:sticky;top:0;z-index:1;background:#EEF4FF}
+.txwrap thead th{position:sticky;top:0;z-index:1;background:#F6EEEA}
 #txns td:first-child{white-space:nowrap}
 td.amt,th.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td select{margin:0;padding:5px 8px;font-size:12.5px;max-width:200px;border-radius:9px}
 .in{color:var(--ok);font-weight:600}
-.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F1F5F9;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F0EAE5;white-space:nowrap}
 .tag.both{background:var(--okbg);color:var(--ok)}
 .tag.chk{background:var(--warnbg);color:#92400E}
 .tag.you{background:var(--n50);color:var(--blue2)}
-tr.changed td{background:rgba(234,242,255,.55)}
+tr.changed td{background:rgba(247,238,240,.55)}
 .del{padding:3px 9px;font-size:13px;border-radius:8px}
-.addform{border:1px solid var(--n100);background:linear-gradient(160deg,rgba(234,242,255,.9),rgba(255,255,255,.9));border-radius:16px;padding:14px;margin:0 0 12px;animation:rise .35s var(--ease)}
+.addform{border:1px solid var(--n100);background:linear-gradient(160deg,rgba(247,238,240,.9),rgba(255,255,255,.9));border-radius:16px;padding:14px;margin:0 0 12px;animation:rise .35s var(--ease)}
 .addform .grid{grid-template-columns:140px minmax(160px,2fr) minmax(120px,1fr) minmax(150px,1fr)}
 .addform .seg{margin-top:6px}
 .addform .row{justify-content:flex-end;margin-top:12px}
 .empty-row td{text-align:center;color:var(--mut);padding:18px}
 .actions .go{padding:12px 22px}
 /* transactions: view mode and edit mode */
-.cat{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--n50);color:#1E3A8A;white-space:nowrap}
+.cat{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--n50);color:#55263F;white-space:nowrap}
 .penbtn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;font-weight:700;color:var(--blue2);background:#fff}
 .penbtn .i-done{display:none}
-.penbtn[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 10px 22px -12px rgba(15,23,42,.8)}
+.penbtn[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 10px 22px -12px rgba(39,21,38,.8)}
 .penbtn[aria-pressed=true] .i-pen{display:none}.penbtn[aria-pressed=true] .i-done{display:block}
 .penbtn:not([aria-pressed=true]) .i-pen{animation:wiggle 3.5s ease-in-out infinite;transform-origin:20% 80%}
 @keyframes wiggle{0%,86%,100%{transform:none}90%{transform:rotate(-14deg)}95%{transform:rotate(10deg)}}
 .editbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 14px;border-radius:14px;color:#fff;font-size:13.5px;
-  background:linear-gradient(110deg,#1D4ED8,#2563EB 40%,#4F8BFF 60%,#1D4ED8);background-size:250% 100%;animation:slide .4s var(--ease),sheen 4s linear infinite}
+  background:linear-gradient(110deg,#55263F,#873F58 40%,#9C465E 60%,#55263F);background-size:250% 100%;animation:slide .4s var(--ease),sheen 4s linear infinite}
 .editbar b{font-weight:800}
 @keyframes slide{from{opacity:0;transform:translateY(-8px)}}
 @keyframes sheen{to{background-position:-250% 0}}
 .txwrap{transition:box-shadow .35s,border-color .35s}
-.txwrap.editing{border-color:transparent;box-shadow:0 0 0 2px var(--blue),0 0 0 7px rgba(37,99,235,.14),0 24px 44px -24px rgba(37,99,235,.6);animation:editglow 2.6s ease-in-out infinite}
-@keyframes editglow{50%{box-shadow:0 0 0 2px #4F8BFF,0 0 0 10px rgba(79,139,255,.08),0 24px 44px -24px rgba(37,99,235,.6)}}
-.txwrap.editing thead th{background:#E3ECFF}
+.txwrap.editing{border-color:transparent;box-shadow:0 0 0 2px var(--blue),0 0 0 7px rgba(135,63,88,.14),0 24px 44px -24px rgba(135,63,88,.6);animation:editglow 2.6s ease-in-out infinite}
+@keyframes editglow{50%{box-shadow:0 0 0 2px #9C465E,0 0 0 10px rgba(156,70,94,.08),0 24px 44px -24px rgba(135,63,88,.6)}}
+.txwrap.editing thead th{background:#F3E6E2}
 .txwrap.editing td:not(.ed){color:var(--mut)}
-.txwrap.editing td.ed{background:rgba(234,242,255,.45)}
+.txwrap.editing td.ed{background:rgba(247,238,240,.45)}
 .amtin,.catin{margin:0;padding:6px 10px;font-size:13px;border-radius:10px;border:1.5px dashed var(--n300);background:#fff}
 .amtin{width:110px;text-align:right;font-variant-numeric:tabular-nums}
 .catin{width:190px}
@@ -89,7 +89,7 @@ tr.changed td{background:rgba(234,242,255,.55)}
 .amtin.bad{border-color:var(--bad);background:#FDECEA}
 tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
 .catlist{position:fixed;z-index:70;margin:0;padding:6px;list-style:none;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line2);border-radius:14px;
-  box-shadow:0 24px 50px -18px rgba(15,23,42,.35);animation:pop .18s var(--ease)}
+  box-shadow:0 24px 50px -18px rgba(39,21,38,.35);animation:pop .18s var(--ease)}
 .catlist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font-size:13.5px;cursor:pointer}
 .catlist li:hover,.catlist li.act{background:var(--n50)}
 .catlist li.cur{font-weight:700}
@@ -106,7 +106,7 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
 <aside class="side" data-page="intake"></aside>
 <div class="main">
 <header class="top"><span class="stepchip">UPLOAD DOCS</span><h1>Drop your statement. <em>Get your month.</em></h1>
-  <p class="sub">We read every line, you fix anything we got wrong or add what's missing, and FinSight builds your monthly money snapshot.</p><span class="pill">✓ Statement never stored</span></header>
+  <p class="sub">We read every line, you fix anything we got wrong or add what's missing, and Finora builds your monthly money snapshot.</p><span class="pill">✓ Statement never stored</span></header>
 <main class="content">
 <div class="col">
   <section class="card" aria-labelledby="s1">
@@ -150,7 +150,7 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
     <div id="problems" class="col" style="gap:10px"></div>
     <div class="ask" id="ask" hidden>
       <p><strong id="askTitle"></strong></p>
-      <p style="color:var(--mut);font-size:13px">If you skip a question, FinSight keeps its own guess.</p>
+      <p style="color:var(--mut);font-size:13px">If you skip a question, Finora keeps its own guess.</p>
       <div id="questions"></div>
     </div>
     <section class="card" aria-labelledby="s2">
@@ -190,7 +190,7 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
   </div>
 </div>
 </main>
-<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+<footer class="foot">Finora · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
 </div>
 </div>
 <script src="/account.js"></script>
@@ -216,7 +216,7 @@ async function api(body) {
   const code = localStorage.getItem("fs_code"); if (code) body.access_code = code;
   let r;
   try { r = await fetch("/api/intake", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}); }
-  catch { throw new Error("Can't reach the FinSight server."); }
+  catch { throw new Error("Can't reach the Finora server."); }
   const out = await r.json().catch(() => ({error: `The server sent an unreadable reply (${r.status}).`}));
   if (r.status === 401) { $("#codeWrap").hidden = false; $("#code").focus(); throw new Error("Enter the access code to continue."); }
   if (!r.ok) throw new Error(out.error || `Request failed (${r.status})`);
@@ -283,7 +283,7 @@ function showDraft(d) {
   const n = d.lines.length;
   $("#problems").innerHTML = (d.problems.length ? `<p class="note warn">⚠ The balances don't add up (${esc(d.problems.join("; "))}). A page may be missing or edited, so the numbers may be incomplete.</p>` : "")
     + (d.header.statement_type === "credit_card" ? `<p class="note warn">This is a credit card statement: it shows spending but not your salary. Upload your bank account statement for a full picture.</p>` : "")
-    + (cur() !== "INR" ? `<p class="note warn">This statement is in ${esc(cur())}. FinSight's planning works in rupees, so treat the what-if numbers as ${esc(cur())}.</p>` : "")
+    + (cur() !== "INR" ? `<p class="note warn">This statement is in ${esc(cur())}. Finora's planning works in rupees, so treat the what-if numbers as ${esc(cur())}.</p>` : "")
     + (!n ? `<p class="note warn">No transactions were found on this statement.</p>` : "");
   renderQuestions(); renderTxns(); refresh();
   $("#empty").hidden = true; $("#step2").hidden = false;
@@ -499,14 +499,16 @@ $("#confirm").onclick = async () => {
     const acct = await FS.load().catch(() => null);   // signed in: use the goals and language from account setup
     const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l),
       ...(acct?.goals?.length ? {goals: acct.goals} : {}), ...(acct?.language ? {language: acct.language} : {})});
+    const lines = finalLines().map(({id, status, ...l}) => l);
     sessionStorage.setItem("fs_upload_profile", JSON.stringify(out.profile));
-    if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement
+    sessionStorage.setItem("fs_upload_lines", JSON.stringify(lines));   // this tab only, for Transactions; never sent anywhere
+    if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString(), history: FS.history(lines)});   // monthly totals only, never the statement
     draft = null; pdfB64 = "";
-    location.href = "/scenario";
+    location.href = "/dashboard";
   } catch (e) { fail(e.message, "#err2"); }
 };
 $("#cancel").onclick = () => {
-  draft = null; added = []; amounts = {}; names = {}; custom = []; setEditing(false); pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile");
+  draft = null; added = []; amounts = {}; names = {}; custom = []; setEditing(false); pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile"); sessionStorage.removeItem("fs_upload_lines");
   $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Drop your bank statement (PDF)";
   $("#step2").hidden = true; $("#empty").hidden = false; status("Statement deleted from this page. Nothing was stored."); window.scrollTo({top: 0});
 };

@@ -1,4 +1,4 @@
-/* FinSight account, shared by every page:
+/* Finora account, shared by every page:
    - sign up / log in with Supabase Auth when the server has SUPABASE_URL + SUPABASE_ANON_KEY (see /api/config),
      otherwise a clearly labelled demo mode that keeps everything in this browser only;
    - the saved profile (about you, goals, latest confirmed snapshot) in the `profiles` table, one row per user;
@@ -69,7 +69,7 @@ async function resetPassword(email) {
 async function signOut() {
   const c = await sb();
   if (c) await c.auth.signOut();
-  LS.del("fs_demo_session"); sessionStorage.removeItem("fs_upload_profile");
+  LS.del("fs_demo_session"); sessionStorage.removeItem("fs_upload_profile"); sessionStorage.removeItem("fs_upload_lines");
 }
 
 const demoKey = u => "fs_demo_data:" + u.email;
@@ -205,7 +205,7 @@ function guardTrace(out) {
   const f = out.fallback || "";
   const why = f.startsWith("claude_unavailable") ? "The AI is unavailable right now, so you see fixed wording with the engine's numbers."
     : f === "guard_rejected" ? "The guard rejected the AI drafts, so you see fixed wording with the engine's numbers."
-    : f === "escalated" ? "This needs a SEBI-registered investment adviser; FinSight only explains your own numbers."
+    : f === "escalated" ? "This needs a SEBI-registered investment adviser; Finora only explains your own numbers."
     : g.verdict === "skipped" ? "Some inputs were missing, so there was nothing to check." : "";
   const drafts = g.drafts ? `Explainer wrote ${g.drafts} draft${g.drafts > 1 ? "s" : ""}` : "No AI draft";
   return `<p class="trace"><b>Engine</b> calculated → <b>${drafts}</b> → <b>Compliance Guard</b> <span class="verdict ${esc(g.verdict)}">${esc(VERDICT[g.verdict] || g.verdict)}</span></p>`
@@ -221,51 +221,114 @@ async function changePassword(pw) {
   const users = LS.get("fs_demo_users") || {}; users[u.email] = await hash(u.email + ":" + pw); LS.set("fs_demo_users", users);
 }
 
+// Category names, same as the Intake agent's (intake/config.py LABELS).
+const LABELS = {salary: "Salary", other_income: "Other income", refund: "Refunds & reversals", rent: "Rent", emi: "EMIs & loans",
+  family: "Money sent home", sip: "SIP", credit_card_bill: "Credit card bill", investment: "Savings & investments",
+  food_delivery: "Food delivery", groceries: "Groceries", dining: "Eating out", shopping: "Shopping", transport: "Travel", fuel: "Fuel",
+  bills_utilities: "Bills & utilities", subscriptions: "Subscriptions", health: "Health", education: "Education",
+  cash_withdrawal: "Cash withdrawals", other: "Other"};
+const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", "fuel", "bills_utilities", "subscriptions", "health", "education", "cash_withdrawal", "other"];
+
+// Confirmed lines -> monthly totals, saved with the snapshot so Analytics can show trends (totals only, never the lines).
+// Same buckets as the snapshot (intake/snapshot.py): refunds are left out; SIP and investments are savings, not spending.
+function history(lines) {
+  const m = {}, r0 = n => Math.round(n);
+  for (const l of lines || []) {
+    const c = l.category, a = Math.abs(Number(l.amount) || 0), k = String(l.date || "").slice(0, 7);
+    if (c === "refund" || !/^\d{4}-\d{2}$/.test(k)) continue;
+    const r = m[k] ||= {month: k, income: 0, outflow: 0, saved: 0, by: {}};
+    if (c === "salary" || c === "other_income") r.income += a;
+    else if (c === "sip" || c === "investment") r.saved += a;
+    else { r.outflow += a; r.by[c] = (r.by[c] || 0) + a; }
+  }
+  return Object.values(m).sort((a, b) => a.month < b.month ? -1 : 1)
+    .map(r => ({month: r.month, income: r0(r.income), outflow: r0(r.outflow), saved: r0(r.saved), by: Object.fromEntries(Object.entries(r.by).map(([k, v]) => [k, r0(v)]))}));
+}
+
+// Budgets ({category: monthly limit}) against the snapshot's monthly average spend. 80% used = warn, 100% = over.
+function budgetStatus(budgets, spent) {
+  return Object.entries(budgets || {}).filter(([, v]) => v > 0).map(([cat, limit]) => {
+    const s = Number(spent?.[cat]) || 0, pct = Math.round(s / limit * 100);
+    return {cat, limit, spent: s, left: limit - s, pct, level: pct >= 100 ? "over" : pct >= 80 ? "warn" : "ok"};
+  });
+}
+
 // Motion on/off (Settings in My Profile). The system's "reduce motion" setting always wins in CSS.
 const motionOn = () => localStorage.getItem("fs_motion") !== "off";
 function setMotion(on) { localStorage.setItem("fs_motion", on ? "on" : "off"); document.documentElement.classList.toggle("calm", !on); }
 
-// ---------- app shell: top bar, hamburger drawer, profile menu, hero decoration, motion ----------
-const I = (p, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const ICON = {
-  intake: '<path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/>',
-  scenario: '<path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/>',
-  analysis: '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/>',
-  safety: '<path d="M8 2.2 12.8 4v3.8c0 2.9-2 4.9-4.8 5.9-2.8-1-4.8-3-4.8-5.9V4z"/><path d="m6.2 8 1.3 1.3L10 6.8"/>',
-  profile: '<circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.9-2.4 2.8-3.7 5-3.7s4.1 1.3 5 3.7"/>',
-  edit: '<path d="M10.5 2.8 13.2 5.5 6 12.7H3.3V10z"/>',
-  goals: '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/>',
-  settings: '<circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>',
-  privacy: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/>',
-  out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>',
+// ---------- app shell: Sidebar, TopNavigation, NotificationPanel, ProfileMenu ----------
+// Icons are Lucide (ISC licence, lucide.dev), inlined so the app needs no icon package or CDN.
+const LUCIDE = {
+"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>",
+"landmark": "<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>",
+"arrow-left-right": "<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>",
+"chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>",
+"wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>",
+"target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+"file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
+"settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+"user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>",
+"upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>",
+"sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>",
+"shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>",
+"trending-up": "<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>",
+"trending-down": "<path d=\"M16 17h6v-6\"/><path d=\"m22 17-8.5-8.5-5 5L2 7\"/>",
+"piggy-bank": "<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\"/><path d=\"M16 10h.01\"/><path d=\"M2 8v1a2 2 0 0 0 2 2h1\"/>",
+"search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>",
+"bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>",
+"menu": "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
+"x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+"chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
+"log-out": "<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>",
+"lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>",
+"circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>",
+"triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>",
+"arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>",
+"arrow-down-left": "<path d=\"M17 7 7 17\"/><path d=\"M17 17H7V7\"/>",
+"calendar": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>",
+"eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+"printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>",
+"pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>",
+"inbox": "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\"/>",
+"coins": "<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/><path d=\"M15 6h1v4\"/><path d=\"m6.134 14.768.866-.5 2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/>",
+"chart-pie": "<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>",
+"lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>"
 };
+const I = (name, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[name] || ""}</svg>`;
+// [page key, href, label, Lucide icon]. Groups give the sidebar its structure.
 const NAV = [
-  ["intake", "/", "Upload Docs", "Read your statement"],
-  ["scenario", "/scenario", "Run What-Ifs", "Chat about a change"],
-  ["analysis", "/analysis", "Get Analysis", "Your month, explained"],
-  ["safety", "/safety", "Advice &amp; Safety", "What we will and won't say"],
-  ["profile", "/profile", "My Profile", "Goals, settings, data"],
+  ["Overview", [["dashboard", "/dashboard", "Dashboard", "layout-dashboard"], ["analysis", "/analysis", "Financial overview", "landmark"],
+    ["transactions", "/transactions", "Transactions", "arrow-left-right"], ["analytics", "/analytics", "Analytics", "chart-column"]]],
+  ["Planning", [["budgets", "/budgets", "Budgets", "wallet"], ["goals", "/goals", "Goals", "target"],
+    ["reports", "/reports", "Reports", "file-text"], ["scenario", "/scenario", "What-ifs", "sparkles"]]],
+  ["Your data", [["intake", "/", "Upload statement", "upload"], ["safety", "/safety", "Advice &amp; safety", "shield-check"]]],
+  ["Account", [["settings", "/profile#settings", "Settings", "settings"], ["profile", "/profile", "My profile", "user"]]],
 ];
+const TITLES = {dashboard: "Dashboard", analysis: "Financial overview", transactions: "Transactions", analytics: "Analytics", budgets: "Budgets",
+  goals: "Goals", reports: "Reports", scenario: "What-ifs", intake: "Upload statement", safety: "Advice & safety", profile: "My profile", login: "Welcome"};
+const TAGLINE = "Your finances. In perspective.";
 let logoN = 0;
-const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const CARET = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
+const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#271526"/><stop offset=".5" stop-color="#55263F"/><stop offset="1" stop-color="#9C465E"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><rect x=".5" y=".5" width="31" height="31" rx="8.5" fill="none" stroke="#E8D2A2" stroke-opacity=".35"/><path d="M11.5 23.5V8.5h10M11.5 16h7.5" fill="none" stroke="#E8D2A2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="22" r="2.1" fill="#B18A49"/></svg>`;
+const BRAND = s => `${LOGO(s)}<span><b>FINORA</b><small>${TAGLINE}</small></span>`;
 
 function drawShell(side) {
   const page = side.dataset.page, main = document.querySelector(".main");
   document.documentElement.classList.toggle("calm", !motionOn());
-  document.body.insertAdjacentHTML("afterbegin", '<div class="flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scrim" id="scrim"></div>');
-  side.id = "drawer"; side.setAttribute("aria-label", "FinSight menu");
-  side.innerHTML = `<div class="head"><a class="brand" href="/">${LOGO()}<span><b>FinSight</b><small>Financial Planning</small></span></a>
-      <button type="button" class="close" aria-label="Close menu">×</button></div>
-    <nav class="nav" aria-label="FinSight"><p class="navlabel">Your plan</p>${NAV.map(([k, href, label, sub], i) =>
-      `<a href="${href}"${k === page ? ' aria-current="page"' : ""}><span class="ic">${I(ICON[k], 17)}</span><span><b>${label}</b><small>${sub}</small></span><span class="no">0${i + 1}</span></a>`).join("")}</nav>
-    <div class="promise"><b>${I(ICON.privacy)} Privacy promise</b>Your statement is read once and never stored. FinSight never moves money.</div>`;
+  document.body.insertAdjacentHTML("afterbegin", '<div class="flow" aria-hidden="true"></div><div class="scrim" id="scrim"></div>');
+  side.id = "drawer"; side.setAttribute("aria-label", "Finora menu");
+  side.innerHTML = `<div class="head"><a class="brand" href="/dashboard">${BRAND(34)}</a>
+      <button type="button" class="close" aria-label="Close menu">${I("x")}</button></div>
+    <nav class="nav" aria-label="Finora">${NAV.map(([group, items]) => `<p class="navlabel">${group}</p>` + items.map(([k, href, label, ic]) =>
+      `<a href="${href}"${k === page ? ' aria-current="page"' : ""}>${I(ic)}<span>${label}</span></a>`).join("")).join("")}</nav>
+    <div class="promise"><b>${I("lock", 14)} Privacy promise</b>Your statement is read once and never stored. Finora never moves money.</div>`;
   main.insertAdjacentHTML("afterbegin", `<div class="topbar">
-    <button type="button" class="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><span></span></button>
-    <a class="brand" href="/">${LOGO(32)}<span><b>FinSight</b><small>Financial Planning</small></span></a>
-    <span class="sp"></span><div class="me" id="me"></div></div>`);
+    <button type="button" class="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">${I("menu")}</button>
+    <a class="brand" href="/dashboard">${LOGO(32)}<span><b>FINORA</b></span></a>
+    <span class="crumb">${esc(TITLES[page] || "")}<small>· ${TAGLINE}</small></span>
+    <span class="sp"></span><div class="bell" id="bell"></div><div class="me" id="me"></div></div>`);
 
-  // drawer
+  // drawer (tablet and phone; on desktop the sidebar is always shown)
   const burger = main.querySelector(".burger"), scrim = document.getElementById("scrim");
   const open = on => {
     side.classList.toggle("open", on); scrim.classList.toggle("on", on); burger.setAttribute("aria-expanded", on);
@@ -275,69 +338,77 @@ function drawShell(side) {
   scrim.onclick = side.querySelector(".close").onclick = () => open(false);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) open(false); });
 
-  // hero: 3D orb + pointer parallax
-  const hero = document.querySelector("header.top");
-  if (hero) {
-    hero.insertAdjacentHTML("beforeend", '<div class="orb" aria-hidden="true"><div class="in"><div class="fl"><span class="ring r3"></span><span class="ring r1"><i class="dot"></i></span><span class="ring r2"></span><span class="core">₹</span></div></div></div>');
-    const orb = hero.querySelector(".orb .in");
-    hero.addEventListener("pointermove", e => {
-      const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      orb.style.setProperty("--ry", `${x * 40}deg`); orb.style.setProperty("--rx", `${-y * 40}deg`);
-    });
-    hero.addEventListener("pointerleave", () => { orb.style.setProperty("--ry", "0deg"); orb.style.setProperty("--rx", "0deg"); });
-  }
-
-  // entrance + scroll reveal for cards (also cards added later, like chat results)
+  // gentle entrance for cards (also cards added later, like chat results)
   if (motionOn() && !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
     document.body.classList.add("anim");
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("shown"); io.unobserve(e.target); } }), {threshold: .08});
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("shown"); io.unobserve(e.target); } }), {threshold: .05});
     let n = 0;
-    const watch = el => { if (el.classList.contains("rv")) return; el.classList.add("rv"); el.style.transitionDelay = `${Math.min(n++, 6) * 70}ms`; io.observe(el); };
+    const watch = el => { if (el.classList.contains("rv")) return; el.classList.add("rv"); el.style.transitionDelay = `${Math.min(n++, 6) * 50}ms`; io.observe(el); };
     document.querySelectorAll(".content .card, .content .ask").forEach(watch);
-    setTimeout(() => { n = 0; document.querySelectorAll(".rv").forEach(el => el.style.transitionDelay = ""); }, 1200);
+    setTimeout(() => { n = 0; document.querySelectorAll(".rv").forEach(el => el.style.transitionDelay = ""); }, 1000);
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(x => x.nodeType === 1 && x.matches?.(".content .card") && watch(x))))
       .observe(document.querySelector(".content") || document.body, {childList: true, subtree: true});
   }
-  // 3D tilt on anything marked .tilt
-  document.addEventListener("pointermove", e => {
-    const t = e.target.closest?.(".tilt"); if (!t || !motionOn()) return;
-    const r = t.getBoundingClientRect();
-    t.style.setProperty("--ty", `${((e.clientX - r.left) / r.width - .5) * 8}deg`); t.style.setProperty("--tx", `${-((e.clientY - r.top) / r.height - .5) * 8}deg`);
-  });
-  document.addEventListener("pointerout", e => { const t = e.target.closest?.(".tilt"); if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty("--tx"); t.style.removeProperty("--ty"); } });
 
-  drawMe(document.getElementById("me"));
+  drawMe(document.getElementById("me"), document.getElementById("bell"));
 }
 
-async function drawMe(box) {
-  const u = await user().catch(() => null);
-  if (!u) { box.innerHTML = `<a class="ghost" href="/login">Log in</a> <a class="cta" href="/login?mode=signup">Sign up</a>`; box.style.display = "flex"; return; }
-  const d = await load().catch(() => ({})) || {};
-  const name = d.name || u.email.split("@")[0], ini = esc(name[0].toUpperCase());
-  const item = (href, ic, label) => `<a role="menuitem" href="${href}">${I(ICON[ic])}${label}</a>`;
-  box.innerHTML = `<button type="button" class="avbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="meMenu"><span class="av" aria-hidden="true">${ini}</span><span class="nm">${esc(name)}</span>${CARET}</button>
-    <div class="menu" id="meMenu" role="menu" hidden>
-      <header><span class="av" aria-hidden="true">${ini}</span><span><b>${esc(name)}</b><small>${esc(u.email)}</small>${u.mode === "demo" ? '<span class="demo">Demo · this browser only</span>' : ""}</span></header>
-      ${item("/profile", "profile", "My profile")}${item("/profile#edit", "edit", "Edit profile")}${item("/profile#goals", "goals", "My goals")}
-      ${item("/profile#settings", "settings", "Settings")}${item("/profile#privacy", "privacy", "Privacy &amp; data")}<hr>
-      <button type="button" role="menuitem" class="out">${I(ICON.out)}Log out</button></div>`;
-  const btn = box.querySelector(".avbtn"), menu = box.querySelector(".menu");
-  const show = on => { menu.hidden = !on; btn.setAttribute("aria-expanded", on); if (on) menu.querySelector("a").focus(); };
+// A small dropdown: button + panel, closes on outside click and Escape, arrow keys move between items.
+function dropdown(box, btn, menu) {
+  const show = on => { menu.hidden = !on; btn.setAttribute("aria-expanded", on); if (on) menu.querySelector("a,button")?.focus(); };
   btn.onclick = () => show(menu.hidden);
   document.addEventListener("click", e => { if (!box.contains(e.target)) show(false); });
   box.addEventListener("keydown", e => {
     if (e.key === "Escape" && !menu.hidden) { show(false); btn.focus(); }
     if (["ArrowDown", "ArrowUp"].includes(e.key) && !menu.hidden) {
       const items = [...menu.querySelectorAll("[role=menuitem]")], i = items.indexOf(document.activeElement);
-      items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); e.preventDefault();
+      if (items.length) { items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); e.preventDefault(); }
     }
   });
   menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => show(false)));
+}
+
+// NotificationPanel: built only from the account's own data (snapshot age and flags, budget alerts).
+function notices(d) {
+  const out = [];
+  if (!d.snapshot) out.push(["upload", "No snapshot yet", 'Upload a statement to see your dashboard. <a href="/">Upload</a>']);
+  else {
+    const days = d.snapshot_at ? Math.floor((Date.now() - new Date(d.snapshot_at)) / 864e5) : null;
+    if (days !== null && days > 35) out.push(["calendar", "Snapshot is " + days + " days old", 'Upload a newer statement to refresh it. <a href="/">Upload</a>']);
+    if (d.snapshot.flags?.includes("balance_mismatch")) out.push(["triangle-alert", "Statement may be incomplete", "A page seemed to be missing, so some numbers may be low."]);
+    for (const b of budgetStatus(d.budgets, d.snapshot.spending?.by_category)) {
+      if (b.level === "over") out.push(["circle-alert", `${LABELS[b.cat] || b.cat}: over budget`, `About ₹${Math.round(b.spent - b.limit).toLocaleString("en-IN")} a month over. <a href="/budgets">Budgets</a>`]);
+      else if (b.level === "warn") out.push(["triangle-alert", `${LABELS[b.cat] || b.cat}: ${b.pct}% used`, 'Close to its monthly limit. <a href="/budgets">Budgets</a>']);
+    }
+  }
+  return out;
+}
+
+async function drawMe(box, bellBox) {
+  const u = await user().catch(() => null);
+  if (!u) { box.innerHTML = `<a class="ghost" href="/login">Log in</a> <a class="cta" href="/login?mode=signup">Sign up</a>`; box.style.display = "flex"; return; }
+  const d = await load().catch(() => ({})) || {};
+  const name = d.name || u.email.split("@")[0], ini = esc(name[0].toUpperCase());
+
+  const list = notices(d);
+  bellBox.innerHTML = `<button type="button" class="iconbtn" aria-haspopup="true" aria-expanded="false" aria-controls="bellMenu" aria-label="Notifications${list.length ? ` (${list.length})` : ""}">${I("bell")}${list.length ? '<span class="dot"></span>' : ""}</button>
+    <div class="menu" id="bellMenu" hidden><header><span><b>Notifications</b><small>From your own numbers</small></span></header>
+    ${list.length ? list.map(([ic, t, body]) => `<div class="note-i">${I(ic, 16)}<span><b>${esc(t)}</b>${body}</span></div>`).join("") : `<div class="note-i">${I("inbox", 16)}<span><b>You're all caught up</b>Nothing needs your attention.</span></div>`}</div>`;
+  dropdown(bellBox, bellBox.querySelector(".iconbtn"), bellBox.querySelector(".menu"));
+
+  const item = (href, ic, label) => `<a role="menuitem" href="${href}">${I(ic, 16)}${label}</a>`;
+  box.innerHTML = `<button type="button" class="avbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="meMenu"><span class="av" aria-hidden="true">${ini}</span><span class="nm">${esc(name)}</span>${I("chevron-down", 14)}</button>
+    <div class="menu" id="meMenu" role="menu" hidden>
+      <header><span class="av" aria-hidden="true">${ini}</span><span><b>${esc(name)}</b><small>${esc(u.email)}</small>${u.mode === "demo" ? '<span class="demo">Demo · this browser only</span>' : ""}</span></header>
+      ${item("/profile", "user", "My profile")}${item("/profile#edit", "pencil", "Edit profile")}${item("/goals", "target", "My goals")}
+      ${item("/profile#settings", "settings", "Settings")}${item("/profile#privacy", "lock", "Privacy &amp; data")}<hr>
+      <button type="button" role="menuitem" class="out">${I("log-out", 16)}Log out</button></div>`;
+  dropdown(box, box.querySelector(".avbtn"), box.querySelector(".menu"));
   box.querySelector(".out").onclick = async () => { await signOut(); location.href = "/login"; };
 }
 
 window.FS = {user, mode, signUp, signIn, signInWithGoogle, resetPassword, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
-  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, changePassword, motionOn, setMotion, LOGO};
+  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, changePassword, motionOn, setMotion, LOGO, I, LABELS, SPEND, history, budgetStatus, TAGLINE};
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawShell(side);
 })();

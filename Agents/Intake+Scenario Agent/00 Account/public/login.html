@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinSight · Log in or sign up</title>
+<title>Finora · Log in or sign up</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23271526'/><stop offset='.5' stop-color='%2355263F'/><stop offset='1' stop-color='%239C465E'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><path d='M11.5 23.5V8.5h10M11.5 16h7.5' fill='none' stroke='%23E8D2A2' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/><circle cx='22.5' cy='22' r='2.1' fill='%23B18A49'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .auth{max-width:440px;margin:0 auto;width:100%}
-.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #D5DEEC;border-radius:10px;overflow:hidden;margin:0 0 18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #E2D6CF;border-radius:10px;overflow:hidden;margin:0 0 18px}
 .tabs button{border:0;border-radius:0;padding:10px;font-size:14px}
 .tabs button[aria-selected=true]{background:var(--navy);color:#fff}
 .auth form{display:grid;gap:14px}
 .auth .go{justify-content:center;padding:11px}
 .why{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-size:14px}
 .why li{display:flex;gap:10px}.why li::before{content:"✓";color:var(--ok);font-weight:700}
-.google{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;color:#202124;border:1px solid #D5DEEC;border-radius:10px;padding:11px 14px;font:600 14px Figtree,sans-serif;cursor:pointer}
-.google:hover{background:#F8FAFC}.google:disabled{opacity:.6;cursor:wait}
-.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:15px 0}.or::before,.or::after{content:"";height:1px;background:#E2E8F0;flex:1}
+.google{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;color:#202124;border:1px solid #E2D6CF;border-radius:10px;padding:11px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.google:hover{background:#FBF8F5}.google:disabled{opacity:.6;cursor:wait}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:15px 0}.or::before,.or::after{content:"";height:1px;background:#E7DDD6;flex:1}
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -29,7 +29,7 @@
 <div class="app">
 <aside class="side" data-page="login"></aside>
 <div class="main">
-<header class="top"><span class="stepchip">YOUR ACCOUNT</span><h1 id="title">Log in to FinSight</h1>
+<header class="top"><span class="stepchip">YOUR ACCOUNT</span><h1 id="title">Log in to Finora</h1>
   <p class="sub">Your money, read once and explained in plain words. Four agents, one honest picture of your month.</p><span class="pill">✓ Statements never stored</span></header>
 <main class="content">
 <div class="col">
@@ -64,7 +64,7 @@
   </section>
 </div>
 </main>
-<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+<footer class="foot">Finora · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
 </div>
 </div>
 <script src="/account.js"></script>
@@ -76,7 +76,7 @@ const next = (() => { const n = new URLSearchParams(location.search).get("next")
 function setMode(s) {
   signup = s;
   $("#tLogin").setAttribute("aria-selected", !s); $("#tSignup").setAttribute("aria-selected", s);
-  $("#title").textContent = s ? "Create your FinSight account" : "Log in to FinSight";
+  $("#title").textContent = s ? "Create your Finora account" : "Log in to Finora";
   $("#go").textContent = s ? "Create account" : "Log in";
   $("#pw2Wrap").hidden = !s; $("#forgot").hidden = s;
   $("#pw").autocomplete = s ? "new-password" : "current-password";

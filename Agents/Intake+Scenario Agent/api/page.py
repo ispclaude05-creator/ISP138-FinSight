@@ -16,6 +16,8 @@ PAGES = {  # fixed table: the query string can only pick one of these, never a p
     "profile": ("00 Account/public/profile.html", "text/html; charset=utf-8"),
     "account.js": ("00 Account/public/account.js", "text/javascript; charset=utf-8"),
     "shell.css": ("00 Account/public/shell.css", "text/css; charset=utf-8"),
+    "app": ("05 Dashboard/public/index.html", "text/html; charset=utf-8"),  # /dashboard, /transactions, /analytics, ...
+    "ui.js": ("05 Dashboard/public/ui.js", "text/javascript; charset=utf-8"),
 }
 
 

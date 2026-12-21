@@ -1,4 +1,4 @@
-"""POST /api/guard {"question": "...", "language": "en"|"hi"} -> can FinSight answer it? Rules only, no API key needed."""
+"""POST /api/guard {"question": "...", "language": "en"|"hi"} -> can Finora answer it? Rules only, no API key needed."""
 import json
 
 from .agent import check_question

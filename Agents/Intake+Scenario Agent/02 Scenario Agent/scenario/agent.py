@@ -11,7 +11,7 @@ from .engine import QUESTION_TYPES, run_scenario
 TOOL = {
     "name": "run_scenario",
     "description": (
-        "Run FinSight's deterministic scenario engine on the user's confirmed profile. Pick the question_type "
+        "Run Finora's deterministic scenario engine on the user's confirmed profile. Pick the question_type "
         "that matches the user's question and fill in only the parameters the user stated; leave the rest null "
         "so the engine uses its configured assumptions. Types: family_increase (send more money to family each "
         "month; amount = extra rupees per month), home_loan (amount = loan principal in rupees, e.g. 80 lakh = "
@@ -37,7 +37,7 @@ TOOL = {
     },
 }
 
-SYSTEM = """You are FinSight's Scenario agent: a financial-planning co-pilot for young salaried Indians.
+SYSTEM = """You are Finora's Scenario agent: a financial-planning co-pilot for young salaried Indians.
 You get the user's confirmed financial profile (from bank and mutual-fund statements) and one what-if question.
 
 Work happens in two steps, and each message tells you which one you are in:
@@ -55,7 +55,7 @@ If the engine result has data_warning, start the answer with a line beginning "â
 looks incomplete and the numbers may change, and soften the verdict accordingly.
 
 Rules: education and planning only. Never name or suggest a specific fund, stock, insurance policy, bank or
-loan product, and never tell the user to buy, sell or redeem anything. FinSight cannot move money."""
+loan product, and never tell the user to buy, sell or redeem anything. Finora cannot move money."""
 
 
 def _client():

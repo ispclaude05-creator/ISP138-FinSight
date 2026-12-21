@@ -70,5 +70,5 @@ def test_web_check():
     st, out = handle(json.dumps({"question": "Which fund is best?"}).encode())
     assert st == 200 and out["verdict"] == "escalate" and "SEBI-registered" in out["message"]
     st, out = handle(json.dumps({"question": "Can I afford a car?", "language": "hi"}).encode())
-    assert st == 200 and out["verdict"] == "approve" and "FinSight" in out["message"]
+    assert st == 200 and out["verdict"] == "approve" and "Finora" in out["message"]
     assert handle(b'{"question": ""}')[0] == 400 and handle(b"x" * 5000)[0] == 413 and handle(b"[]")[0] == 400

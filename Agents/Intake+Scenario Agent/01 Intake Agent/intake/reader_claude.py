@@ -38,7 +38,7 @@ SCHEMA = {
     },
 }
 
-SYSTEM = f"""You are the reading step of FinSight's Intake agent. You get one bank or credit-card statement
+SYSTEM = f"""You are the reading step of Finora's Intake agent. You get one bank or credit-card statement
 (possibly a scan or photocopy) and transcribe it into JSON.
 
 - Include every transaction row on every page, in the printed order. Do not skip, merge or invent rows.

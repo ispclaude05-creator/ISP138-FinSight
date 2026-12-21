@@ -41,3 +41,10 @@ def test_understand_without_key_uses_built_in_reader(monkeypatch):
 def test_access_code(monkeypatch):
     monkeypatch.setenv("ACCESS_CODE", "secret")
     assert call({"action": "run", "profile": load_profile("S01"), "question": "x"})[0] == 401
+
+
+def test_numbers_runs_engine_only_without_a_question(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    status, out = call({"action": "numbers", "profile": load_profile("S01")})
+    assert status == 200 and "answer" not in out and "guard" not in out
+    assert out["engine"]["question_type"] == "safe_to_spend" and out["engine"]["baseline"]["goals"]

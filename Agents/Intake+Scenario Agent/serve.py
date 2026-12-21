@@ -38,5 +38,5 @@ class Local(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print("FinSight on http://localhost:8000")
+    print("Finora on http://localhost:8000")
     ThreadingHTTPServer(("", 8000), Local).serve_forever()

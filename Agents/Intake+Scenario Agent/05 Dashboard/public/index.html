@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finora · Your finances. In perspective.</title>
+<meta name="description" content="Your balance, income, spending, budgets and goals in one calm view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23271526'/><stop offset='.5' stop-color='%2355263F'/><stop offset='1' stop-color='%239C465E'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><path d='M11.5 23.5V8.5h10M11.5 16h7.5' fill='none' stroke='%23E8D2A2' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/><circle cx='22.5' cy='22' r='2.1' fill='%23B18A49'/></svg>">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.timeline{display:grid;gap:14px}
+.tl{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:14px;align-items:center;font-size:13.5px}
+.tl b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{position:relative;height:10px;border-radius:999px;background:var(--soft)}
+.track .fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,rgba(135,63,88,.25),rgba(135,63,88,.6))}
+.track .tgt{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--gold)}
+.track .prj{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--berry);border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 1px var(--berry)}
+.tlaxis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-left:calc(min(200px,30%) + 14px)}
+.mark{display:inline-block;vertical-align:middle;margin-right:6px}
+.mark.tgt{width:3px;height:12px;background:var(--gold);border-radius:2px}.mark.prj{width:10px;height:10px;border-radius:50%;background:var(--berry)}
+.stmt td:last-child,.stmt th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.stmt tr.grp td{text-align:left!important;background:#FBF8F5;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--bronze)}
+.stmt tr.tot td{font-weight:700;font-family:var(--display)}
+.brow{display:grid;grid-template-columns:minmax(0,1.4fr) 110px 150px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line2);font-size:14px}
+.brow:first-of-type{border-top:0}
+.brow small{color:var(--mut);font-variant-numeric:tabular-nums}
+.brow input{margin:0;text-align:right}
+.dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px;margin:0;font-size:14px}
+.dl dt{color:var(--mut)}.dl dd{margin:0;font-weight:600;word-break:break-word}
+.bigamt{font:700 28px/1.1 var(--display);letter-spacing:-.02em;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.safe{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.safe .v{font:700 30px/1.1 var(--display);color:var(--bronze);font-variant-numeric:tabular-nums}
+@media (max-width:640px){.brow{grid-template-columns:1fr 110px}.brow small{grid-column:1}.tl{grid-template-columns:1fr}.tlaxis{margin-left:0}}
+</style>
+<!-- Vercel Web Analytics -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="side" data-page="dashboard"></aside>
+<script>document.querySelector("aside.side").dataset.page = location.pathname.replace(/^\/|\/$/g, "") || "dashboard";</script>
+<div class="main">
+<main class="content wide"><div class="dash" id="view" aria-live="polite"><div class="card">
+  <div class="loading" role="status" aria-label="Loading your numbers"><i style="width:40%"></i><i></i><i class="lg"></i></div></div></div></main>
+<footer class="foot">Finora · For education only, not SEBI investment advice. Numbers come from your confirmed statement and our calculation engine, not from AI.</footer>
+</div>
+</div>
+<script src="/account.js"></script>
+<script src="/ui.js"></script>
+<script>
+const U = UI, {money, compact, month, monthShort, label, empty, btn, StatCard, AnalyticsPanel, DashboardHeader} = UI;
+const VIEW = document.querySelector("aside.side").dataset.page, $ = s => document.querySelector(s), root = $("#view");
+
+// ---------- data: the signed-in account's own numbers, or a clearly marked sample person ----------
+async function loadAll() {
+  const {user, data} = await FS.requireUser();
+  const sampleId = new URLSearchParams(location.search).get("sample");
+  if (sampleId) {   // preview only: one of the app's synthetic test people (profiles.json); never saved, never mixed with real data
+    const list = await fetch("/profiles.json").then(r => r.json());
+    const snap = list.find(p => p.case_id === sampleId) || list[0];
+    return {user, data, snap, goals: snap.goals, history: [], lines: [], budgets: {}, sample: snap.case_id};
+  }
+  const s = await FS.snapshot();
+  const lines = s?.source === "upload" ? JSON.parse(sessionStorage.getItem("fs_upload_lines") || "[]") : [];
+  return {user, data, snap: s?.profile || null, at: s?.at, goals: data.goals?.length ? data.goals : s?.profile?.goals || [],
+    history: data.history || FS.history(lines), lines, budgets: data.budgets || {}, sample: null};
+}
+
+// The month in numbers, straight from the snapshot (same sums as the engine's monthly_budget).
+function monthOf(p) {
+  const income = p.income.salary_monthly + p.income.other_income_monthly;
+  const fixed = p.fixed.rent_monthly + p.fixed.emi_monthly_total + p.fixed.family_monthly_total + p.fixed.credit_card_bill_monthly;
+  const sip = p.sip.status === "active" ? p.sip.monthly : 0, spending = p.spending.monthly_total, outflow = fixed + spending;
+  return {income, fixed, spending, sip, outflow, surplus: income - outflow - sip};
+}
+
+// The engine's goal timeline and safe-to-spend, without AI (POST /api/ask action "numbers").
+let enginePromise;
+function engine(ctx) {
+  return enginePromise ||= (async () => {
+    const body = {action: "numbers", profile: {...ctx.snap, goals: ctx.goals.length ? ctx.goals : ctx.snap.goals}};
+    const code = localStorage.getItem("fs_code"); if (code) body.access_code = code;
+    let r;
+    try { r = await fetch("/api/ask", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}); }
+    catch { throw new Error("Can't reach the Finora server, so goal projections are unavailable. Check your connection and reload."); }
+    const out = await r.json().catch(() => ({}));
+    if (r.status === 401) throw Object.assign(new Error("This site needs its access code to run projections."), {code: true});
+    if (!r.ok) throw new Error(out.error ? `Couldn't run projections: ${out.error}.` : `Couldn't run projections (error ${r.status}).`);
+    return out.engine;
+  })();
+}
+function engineError(e) {
+  if (!e.code) return U.errorBox(e.message);
+  return `<p class="note warn">${FS.esc(e.message)}</p><div class="row" style="margin-top:10px"><label style="flex:1;min-width:180px">Access code<input id="code" type="password" autocomplete="off"></label><button type="button" class="go" id="codeGo">Save and reload</button></div>`;
+}
+document.addEventListener("click", e => { if (e.target.id === "codeGo") { localStorage.setItem("fs_code", $("#code").value); location.reload(); } });
+
+const greet = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
+const period = p => p.period.months > 1 ? `${month(p.period.start)} – ${month(p.period.end)}` : month(p.period.end);
+const isEF = g => /^emergency fund/i.test(g.name);
+const sampleBar = ctx => ctx.sample ? `<div class="sample">${FS.I("eye", 16)}<span><b>Sample preview.</b> A made-up person (${FS.esc(ctx.sample)}), not your data. Nothing here is saved.</span><button type="button" onclick="location.href=location.pathname">Exit preview</button></div>` : "";
+const noSnapshot = () => `<section class="card">${empty("upload", "Your Finora picture starts with one statement",
+  "Upload a bank statement. Finora reads it once, you check every line, and your balance, income, spending, budgets and goals appear here. The statement itself is never stored.",
+  btn("/", "Upload statement", "upload", true) + btn("?sample=S01", "Preview with sample data", "eye"))}</section>`;
+const needsLines = what => empty("arrow-left-right", `${what} needs a fresh upload`,
+  "Finora never stores your transactions. Individual lines are shown only in the browser tab where you confirmed a statement, until you close it or log out.",
+  btn("/", "Upload a statement", "upload", true));
+const needsHistory = () => empty("chart-column", "Trends appear after your next upload",
+  "Month-by-month charts use the monthly totals saved when you confirm a statement. Upload one to see them.", btn("/", "Upload statement", "upload", true));
+
+// ---------- views ----------
+const VIEWS = {
+  dashboard(ctx) {
+    const p = ctx.snap, m = monthOf(p), name = ctx.data.name || ctx.user.email.split("@")[0];
+    const rate = m.income ? Math.round((m.surplus + m.sip) / m.income * 100) : 0;
+    const spend = FS.SPEND.map(c => ({name: label(c), value: p.spending.by_category[c] || 0}));
+    root.innerHTML = sampleBar(ctx) + DashboardHeader({title: `${greet()}, ${FS.esc(name)}`, text: `Here's your money for ${period(p)}, in perspective.`,
+        actions: btn("/", "New statement", "upload") + btn("/scenario", "Run a what-if", "sparkles", true)})
+      + StatCard({label: "Total balance", icon: "landmark", feature: true, value: money(p.balances.closing), sub: p.flags.includes("credit_card_statement") ? "Not shown on a card statement" : `In the bank at the end of ${month(p.period.end)}`})
+      + StatCard({label: "Monthly income", icon: "trending-up", value: money(m.income), sub: p.income.salary_employer ? `Salary from ${FS.esc(p.income.salary_employer)}` : "Salary and other income"})
+      + StatCard({label: "Monthly expenses", icon: "trending-down", value: money(m.outflow), sub: `${money(m.fixed)} fixed · ${money(m.spending)} day-to-day`})
+      + StatCard({label: "Savings", icon: "piggy-bank", value: money(m.surplus + m.sip), sub: `<span class="${rate < 0 ? "dn" : "pos"}">${rate}% of income</span>${m.sip ? ` · incl. SIP ${money(m.sip)}` : ""}`})
+      + AnalyticsPanel({id: "summary", span: 8, title: "Monthly financial summary", link: '<a href="/analytics">Analytics →</a>',
+          hint: ctx.history.length > 1 ? "Money in and out, month by month." : `Where an average month's income goes, ${period(p)}.`})
+      + AnalyticsPanel({id: "breakdown", span: 4, title: "Spending breakdown", hint: "Day-to-day spending, monthly average.", body: U.donut(spend) || empty("chart-pie", "No spending found", "Your statement had no day-to-day spending.")})
+      + AnalyticsPanel({id: "recent", span: 8, title: "Recent transactions", link: ctx.lines.length ? '<a href="/transactions">View all →</a>' : ""})
+      + AnalyticsPanel({id: "goalsP", span: 4, title: "Financial goals", link: '<a href="/goals">All goals →</a>', body: U.loading(2)})
+      + AnalyticsPanel({id: "budgetP", span: 6, title: "Budget progress", link: '<a href="/budgets">Manage →</a>'})
+      + AnalyticsPanel({id: "safeP", span: 6, title: "Safe to spend", hint: "What you can spend day-to-day each month and still fund every goal on time.", body: U.loading(2)});
+
+    if (ctx.history.length > 1) U.barChart($("#summary"), {cats: ctx.history.map(h => monthShort(h.month)),
+      series: [{name: "Income", color: U.SERIES.income, values: ctx.history.map(h => h.income)}, {name: "Expenses", color: U.SERIES.outflow, values: ctx.history.map(h => h.outflow)}]});
+    else $("#summary").innerHTML = U.rankBars([{name: "Fixed costs (rent, EMIs, family, card)", value: m.fixed}, {name: "Day-to-day spending", value: m.spending},
+      {name: "SIP", value: m.sip}, {name: "Left over", value: Math.max(m.surplus, 0)}], U.CAT[0])
+      + `<div class="mini" style="margin-top:16px"><div><small>Money in</small><strong>${money(m.income)}</strong></div><div><small>Money out</small><strong>${money(m.outflow)}</strong></div><div><small>Left over</small><strong class="${m.surplus < 0 ? "neg" : ""}">${money(m.surplus)}</strong></div></div>`;
+
+    $("#recent").innerHTML = ctx.lines.length ? `<div class="tablewrap"><table class="txt"><tbody>${[...ctx.lines].sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 6).map(l => `<tr style="cursor:default">
+        <td class="desc"><span class="txd"><span class="dir ${l.amount > 0 ? "in" : "out"}">${FS.I(l.amount > 0 ? "arrow-down-left" : "arrow-up-right", 15)}</span><span><b>${FS.esc(l.description)}</b><small>${U.date(l.date)} · ${FS.esc(label(l.category))}</small></span></span></td>
+        <td class="amt${l.amount > 0 ? " in" : ""}">${money(l.amount, true)}</td></tr>`).join("")}</tbody></table></div>` : needsLines("Recent transactions");
+
+    const bs = FS.budgetStatus(ctx.budgets, p.spending.by_category);
+    $("#budgetP").innerHTML = bs.length ? `<div class="plist">${bs.sort((a, b) => b.pct - a.pct).slice(0, 5).map(b => `<div class="prog"><div class="top-l"><b>${FS.esc(label(b.cat))}</b><span><strong>${money(b.spent)}</strong> of ${money(b.limit)}</span></div>
+        <div class="bar-p ${b.level === "ok" ? "" : b.level}"><i style="width:${Math.min(b.pct, 100)}%"></i></div></div>`).join("")}</div>`
+      : empty("wallet", "No budgets yet", "Set a monthly limit for the categories you want to watch. Finora alerts you as you get close.", btn("/budgets", "Set budgets", "wallet", true));
+
+    engine(ctx).then(e => {
+      const goals = e.baseline.goals;
+      $("#goalsP").innerHTML = goals.length ? `<div class="plist">${goals.slice(0, 4).map(g => { const saved = isEF({name: g.goal}) ? Math.min(p.balances.closing, g.target_amount) : 0;
+          return `<div class="prog"><div class="top-l"><b>${FS.esc(g.goal)}</b><span class="badge ${g.status}">${{on_track: "On track", late: "Late", unreachable: "Not reachable"}[g.status]}</span></div>
+          <div class="bar-p gold"><i style="width:${Math.min(100, saved / g.target_amount * 100)}%"></i></div><div class="top-l"><span>${money(saved)} of <strong>${money(g.target_amount)}</strong></span><span>by ${month(g.target_date)}</span></div></div>`; }).join("")}</div>`
+        : empty("target", "No goals yet", "Add what you're saving for.", btn("/profile#goals", "Add goals", "target", true));
+      const x = e.extra;
+      $("#safeP").innerHTML = `<div class="safe"><span class="v">${money(x.safe_to_spend)}</span><span class="hint" style="margin:0">a month, against ${money(x.current_spending)} you spend now</span></div>
+        <div class="mini" style="margin-top:14px"><div><small>Fixed costs</small><strong>${money(x.fixed_monthly)}</strong></div><div><small>Goals need</small><strong>${money(x.required_monthly_saving)}</strong></div>
+        <div><small>${x.spending_gap > 0 ? "Over by" : "Room to spare"}</small><strong class="${x.spending_gap > 0 ? "neg" : ""}">${money(Math.abs(x.spending_gap))}</strong></div></div>`;
+    }).catch(err => { $("#goalsP").innerHTML = engineError(err); $("#safeP").innerHTML = engineError(err); });
+  },
+
+  transactions(ctx) {
+    root.innerHTML = sampleBar(ctx) + DashboardHeader({title: "Transactions", text: ctx.lines.length ? `${ctx.lines.length} confirmed lines from your latest statement. Shown in this tab only.` : "Every line from your statement, searchable.",
+        actions: btn("/", "Upload statement", "upload")})
+      + (ctx.lines.length ? AnalyticsPanel({id: "txs", span: 8, title: "Transaction history"})
+        + `<section class="card span-4 detail" aria-labelledby="dt-h"><h2 id="dt-h">Transaction details</h2><div id="dt">${empty("eye", "Pick a transaction", "Select any line to see its details.")}</div></section>`
+        : `<section class="card">${needsLines("Transaction history")}</section>`);
+    if (!ctx.lines.length) return;
+    U.TransactionTable($("#txs"), ctx.lines, {detail: l => {
+      $("#dt").innerHTML = `<p class="bigamt ${l.amount > 0 ? "pos" : ""}">${money(l.amount, true)}</p><dl class="dl"><dt>Date</dt><dd>${U.date(l.date)}</dd><dt>Description</dt><dd>${FS.esc(l.description)}</dd>
+        <dt>Category</dt><dd><span class="cattag">${FS.esc(label(l.category))}</span></dd><dt>Type</dt><dd>${l.amount > 0 ? "Money in" : "Money out"}</dd>
+        ${l.balance != null ? `<dt>Balance after</dt><dd>${money(l.balance)}</dd>` : ""}</dl><p class="disclaimer">To change a category or amount, upload the statement again and edit it before you confirm.</p>`;
+      if (matchMedia("(max-width:1100px)").matches) $("#dt").scrollIntoView({behavior: "smooth", block: "nearest"});
+    }});
+  },
+
+  analytics(ctx) {
+    const p = ctx.snap, m = monthOf(p), h = ctx.history, cats = h.map(x => monthShort(x.month));
+    const rate = m.income ? Math.round((m.surplus + m.sip) / m.income * 100) : 0;
+    root.innerHTML = sampleBar(ctx) + DashboardHeader({title: "Analytics", text: `How your money moves, ${period(p)}.`, actions: btn("/reports", "Open report", "file-text")})
+      + `<section class="card"><div class="mini"><div><small>Average income</small><strong>${money(m.income)}</strong></div><div><small>Average expenses</small><strong>${money(m.outflow)}</strong></div>
+          <div><small>Savings rate</small><strong>${rate}%</strong></div><div><small>Emergency cover</small><strong id="cover">…</strong></div><div><small>Months covered</small><strong>${p.period.months}</strong></div></div></section>`
+      + AnalyticsPanel({id: "ive", span: 6, title: "Income vs expenditure", hint: "Total money in and out each month.", body: h.length ? "" : needsHistory()})
+      + AnalyticsPanel({id: "trend", span: 6, title: "Monthly spending trends", hint: "Your three biggest spending categories, month by month.", body: h.length ? "" : needsHistory()})
+      + AnalyticsPanel({id: "cats", span: 6, title: "Category-wise expenses", hint: "Every outgoing, as a monthly average."})
+      + AnalyticsPanel({id: "growth", span: 6, title: "Savings growth", hint: "What you kept (income minus expenses, SIP included), added up month by month.", body: h.length ? "" : needsHistory()})
+      + AnalyticsPanel({id: "flow", span: 6, title: "Cash flow", hint: "Net change each month after expenses and investments.", body: h.length ? "" : needsHistory()})
+      + AnalyticsPanel({id: "cmp", span: 6, title: "Financial performance", hint: "Your latest month against your average.", body: h.length > 1 ? "" : needsHistory()});
+
+    if (h.length) {
+      U.barChart($("#ive"), {cats, series: [{name: "Income", color: U.SERIES.income, values: h.map(x => x.income)}, {name: "Expenses", color: U.SERIES.outflow, values: h.map(x => x.outflow)}]});
+      $("#ive").insertAdjacentHTML("afterend", U.tableView(["Month", "Income", "Expenses"], h.map(x => [month(x.month), money(x.income), money(x.outflow)])));
+      const tot = {}; h.forEach(x => Object.entries(x.by).forEach(([c, v]) => { if (FS.SPEND.includes(c)) tot[c] = (tot[c] || 0) + v; }));
+      const top = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
+      if (top.length) {
+        U.lineChart($("#trend"), {cats, series: top.map((c, i) => ({name: label(c), color: U.CAT[i], values: h.map(x => x.by[c] || 0)}))});
+        $("#trend").insertAdjacentHTML("afterend", U.tableView(["Month", ...top.map(label)], h.map(x => [month(x.month), ...top.map(c => money(x.by[c] || 0))])));
+      } else $("#trend").innerHTML = empty("chart-column", "No day-to-day spending", "Your statement had no day-to-day spending lines.");
+      let run = 0; const kept = h.map(x => run += x.income - x.outflow);
+      U.lineChart($("#growth"), {cats, area: true, series: [{name: "Kept so far", color: U.SERIES.saved, values: kept}]});
+      $("#growth").insertAdjacentHTML("afterend", U.tableView(["Month", "Kept that month", "Kept so far"], h.map((x, i) => [month(x.month), money(x.income - x.outflow), money(kept[i])])));
+      const net = h.map(x => x.income - x.outflow - x.saved);
+      U.flowChart($("#flow"), {cats, values: net});
+      $("#flow").insertAdjacentHTML("afterend", U.tableView(["Month", "In", "Out", "Invested", "Net"], h.map((x, i) => [month(x.month), money(x.income), money(x.outflow), money(x.saved), money(net[i], true)])));
+    }
+    if (h.length > 1) {
+      const last = h[h.length - 1], avg = k => h.reduce((s, x) => s + x[k], 0) / h.length;
+      const row = (n, k, goodUp) => { const a = avg(k), d = a ? Math.round((last[k] - a) / a * 100) : 0, good = goodUp ? d >= 0 : d <= 0;
+        return `<tr><td>${n}</td><td>${money(last[k])}</td><td>${money(a)}</td><td class="${d === 0 ? "" : good ? "pos" : "dn"}">${d > 0 ? "+" : ""}${d}%</td></tr>`; };
+      $("#cmp").innerHTML = `<div class="tablewrap"><table class="stmt"><thead><tr><th></th><th>${month(last.month)}</th><th>Average</th><th>Change</th></tr></thead><tbody>
+        ${row("Income", "income", true)}${row("Expenses", "outflow", false)}${row("Invested", "saved", true)}</tbody></table></div>`;
+    }
+    $("#cats").innerHTML = U.rankBars([{name: label("rent"), value: p.fixed.rent_monthly}, {name: label("emi"), value: p.fixed.emi_monthly_total},
+      {name: label("family"), value: p.fixed.family_monthly_total}, {name: label("credit_card_bill"), value: p.fixed.credit_card_bill_monthly},
+      ...FS.SPEND.map(c => ({name: label(c), value: p.spending.by_category[c] || 0}))]);
+    engine(ctx).then(e => { const c = e.baseline.emergency_fund.cover_months; $("#cover").textContent = c == null ? "—" : `${c} months`; }).catch(() => { $("#cover").textContent = "—"; });
+  },
+
+  budgets(ctx) {
+    const p = ctx.snap, spent = p.spending.by_category;
+    let draft = {...ctx.budgets}, all = false;
+    const draw = () => {
+      const bs = FS.budgetStatus(draft, spent), total = bs.reduce((s, b) => s + b.limit, 0), used = bs.reduce((s, b) => s + b.spent, 0);
+      const alerts = bs.filter(b => b.level !== "ok");
+      const shown = FS.SPEND.filter(c => all || spent[c] || draft[c]);
+      root.innerHTML = sampleBar(ctx) + DashboardHeader({title: "Budgets", text: `Monthly limits by category. “Spent” is your monthly average for ${period(p)}.`})
+        + StatCard({label: "Monthly budget", icon: "wallet", feature: true, value: money(total), sub: `${bs.length} categor${bs.length === 1 ? "y" : "ies"} budgeted`})
+        + StatCard({label: "Spent", icon: "trending-down", value: money(used), sub: "In budgeted categories"})
+        + StatCard({label: total - used >= 0 ? "Remaining" : "Over budget", icon: "coins", value: `<span class="${total - used < 0 ? "neg" : ""}">${money(Math.abs(total - used))}</span>`, sub: total ? `${Math.round(used / total * 100)}% of budget used` : "Set limits below"})
+        + StatCard({label: "Alerts", icon: "bell", value: String(alerts.length), sub: alerts.length ? "Categories near or over" : "All within limits"})
+        + (alerts.length ? `<section class="card" aria-labelledby="al-h"><h2 id="al-h">Budget alerts</h2><div class="alerts" style="margin-top:10px">${alerts.map(b => `<div class="alert ${b.level}">${FS.I(b.level === "over" ? "circle-alert" : "triangle-alert", 16)}<span><b>${FS.esc(label(b.cat))}</b>: ${b.level === "over" ? `${money(-b.left)} a month over its ${money(b.limit)} limit.` : `${b.pct}% of its ${money(b.limit)} limit used.`}</span></div>`).join("")}</div></section>` : "")
+        + (bs.length ? `<div class="span-12 cards">${bs.sort((a, b) => b.pct - a.pct).map(b => U.BudgetCard(b)).join("")}</div>` : "")
+        + `<section class="card" aria-labelledby="ed-h"><div class="cardhead"><h2 id="ed-h">Set monthly limits</h2><div class="row"><button type="button" id="suggest">${FS.I("lightbulb", 16)} Suggest from my spending</button><button type="button" class="go" id="saveB"${ctx.sample ? " disabled" : ""}>Save budgets</button></div></div>
+            <p class="hint">Leave a limit empty for no budget. ${ctx.sample ? "Saving is off in the sample preview." : "Saved to your account."}</p>
+            <div>${shown.map(c => `<div class="brow"><b>${FS.esc(label(c))}</b><small>${money(spent[c] || 0)} / month</small><input inputmode="numeric" data-c="${c}" aria-label="${FS.esc(label(c))} monthly limit in rupees" placeholder="No limit" value="${draft[c] || ""}"></div>`).join("")}</div>
+            ${all || shown.length === FS.SPEND.length ? "" : '<button type="button" class="link" id="allC">Show all categories</button>'}<p class="note" id="bMsg" role="status" hidden style="margin-top:12px"></p></section>`;
+      root.querySelectorAll(".brow input").forEach(i => i.onchange = () => { const v = Number(i.value.replace(/[,\s₹]/g, "")); if (v > 0 && v < 1e9) draft[i.dataset.c] = Math.round(v); else delete draft[i.dataset.c]; draw(); });
+      $("#allC") && ($("#allC").onclick = () => { all = true; draw(); });
+      $("#suggest").onclick = () => { FS.SPEND.forEach(c => { if (spent[c] > 0 && !draft[c]) draft[c] = Math.ceil(spent[c] / 500) * 500; }); draw(); };
+      $("#saveB").onclick = async () => {
+        const b = $("#saveB"); b.disabled = true;
+        try { await FS.save({budgets: draft}); ctx.budgets = {...draft}; draw(); const m = $("#bMsg"); m.className = "note ok"; m.textContent = "Budgets saved."; m.hidden = false; }
+        catch (e) { const m = $("#bMsg"); m.className = "note err"; m.textContent = "Couldn't save your budgets: " + e.message; m.hidden = false; b.disabled = false; }
+      };
+    };
+    draw();
+  },
+
+  goals(ctx) {
+    const p = ctx.snap, start = (() => { const [y, mo] = p.period.end.split("-").map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`; })();
+    root.innerHTML = sampleBar(ctx) + DashboardHeader({title: "Goals", text: "What you're saving for, and when Finora's engine expects you to get there.", actions: btn("/profile#goals", "Edit goals", "pencil")})
+      + `<div class="span-12" id="gbody">${U.loading(3)}</div>`;
+    if (!ctx.goals.length) { $("#gbody").innerHTML = `<section class="card">${empty("target", "No goals yet", "Add what you're saving for and Finora will plan it from your monthly surplus.", btn("/profile#goals", "Add goals", "target", true))}</section>`; return; }
+    engine(ctx).then(e => {
+      const plan = e.baseline.goals, byName = Object.fromEntries(plan.map(g => [g.goal, g])), x = e.extra;
+      const total = ctx.goals.reduce((s, g) => s + g.target_amount, 0), ok = plan.filter(g => g.status === "on_track").length;
+      const saved = g => isEF(g) ? Math.min(p.balances.closing, g.target_amount) : 0;
+      const last = [...plan.map(g => g.target_date), ...plan.map(g => g.reached).filter(Boolean)].sort().pop();
+      const idx = ym => (+ym.slice(0, 4)) * 12 + +ym.slice(5, 7), span = Math.max(1, idx(last) - idx(start)), pos = ym => Math.max(0, Math.min(100, (idx(ym) - idx(start)) / span * 100));
+      $("#gbody").innerHTML = `<div class="dash">`
+        + StatCard({label: "Total targets", icon: "target", feature: true, value: money(total), sub: `${ctx.goals.length} goal${ctx.goals.length > 1 ? "s" : ""}`})
+        + StatCard({label: "On track", icon: "trending-up", value: `${ok} of ${plan.length}`, sub: "Reached by their target date"})
+        + StatCard({label: "Goals need", icon: "coins", value: money(x.required_monthly_saving), sub: "A month, to hit every date"})
+        + StatCard({label: "Left over now", icon: "piggy-bank", value: money(e.baseline.monthly.surplus), sub: "A month, after costs and SIP"})
+        + `<div class="span-12 cards">${ctx.goals.map(g => U.GoalCard(g, byName[g.name], saved(g), start)).join("")}</div>`
+        + AnalyticsPanel({id: "tl", title: "Goal timeline", hint: `From ${month(start)}. Goals are funded one at a time from your monthly surplus, earliest date first; your bank balance counts toward the emergency fund. Growth assumed at ${e.assumptions.goal_return_pct}% a year.`,
+            body: `<ul class="lgd"><li><span class="mark tgt"></span>Target date</li><li><span class="mark prj"></span>Projected</li></ul><div class="timeline">${plan.map(g => `<div class="tl"><b title="${FS.esc(g.goal)}">${FS.esc(g.goal)}</b>
+              <div class="track" role="img" aria-label="${FS.esc(g.goal)}: target ${month(g.target_date)}, ${g.reached ? "projected " + month(g.reached) : "not reachable yet"}"><span class="fill" style="width:${g.reached ? pos(g.reached) : 100}%"></span><span class="tgt" style="left:calc(${pos(g.target_date)}% - 1px)"></span>${g.reached ? `<span class="prj" style="left:${pos(g.reached)}%"></span>` : ""}</div></div>`).join("")}</div>
+              <div class="tlaxis" aria-hidden="true"><span>${month(start)}</span><span>${month(last)}</span></div>`
+              + U.tableView(["Goal", "Target", "By", "Projected"], plan.map(g => [FS.esc(g.goal), money(g.target_amount), month(g.target_date), g.reached ? month(g.reached) : "Not reachable"]))})
+        + `</div>`;
+    }).catch(err => { $("#gbody").innerHTML = `<section class="card">${engineError(err)}</section>`; });
+  },
+
+  reports(ctx) {
+    const p = ctx.snap, m = monthOf(p), sp = p.spending.by_category;
+    const rows = [["grp", "Money in"], ["", label("salary"), p.income.salary_monthly], ["", label("other_income"), p.income.other_income_monthly], ["tot", "Total income", m.income],
+      ["grp", "Fixed costs"], ["", label("rent"), p.fixed.rent_monthly], ["", label("emi"), p.fixed.emi_monthly_total], ["", label("family"), p.fixed.family_monthly_total], ["", label("credit_card_bill"), p.fixed.credit_card_bill_monthly],
+      ["grp", "Day-to-day spending"], ...FS.SPEND.filter(c => sp[c]).map(c => ["", label(c), sp[c]]), ["tot", "Total expenses", m.outflow],
+      ["grp", "Saving"], ["", `SIP (${p.sip.status})`, m.sip], ["tot", "Left over each month", m.surplus]].filter(r => r[0] || r[2]);
+    root.innerHTML = sampleBar(ctx) + `<section class="card"><div class="report-h"><div><span class="badge gold">${FS.I("file-text", 12)} Monthly report</span>
+        <h1 style="font:700 26px/1.2 var(--display);margin:8px 0 2px">Financial summary · ${period(p)}</h1><p class="hint" style="margin:0">Monthly averages from your confirmed statement. Prepared ${U.date(new Date().toISOString().slice(0, 10))}${ctx.sample ? " · sample person, not real data" : ""}.</p></div>
+        <div class="row no-print"><button type="button" id="csv">${FS.I("file-text", 16)} Download CSV</button><button type="button" class="go" onclick="print()">${FS.I("printer", 16)} Print or save PDF</button></div></div>
+        <div class="mini" style="margin-top:18px"><div><small>Income</small><strong>${money(m.income)}</strong></div><div><small>Expenses</small><strong>${money(m.outflow)}</strong></div>
+        <div><small>Left over</small><strong class="${m.surplus < 0 ? "neg" : ""}">${money(m.surplus)}</strong></div><div><small>Savings rate</small><strong>${m.income ? Math.round((m.surplus + m.sip) / m.income * 100) : 0}%</strong></div>
+        <div><small>Bank balance</small><strong>${money(p.balances.closing)}</strong></div><div><small>Safe to spend</small><strong id="rSafe">…</strong></div></div>
+        ${p.flags.includes("balance_mismatch") ? '<p class="note warn" style="margin-top:14px">A page of this statement seemed to be missing, so some numbers may be low.</p>' : ""}</section>`
+      + AnalyticsPanel({id: "stmt", span: 6, title: "Income statement", hint: "Per month.", body: `<div class="tablewrap"><table class="stmt"><tbody>${rows.map(([k, n, v]) => k === "grp" ? `<tr class="grp"><td colspan="2">${n}</td></tr>`
+          : `<tr class="${k}"><td>${FS.esc(n)}</td><td class="${v < 0 ? "neg" : ""}">${money(v)}</td></tr>`).join("")}</tbody></table></div>`})
+      + `<div class="span-6" style="display:grid;gap:20px;align-content:start">` + AnalyticsPanel({id: "rDonut", title: "Where spending goes", body: U.donut(FS.SPEND.map(c => ({name: label(c), value: sp[c] || 0}))) || empty("chart-pie", "No spending found", "")})
+        + AnalyticsPanel({id: "rGoals", title: "Goals", body: U.loading(2)}) + `</div>`
+      + (ctx.history.length > 1 ? AnalyticsPanel({id: "rIve", title: "Income vs expenditure by month"}) : "")
+      + AnalyticsPanel({id: "rBud", title: "Budgets", body: (() => { const bs = FS.budgetStatus(ctx.budgets, sp); return bs.length ? `<div class="tablewrap"><table class="stmt"><thead><tr><th>Category</th><th>Limit</th><th>Spent</th><th>Status</th></tr></thead><tbody>${bs.map(b => `<tr><td>${FS.esc(label(b.cat))}</td><td>${money(b.limit)}</td><td>${money(b.spent)}</td><td>${b.level === "over" ? "Over" : b.level === "warn" ? b.pct + "% used" : "On track"}</td></tr>`).join("")}</tbody></table></div>` : empty("wallet", "No budgets set", "", btn("/budgets", "Set budgets", "wallet")); })()});
+    if (ctx.history.length > 1) U.barChart($("#rIve"), {cats: ctx.history.map(h => monthShort(h.month)), series: [{name: "Income", color: U.SERIES.income, values: ctx.history.map(h => h.income)}, {name: "Expenses", color: U.SERIES.outflow, values: ctx.history.map(h => h.outflow)}]});
+    $("#csv").onclick = () => {
+      const q = s => `"${String(s).replace(/"/g, '""')}"`, csv = "Item,Per month (INR)\n" + rows.filter(r => r[0] !== "grp").map(([, n, v]) => `${q(n)},${Math.round(v)}`).join("\n");
+      const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(new Blob([csv], {type: "text/csv"})), download: `finora-report-${p.period.end}.csv`}); a.click(); URL.revokeObjectURL(a.href);
+    };
+    engine(ctx).then(e => {
+      $("#rSafe").textContent = money(e.extra.safe_to_spend);
+      $("#rGoals").innerHTML = `<div class="tablewrap"><table class="stmt"><thead><tr><th>Goal</th><th>Target</th><th>Status</th></tr></thead><tbody>${e.baseline.goals.map(g => `<tr><td>${FS.esc(g.goal)}<br><small class="hint">by ${month(g.target_date)}</small></td><td>${money(g.target_amount)}</td><td><span class="badge ${g.status}">${{on_track: "On track", late: `${g.months_late} mo late`, unreachable: "Not reachable"}[g.status]}</span></td></tr>`).join("")}</tbody></table></div>`;
+    }).catch(err => { $("#rSafe").textContent = "—"; $("#rGoals").innerHTML = engineError(err); });
+  },
+};
+
+(async () => {
+  try {
+    const ctx = await loadAll();
+    const go = VIEWS[VIEW] || VIEWS.dashboard;
+    if (!ctx.snap) { root.innerHTML = DashboardHeader({title: document.querySelector(".crumb")?.firstChild?.textContent || "Dashboard", text: FS.TAGLINE}) + noSnapshot(); return; }
+    go(ctx);
+  } catch (e) {
+    root.innerHTML = `<section class="card">${empty("circle-alert", "Something went wrong loading your numbers", FS.esc(e.message || "Unknown error") + ". Reload the page; if it keeps happening, log out and back in.",
+      '<button type="button" class="go" onclick="location.reload()">Reload</button>')}</section>`;
+  }
+})();
+</script>
+</body>
+</html>

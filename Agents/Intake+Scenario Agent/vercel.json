@@ -60,6 +60,34 @@
     {
       "source": "/shell.css",
       "destination": "/api/page?name=shell.css"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/api/page?name=app"
+    },
+    {
+      "source": "/transactions",
+      "destination": "/api/page?name=app"
+    },
+    {
+      "source": "/analytics",
+      "destination": "/api/page?name=app"
+    },
+    {
+      "source": "/budgets",
+      "destination": "/api/page?name=app"
+    },
+    {
+      "source": "/goals",
+      "destination": "/api/page?name=app"
+    },
+    {
+      "source": "/reports",
+      "destination": "/api/page?name=app"
+    },
+    {
+      "source": "/ui.js",
+      "destination": "/api/page?name=ui.js"
     }
   ]
 }

@@ -146,15 +146,18 @@ def test_pipeline_uses_claude_as_the_only_reader():
     m = MANIFEST[0]
     claude = _claude_json(m)
     d = pipeline.draft((SAMPLES / m["file"]).read_bytes(), client=FakeClaude(claude))
+    assert d["readers"] == {"source": "claude", "claude": True, "mode": "claude_only"}
     assert not [q for q in d["questions"] if q["kind"] in ("reading", "header")]
     assert len(d["lines"]) == len(claude["transactions"]) and all(l["status"] == "single" for l in d["lines"])
 
 
-def test_pipeline_without_claude_raises_unreadable():
+def test_pipeline_falls_back_to_statement_text_quietly():
     import anthropic
-    with pytest.raises(pipeline.Unreadable):
-        pipeline.draft((SAMPLES / MANIFEST[0]["file"]).read_bytes(),
+    m = MANIFEST[0]
+    d = pipeline.draft((SAMPLES / m["file"]).read_bytes(),
                        client=FakeClaude(error=anthropic.APIConnectionError(request=None)))
+    assert d["readers"] == {"source": "pdf_text", "claude": False, "mode": "tesseract_only"}
+    assert len(d["lines"]) == m["txn_count"] and not d["questions"]
 
 
 # ---------- web API ----------
@@ -162,22 +165,12 @@ def post(body):
     return web.handle(json.dumps(body).encode())
 
 
-def claude_reads_text(monkeypatch):
-    """Stand-in for Claude in web tests: transcribes the PDF's text layer, categories left to the rules."""
-    def fake(data, client=None):
-        r = parse(open_pdf(data)[1])
-        tx = [{**t, "category": "other" if t["amount"] < 0 else "other_income", "needs_user_check": False, "question": None}
-              for t in r["transactions"]]
-        return {**r["header"], "transactions": tx}
-    monkeypatch.setattr(pipeline.reader_claude, "read", fake)
-
-
 def b64(name):
     return base64.b64encode((SAMPLES / name).read_bytes()).decode()
 
 
 def test_web_password_flow(monkeypatch):
-    claude_reads_text(monkeypatch)
+    monkeypatch.setattr(pipeline.reader_claude, "read", lambda *a: (_ for _ in ()).throw(TypeError()))
     assert post({"action": "read", "pdf": b64("26_password_protected.pdf")}) == (200, {"need_password": True})
     s, out = post({"action": "read", "pdf": b64("26_password_protected.pdf"), "password": "nope"})
     assert out["error"] == "wrong password"
@@ -185,10 +178,13 @@ def test_web_password_flow(monkeypatch):
     assert s == 200 and len(out["lines"]) == 39
 
 
-def test_web_without_claude_gives_a_plain_error(monkeypatch):
+def test_web_scan_without_claude_uses_the_browsers_ocr(monkeypatch):
     monkeypatch.setattr(pipeline.reader_claude, "read", lambda *a: (_ for _ in ()).throw(TypeError()))
-    s, out = post({"action": "read", "pdf": b64("01_salaried_stable.pdf")})
-    assert s == 503 and "try again" in out["error"]
+    body = {"action": "read", "pdf": b64("25_scanned_image_only.pdf")}
+    assert post(body) == (200, {"need_ocr": True})
+    s, out = post({**body, "ocr_text": (Path(__file__).parent / "data/ocr_25_tesseract.txt").read_text()})
+    assert s == 200 and out["lines"] and out["readers"]["source"] == "tesseract"
+    assert post({**body, "ocr_text": ""})[0] == 422
 
 
 def test_web_rejects_bad_input():
@@ -200,9 +196,9 @@ def test_web_rejects_bad_input():
 @pytest.mark.parametrize("m", MANIFEST[:24], ids=lambda m: m["file"][:2])
 def test_snapshot_is_accepted_by_scenario_agent(m, monkeypatch):
     if "scanned" in m["file"]:
-        pytest.skip("a scan has no text for the stand-in to transcribe")
+        pytest.skip("needs OCR")
     from scenario.web import clean_profile
-    claude_reads_text(monkeypatch)
+    monkeypatch.setattr(pipeline.reader_claude, "read", lambda *a: (_ for _ in ()).throw(TypeError()))
     _, d = post({"action": "read", "pdf": b64(m["file"]), "password": m["password"]})
     s, out = post({"action": "snapshot", "header": d["header"], "lines": d["lines"]})
     assert s == 200, out
@@ -215,7 +211,7 @@ def test_snapshot_is_accepted_by_scenario_agent(m, monkeypatch):
 
 
 def test_user_added_line_counts_but_does_not_break_balance_check(monkeypatch):
-    claude_reads_text(monkeypatch)
+    monkeypatch.setattr(pipeline.reader_claude, "read", lambda *a: (_ for _ in ()).throw(TypeError()))
     _, d = post({"action": "read", "pdf": b64("01_salaried_stable.pdf")})
     cash = {"date": d["header"]["period_end"], "description": "Cash to maid", "amount": -3000.0, "balance": None,
             "category": "other", "manual": True}
@@ -223,3 +219,4 @@ def test_user_added_line_counts_but_does_not_break_balance_check(monkeypatch):
     assert s == 200 and out["problems"] == [] and out["profile"]["flags"] == []
     _, before = post({"action": "snapshot", "header": d["header"], "lines": d["lines"]})
     assert out["profile"]["spending"]["monthly_total"] == before["profile"]["spending"]["monthly_total"] + 3000
+

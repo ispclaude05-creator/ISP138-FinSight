@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%2329466C'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23EDE3D6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%2329466C'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23DCE4EF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .drop{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;border:1.5px dashed #D1A47D;border-radius:18px;padding:30px 16px;cursor:pointer;
@@ -36,17 +36,17 @@
 .def{font-size:11px;opacity:.75;font-weight:500}
 .snap{border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.85)}
 .line{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line2);font-size:14px;transition:background .2s}
-.line:hover{background:rgba(247,243,236,.5)}
+.line:hover{background:rgba(238,242,247,.5)}
 .line span{font-weight:600}.line small{color:var(--mut);font-size:12.5px}
 .line strong{font:700 15px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.line.head{background:rgba(247,243,236,.6);border-top:0;padding:9px 16px}
+.line.head{background:rgba(238,242,247,.6);border-top:0;padding:9px 16px}
 .line.head span,.line.head small,.line.head strong{font:700 12px Figtree,sans-serif;color:var(--mut)}
 .group-h{background:var(--n50);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#17243D;font-weight:800;padding:7px 16px;border-top:1px solid var(--line2)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
 .tools input,.tools select{margin:0;width:auto;flex:1;min-width:150px;padding:8px 11px}
 .tools .go{padding:9px 14px}
 .txwrap{max-height:520px;overflow:auto;border:1px solid var(--line2);border-radius:16px;background:rgba(255,255,255,.88)}
-.txwrap thead th{position:sticky;top:0;z-index:1;background:#F7F3EC}
+.txwrap thead th{position:sticky;top:0;z-index:1;background:#EEF2F7}
 #txns td:first-child{white-space:nowrap}
 td.amt,th.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td select{margin:0;padding:5px 8px;font-size:12.5px;max-width:200px;border-radius:9px}
@@ -55,9 +55,9 @@ td select{margin:0;padding:5px 8px;font-size:12.5px;max-width:200px;border-radiu
 .tag.both{background:var(--okbg);color:var(--ok)}
 .tag.chk{background:var(--warnbg);color:#92400E}
 .tag.you{background:var(--n50);color:var(--blue2)}
-tr.changed td{background:rgba(247,243,236,.55)}
+tr.changed td{background:rgba(238,242,247,.55)}
 .del{padding:3px 9px;font-size:13px;border-radius:8px}
-.addform{border:1px solid var(--n100);background:#F7F3EC;border-radius:16px;padding:14px;margin:0 0 12px;animation:rise .35s var(--ease)}
+.addform{border:1px solid var(--n100);background:#EEF2F7;border-radius:16px;padding:14px;margin:0 0 12px;animation:rise .35s var(--ease)}
 .addform .grid{grid-template-columns:140px minmax(160px,2fr) minmax(120px,1fr) minmax(150px,1fr)}
 .addform .seg{margin-top:6px}
 .addform .row{justify-content:flex-end;margin-top:12px}
@@ -81,7 +81,7 @@ tr.changed td{background:rgba(247,243,236,.55)}
 @keyframes editglow{50%{box-shadow:0 0 0 2px #52749A,0 0 0 10px rgba(209,164,125,.08),0 24px 44px -24px rgba(41,70,108,.6)}}
 .txwrap.editing thead th{background:#E6ECF6}
 .txwrap.editing td:not(.ed){color:var(--mut)}
-.txwrap.editing td.ed{background:rgba(247,243,236,.45)}
+.txwrap.editing td.ed{background:rgba(238,242,247,.45)}
 .amtin,.catin{margin:0;padding:6px 10px;font-size:13px;border-radius:10px;border:1.5px dashed var(--n300);background:#fff}
 .amtin{width:110px;text-align:right;font-variant-numeric:tabular-nums}
 .catin{width:190px}

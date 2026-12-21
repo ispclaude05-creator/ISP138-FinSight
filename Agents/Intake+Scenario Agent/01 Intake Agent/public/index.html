@@ -485,10 +485,11 @@ $("#cancel").onclick = () => {
 };
 
 // ---------- wiring ----------
-$("#file").onchange = () => start($("#file").files[0]);
+$("#file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; start(f); };   // cleared so picking the same file again still works
 const drop = $("#drop");
 drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
-drop.ondragleave = () => drop.classList.remove("over");
+drop.ondragleave = e => { if (!drop.contains(e.relatedTarget)) drop.classList.remove("over"); };
+["dragover", "drop"].forEach(t => addEventListener(t, e => e.preventDefault()));   // a PDF dropped beside the box must not open in the tab
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); start(e.dataTransfer.files[0]); };
 $("#pwGo").onclick = () => read();
 $("#pw").onkeydown = e => { if (e.key === "Enter") read(); };

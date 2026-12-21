@@ -225,23 +225,10 @@ const HI_RE = [
   [/^Sample (\S+) · salary (\S+) · (\d+) goals( · ⚠ missing page)?$/, (_, id, sal, n, m) => `नमूना ${id} · सैलरी ${sal} · ${n} लक्ष्य${m ? " · ⚠ पेज छूटा है" : ""}`],
   [/^I need (.+) to calculate this\.$/, (_, x) => `इसकी गणना के लिए मुझे ${x.split(" and ").map(hiWord).join(" और ")} चाहिए।`],
 ];
-const HI_ASSUME = [   // the assumptions line is built from pieces, so it is translated piece by piece
-  ["Assumptions: savings grow ", "मान्यताएँ: बचत "], ["% a year, inflation ignored, emergency fund = ", "% सालाना बढ़ती है, महंगाई नहीं जोड़ी गई, इमरजेंसी फंड = "],
-  [" months of costs, plan starts ", " महीने का खर्च, योजना शुरू "], [", loan at ", ", लोन "], ["% for ", "% पर "], [" years", " साल के लिए"],
-  [", rent ×", ", नए शहर में किराया ×"], [" and spending ×", " और खर्च ×"], [" in the new city", ""],
-  ["Rent continues after the loan starts; down payment and tax benefits are not modelled.", "लोन शुरू होने के बाद भी किराया चलता रहता है; डाउन पेमेंट और टैक्स छूट नहीं जोड़ी गई।"],
-  ["The hike is applied to take-home pay; tax changes are not modelled.", "बढ़ोतरी हाथ में आने वाली सैलरी पर लगाई गई है; टैक्स में बदलाव नहीं जोड़ा गया।"],
-  ["No rent today, so none is assumed after the move.", "अभी किराया नहीं है, इसलिए शहर बदलने के बाद भी नहीं माना गया।"],
-  ["The SIP is already running, so restarting it changes nothing.", "SIP पहले से चालू है, इसलिए फिर शुरू करने से कुछ नहीं बदलता।"],
-  ["SIP money is not counted toward the listed goals.", "SIP का पैसा ऊपर दिए लक्ष्यों में नहीं गिना गया।"],
-  ["No SIP is running now, so there is nothing to pause.", "अभी कोई SIP चालू नहीं है, इसलिए रोकने को कुछ नहीं है।"],
-  ["Income does not cover fixed costs plus the saving every goal needs; some goal dates must move.", "आमदनी तय खर्च और हर लक्ष्य की बचत दोनों के लिए काफ़ी नहीं है; कुछ लक्ष्यों की तारीख़ आगे करनी होगी।"],
-];
-function toHindi(s, assume) {
+function toHindi(s) {
   const t = s.trim(); if (!t) return null;
   let h = HIL[t.toLowerCase()];
   if (h == null) for (const [re, to] of HI_RE) if (re.test(t)) { h = t.replace(re, to); break; }
-  if (h == null && assume) { h = t; for (const [en, hi] of HI_ASSUME) h = h.split(en).join(hi); if (h === t) h = null; }
   return h == null ? null : s.replace(t, h);
 }
 let swapped = [];   // [node, attribute or null, English text]
@@ -253,7 +240,7 @@ function hindi(root) {
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     const el = n.parentElement;
     if (!el || el.closest("script, style, .msg.me, .hq")) continue;   // never touch what the user typed
-    const h = toHindi(n.data, el.closest(".disclaimer")); if (h) { swapped.push([n, null, n.data]); n.data = h; }
+    const h = toHindi(n.data); if (h) { swapped.push([n, null, n.data]); n.data = h; }
   }
   for (const el of [root, ...root.querySelectorAll("[placeholder], [aria-label]")]) for (const a of ["placeholder", "aria-label"]) {
     const v = el.getAttribute?.(a), h = v && toHindi(v); if (h) { swapped.push([el, a, v]); el.setAttribute(a, h); }
@@ -390,7 +377,7 @@ function result(out, type, params, q) {
   const rows = [["Income", "income"], ["Rent", "rent"], ["EMIs", "emis"], ["Family", "family"], ["Card bill", "credit_card_bill"], ["Spending", "spending"], ["SIP", "sip"], ["Left over", "surplus"]];
   const cols = [["Now", b0], ["After", s]]; if (later) cols.push([`From month ${later.starts_in_months}`, later.monthly]);
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
-  const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g])), a = e.assumptions;
+  const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g]));
   const b = bot(`<div class="pair"><div class="tilt"><small>Now · left over each month</small><strong>${rupee(b0.surplus)}</strong></div>
       <div class="with tilt${after < 0 ? " neg" : ""}"><small>With this change${later ? ` · from month ${later.starts_in_months}` : ""}</small><strong>${rupee(after)}</strong></div></div>
     <div class="kpis">${k.map(([l, v]) => `<div class="kpi tilt"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("")}</div>
@@ -399,7 +386,6 @@ function result(out, type, params, q) {
       rows.map(([l, key]) => `<tr><th scope="row">${l}</th>${cols.map(c => `<td class="${c[1][key] < 0 ? "neg" : ""}">${rupee(c[1][key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
     <details class="more"><summary>Your goals</summary><div class="tablewrap"><table><thead><tr><th scope="col">Goal</th><th scope="col">Target</th><th scope="col">By</th><th scope="col">Now</th><th scope="col">After</th></tr></thead><tbody>${
       e.scenario.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td><td><span class="badge ${before[g.goal].status}">${status(before[g.goal])}</span></td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("")}</tbody></table></div></details>
-    <p class="disclaimer">Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${esc(a.plan_starts)}${a.loan_rate_pct ? `, loan at ${a.loan_rate_pct}% for ${a.loan_years} years` : ""}${a.city_rent_multiplier ? `, rent ×${a.city_rent_multiplier} and spending ×${a.city_spending_multiplier} in the new city` : ""}. ${esc((e.notes || []).join(" "))}</p>
     <div class="qchips"><button type="button" class="chip again">Change the numbers</button><button type="button" class="chip other">Ask something else</button></div>`, true);
   requestAnimationFrame(() => requestAnimationFrame(() => msgs.scrollTop += b.parentElement.getBoundingClientRect().top - msgs.getBoundingClientRect().top - 12));   // show the result from its top
   b.querySelector(".again").onclick = () => setup(type, params, q, "picked");

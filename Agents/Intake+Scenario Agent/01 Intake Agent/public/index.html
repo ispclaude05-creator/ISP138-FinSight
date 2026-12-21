@@ -63,8 +63,40 @@ tr.changed td{background:rgba(234,242,255,.55)}
 .addform .row{justify-content:flex-end;margin-top:12px}
 .empty-row td{text-align:center;color:var(--mut);padding:18px}
 .actions .go{padding:12px 22px}
+/* transactions: view mode and edit mode */
+.cat{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--n50);color:#1E3A8A;white-space:nowrap}
+.penbtn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;font-weight:700;color:var(--blue2);background:#fff}
+.penbtn .i-done{display:none}
+.penbtn[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 10px 22px -12px rgba(15,23,42,.8)}
+.penbtn[aria-pressed=true] .i-pen{display:none}.penbtn[aria-pressed=true] .i-done{display:block}
+.penbtn:not([aria-pressed=true]) .i-pen{animation:wiggle 3.5s ease-in-out infinite;transform-origin:20% 80%}
+@keyframes wiggle{0%,86%,100%{transform:none}90%{transform:rotate(-14deg)}95%{transform:rotate(10deg)}}
+.editbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 14px;border-radius:14px;color:#fff;font-size:13.5px;
+  background:linear-gradient(110deg,#1D4ED8,#2563EB 40%,#4F8BFF 60%,#1D4ED8);background-size:250% 100%;animation:slide .4s var(--ease),sheen 4s linear infinite}
+.editbar b{font-weight:800}
+@keyframes slide{from{opacity:0;transform:translateY(-8px)}}
+@keyframes sheen{to{background-position:-250% 0}}
+.txwrap{transition:box-shadow .35s,border-color .35s}
+.txwrap.editing{border-color:transparent;box-shadow:0 0 0 2px var(--blue),0 0 0 7px rgba(37,99,235,.14),0 24px 44px -24px rgba(37,99,235,.6);animation:editglow 2.6s ease-in-out infinite}
+@keyframes editglow{50%{box-shadow:0 0 0 2px #4F8BFF,0 0 0 10px rgba(79,139,255,.08),0 24px 44px -24px rgba(37,99,235,.6)}}
+.txwrap.editing thead th{background:#E3ECFF}
+.txwrap.editing td:not(.ed){color:var(--mut)}
+.txwrap.editing td.ed{background:rgba(234,242,255,.45)}
+.amtin,.catin{margin:0;padding:6px 10px;font-size:13px;border-radius:10px;border:1.5px dashed var(--n300);background:#fff}
+.amtin{width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.catin{width:190px}
+.amtin:focus,.catin:focus{border-style:solid}
+.amtin.bad{border-color:var(--bad);background:#FDECEA}
+tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
+.catlist{position:fixed;z-index:70;margin:0;padding:6px;list-style:none;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line2);border-radius:14px;
+  box-shadow:0 24px 50px -18px rgba(15,23,42,.35);animation:pop .18s var(--ease)}
+.catlist li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font-size:13.5px;cursor:pointer}
+.catlist li:hover,.catlist li.act{background:var(--n50)}
+.catlist li.cur{font-weight:700}
+.catlist li small{margin-left:auto;color:var(--mut);font-size:11px}
+.catlist li.addcat{margin-top:4px;border-top:1px solid var(--line2);border-radius:0 0 9px 9px;color:var(--blue2);font-weight:700;flex-wrap:wrap}
 @media (max-width:900px){.addform .grid{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}.line{grid-template-columns:1fr auto}.line small{grid-column:1;grid-row:2}}
+@media (max-width:640px){.catin{width:150px}.amtin{width:90px}.line{grid-template-columns:1fr auto}.line small{grid-column:1;grid-row:2}}
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -73,7 +105,7 @@ tr.changed td{background:rgba(234,242,255,.55)}
 <div class="app">
 <aside class="side" data-page="intake"></aside>
 <div class="main">
-<header class="top"><span class="stepchip">AGENT 01 · INTAKE</span><h1>Drop your statement. <em>Get your month.</em></h1>
+<header class="top"><span class="stepchip">UPLOAD DOCS</span><h1>Drop your statement. <em>Get your month.</em></h1>
   <p class="sub">We read every line, you fix anything we got wrong or add what's missing, and FinSight builds your monthly money snapshot.</p><span class="pill">✓ Statement never stored</span></header>
 <main class="content">
 <div class="col">
@@ -115,11 +147,10 @@ tr.changed td{background:rgba(234,242,255,.55)}
       <div><span>SIP and goals</span><span>₹ —</span></div><div><span>Day-to-day spending</span><span>₹ —</span></div></div>
   </section>
   <div class="col" id="step2" hidden>
-    <div id="readers"></div>
     <div id="problems" class="col" style="gap:10px"></div>
     <div class="ask" id="ask" hidden>
       <p><strong id="askTitle"></strong></p>
-      <p style="color:var(--mut);font-size:13px">If you skip a question, FinSight uses Claude's reading.</p>
+      <p style="color:var(--mut);font-size:13px">If you skip a question, FinSight keeps its own guess.</p>
       <div id="questions"></div>
     </div>
     <section class="card" aria-labelledby="s2">
@@ -127,10 +158,16 @@ tr.changed td{background:rgba(234,242,255,.55)}
       <p class="hint">Nothing is calculated until you confirm. Monthly amounts are averages over <span id="months">the statement period</span>.</p>
       <div class="snap" id="snap" aria-live="polite"></div>
       <h3>Every transaction</h3>
-      <p class="hint">Change any line's category, or add a line the statement doesn't show (cash spends, rent paid by UPI from another account). The snapshot updates as you go.</p>
+      <p class="hint">Tap the pen to fix an amount or a category, or add a line the statement doesn't show (cash spends, rent paid from another account). The snapshot updates as you go.</p>
       <div class="tools"><input id="find" type="search" placeholder="Search lines…" aria-label="Search lines">
         <select id="show" aria-label="Show category"><option value="">All categories</option></select>
+        <button type="button" class="penbtn" id="editBtn" aria-pressed="false" aria-controls="txns" title="Edit amounts and categories">
+          <svg class="i-pen" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.8 13.2 5.5 6 12.7H3.3V10z"/><path d="M9.2 4.1 11.9 6.8"/></svg>
+          <svg class="i-done" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+          <span>Edit</span></button>
         <button type="button" class="go" id="addLine">+ Add a line</button></div>
+      <div class="editbar" id="editBar" hidden role="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.8 13.2 5.5 6 12.7H3.3V10z"/></svg>
+        <span><b>Edit mode.</b> Change any amount or category. Type in a category to search, or add your own.</span></div>
       <form class="addform" id="addForm" hidden novalidate>
         <div class="grid">
           <label>Date<input type="date" id="nDate" required></label>
@@ -142,7 +179,8 @@ tr.changed td{background:rgba(234,242,255,.55)}
         <p class="note err" id="nErr" role="alert" hidden style="margin-top:10px"></p>
         <div class="row"><button type="button" id="nCancel">Cancel</button><button type="submit" class="go">Add line</button></div>
       </form>
-      <div class="txwrap"><table id="txns"></table></div>
+      <div class="txwrap" id="txwrap"><table id="txns"></table></div>
+      <ul class="catlist" id="catList" role="listbox" hidden></ul>
       <div class="actions">
         <button type="button" class="link danger" id="cancel">Cancel and delete statement</button>
         <button type="button" class="go" id="confirm">Confirm snapshot</button>
@@ -163,7 +201,7 @@ const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", 
 const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund"];
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/";
 const TESSERACT = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
-let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, added = [], profile = null, timer = null;
+let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, amounts = {}, names = {}, custom = [], added = [], editing = false, profile = null, timer = null;
 
 const cur = () => draft?.header?.currency || "INR";
 const money = n => {
@@ -200,7 +238,7 @@ async function start(f) {
 
 async function read(ocrText) {
   const pw = $("#pw").value || undefined;
-  status(`<span class="spin"></span>${ocrText ? "Claude is reading your statement too…" : "Reading your statement with Tesseract and Claude…"} This can take a minute or two for long statements.`);
+  status(`<span class="spin"></span>Reading your statement… This can take a minute or two for long statements.`);
   try {
     const out = await api({action: "read", pdf: pdfB64, password: pw, ocr_text: ocrText});
     if (out.need_password) {
@@ -240,15 +278,9 @@ async function ocr(password) {   // scanned PDF: Tesseract runs here in your bro
 
 // ---------- step 2: check ----------
 function showDraft(d) {
-  draft = d; answers = {}; edits = {}; added = []; $("#addForm").hidden = true; $("#find").value = "";
+  draft = d; answers = {}; edits = {}; amounts = {}; names = {}; custom = []; added = []; $("#addForm").hidden = true; $("#find").value = ""; setEditing(false);
   d.questions.forEach((q, i) => answers[i] = q.default);
-  const r = d.readers, n = d.lines.length;
-  const tess = r.tesseract === "tesseract" ? "Tesseract OCR" : "the PDF's own text";
-  let html;
-  if (r.mode === "both") html = `<p class="note ok">✓ <strong>${d.agreed} of ${n} lines</strong> were read the same by ${tess} and by Claude. They are confirmed.</p>`;
-  else if (r.mode === "claude_only") html = `<p class="note warn">Tesseract couldn't make sense of this layout, so only Claude's reading is used. Please check the lines below.</p>`;
-  else html = `<p class="note warn">${esc(r.note || "")} Every line below comes from ${tess}: please check them.</p>`;
-  $("#readers").innerHTML = html;
+  const n = d.lines.length;
   $("#problems").innerHTML = (d.problems.length ? `<p class="note warn">⚠ The balances don't add up (${esc(d.problems.join("; "))}). A page may be missing or edited, so the numbers may be incomplete.</p>` : "")
     + (d.header.statement_type === "credit_card" ? `<p class="note warn">This is a credit card statement: it shows spending but not your salary. Upload your bank account statement for a full picture.</p>` : "")
     + (cur() !== "INR" ? `<p class="note warn">This statement is in ${esc(cur())}. FinSight's planning works in rupees, so treat the what-if numbers as ${esc(cur())}.</p>` : "")
@@ -285,8 +317,8 @@ function finalLines() {   // the user's answers applied; unanswered questions ke
     const a = pick[l.id];
     if ((l.status === "only_claude" && a === "drop") || (l.status === "only_tesseract" && a !== "keep")) continue;
     const src = l.status === "mismatch" && a === "tesseract" ? l.alt : l;
-    out.push({id: l.id, status: l.status, date: src.date, description: src.description, amount: src.amount,
-              balance: src.balance ?? null, category: edits[l.id] || cat[l.id] || l.category});
+    out.push({id: l.id, status: l.status, date: src.date, description: src.description, amount: amounts[l.id] ?? src.amount,
+              balance: src.balance ?? null, category: edits[l.id] || cat[l.id] || l.category, label: names[l.id] || null});
   }
   for (const l of added) out.push({...l, status: "manual", balance: null, manual: true});   // lines you added
   return out;   // statement order: the running-balance check depends on it
@@ -300,32 +332,115 @@ function finalHeader() {
 
 const IN_CATS = ["salary", "other_income", "refund"];
 const catsFor = amount => ORDER.filter(c => (amount > 0) === IN_CATS.includes(c));
+const fdate = d => String(d).split("-").reverse().join("-");   // 2026-10-05 -> 05-10-2026
+const labelOf = l => l.label || draft.labels[l.category];
+const lineById = id => finalLines().find(l => l.id === id);
 function renderTxns() {
   const lines = finalLines(), q = $("#find").value.trim().toLowerCase(), only = $("#show").value;
-  const shown = lines.filter(l => (!only || l.category === only) && (!q || `${l.description} ${l.date} ${draft.labels[l.category]}`.toLowerCase().includes(q)));
-  const opt = l => catsFor(l.amount).map(c => `<option value="${c}"${c === l.category ? " selected" : ""}>${esc(draft.labels[c])}</option>`).join("");
-  const tag = s => s === "matched" ? '<span class="tag both">both readers</span>' : s === "manual" ? '<span class="tag you">added by you</span>'
-    : s === "single" ? '<span class="tag">one reader</span>' : '<span class="tag chk">you checked</span>';
-  $("#txns").innerHTML = `<thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Read by</th><th>Category</th><th><span class="sr" hidden>Remove</span></th></tr></thead><tbody>` +
-    (shown.map(l => `<tr${edits[l.id] ? ' class="changed"' : ""}><td>${esc(l.date)}</td><td>${esc(l.description)}</td><td class="amt${l.amount > 0 ? " in" : ""}">${money(l.amount)}</td><td>${tag(l.status)}</td>
-      <td><select data-id="${l.id}" aria-label="Category for ${esc(l.description)}">${opt(l)}</select></td>
-      <td>${l.status === "manual" ? `<button type="button" class="del" data-del="${l.id}" aria-label="Remove ${esc(l.description)}">×</button>` : ""}</td></tr>`).join("")
-     || `<tr class="empty-row"><td colspan="6">No lines match.</td></tr>`) + "</tbody>";
+  const shown = lines.filter(l => (!only || l.category === only) && (!q || `${l.description} ${fdate(l.date)} ${labelOf(l)}`.toLowerCase().includes(q)));
+  const changed = l => edits[l.id] || amounts[l.id] != null || names[l.id];
+  $("#txns").innerHTML = `<thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Category</th></tr></thead><tbody>` +
+    (shown.map(l => `<tr data-row="${l.id}"${changed(l) ? ' class="changed"' : ""}><td>${fdate(l.date)}</td>
+      <td>${esc(l.description)}${l.status === "manual" ? ` <span class="tag you">added</span> <button type="button" class="del" data-del="${l.id}" aria-label="Remove ${esc(l.description)}">×</button>` : ""}</td>
+      ${editing
+        ? `<td class="amt ed"><input class="amtin" data-amt="${l.id}" inputmode="decimal" value="${Math.abs(l.amount)}" aria-label="Amount for ${esc(l.description)}"></td>
+           <td class="ed"><input class="catin" data-cat="${l.id}" value="${esc(labelOf(l))}" data-orig="${esc(labelOf(l))}" role="combobox" aria-expanded="false" aria-controls="catList" aria-autocomplete="list" autocomplete="off" aria-label="Category for ${esc(l.description)}"></td>`
+        : `<td class="amt${l.amount > 0 ? " in" : ""}">${money(l.amount)}</td><td><span class="cat">${esc(labelOf(l))}</span></td>`}</tr>`).join("")
+     || `<tr class="empty-row"><td colspan="4">No lines match.</td></tr>`) + "</tbody>";
   const counts = {}; lines.forEach(l => counts[l.category] = (counts[l.category] || 0) + 1);
   const keep = $("#show").value;
   $("#show").innerHTML = `<option value="">All categories · ${lines.length} lines</option>` + ORDER.filter(c => counts[c]).map(c => `<option value="${c}">${esc(draft.labels[c])} · ${counts[c]}</option>`).join("");
   $("#show").value = counts[keep] ? keep : "";
 }
-$("#txns").onchange = e => {
-  if (!e.target.matches("select[data-id]")) return;
-  const id = +e.target.dataset.id, m = added.find(l => l.id === id);
-  if (m) m.category = e.target.value; else edits[id] = e.target.value;
-  renderTxns(); refresh();
-};
 $("#txns").onclick = e => {
   const b = e.target.closest("[data-del]"); if (!b) return;
   added = added.filter(l => l.id !== +b.dataset.del); renderTxns(); refresh();
 };
+
+// ---------- edit mode: only amounts and categories change ----------
+function setEditing(on) {
+  editing = on; closeList();
+  const b = $("#editBtn"); b.setAttribute("aria-pressed", on); b.querySelector("span").textContent = on ? "Done" : "Edit";
+  b.title = on ? "Finish editing" : "Edit amounts and categories";
+  $("#txwrap").classList.toggle("editing", on); $("#editBar").hidden = !on;
+  if (draft) renderTxns();
+  if (on) $("#txns .amtin")?.focus();
+}
+$("#editBtn").onclick = () => setEditing(!editing);
+const markRow = id => document.querySelector(`#txns tr[data-row="${id}"]`)?.classList.add("changed");
+function setLine(id, patch) {   // patch: {amount} or {category, label}
+  const m = added.find(l => l.id === id);
+  if (m) Object.assign(m, patch);
+  else {
+    if ("amount" in patch) amounts[id] = patch.amount;
+    if ("category" in patch) { edits[id] = patch.category; if (patch.label) names[id] = patch.label; else delete names[id]; }
+  }
+  markRow(id); refresh();
+}
+$("#txns").addEventListener("change", e => {
+  const i = e.target.closest(".amtin"); if (!i) return;
+  const v = Number(i.value.replace(/[,₹\s−-]/g, "")), l = lineById(+i.dataset.amt);
+  if (!(v > 0 && v < 1e10)) { i.classList.add("bad"); i.setAttribute("aria-invalid", "true"); return; }
+  i.classList.remove("bad"); i.removeAttribute("aria-invalid");
+  setLine(l.id, {amount: l.amount > 0 ? v : -v});   // money in stays in, money out stays out
+});
+
+// category: type to search; the last option adds a new category
+const list = $("#catList");
+let combo = null, act = -1, items = [];
+function options(input) {
+  const l = lineById(+input.dataset.cat), dir = l.amount > 0 ? "in" : "out";
+  const typed = input.value.trim(), q = typed.toLowerCase();
+  const all = [...catsFor(l.amount).map(c => ({v: c, label: draft.labels[c]})),
+    ...custom.filter(c => c.dir === dir).map(c => ({v: c.base, label: c.name, custom: true}))];
+  const found = all.filter(o => o.label.toLowerCase().includes(q));
+  const exists = all.some(o => o.label.toLowerCase() === q);
+  return [...found, {add: true, name: q && !exists ? typed : "", label: q && !exists ? `Add category “${typed}”` : "Add category"}];
+}
+function openList(input) {
+  combo = input; items = options(input); act = -1;
+  list.innerHTML = items.map((o, i) => `<li role="option" id="co${i}" data-i="${i}" class="${o.add ? "addcat" : ""}${o.label === input.dataset.orig ? " cur" : ""}">${o.add ? "+ " : ""}${esc(o.label)}${o.custom ? ' <small>your category</small>' : ""}${o.add ? `<small>counts as Other ${lineById(+input.dataset.cat).amount > 0 ? "income" : "spending"}</small>` : ""}</li>`).join("");
+  const r = input.getBoundingClientRect();
+  list.hidden = false;
+  const up = r.bottom + list.offsetHeight + 12 > innerHeight && r.top > list.offsetHeight + 12;   // no room below: open upwards
+  Object.assign(list.style, {left: `${Math.min(r.left, innerWidth - Math.max(r.width, 240) - 8)}px`, top: `${up ? r.top - list.offsetHeight - 6 : r.bottom + 6}px`, width: `${Math.max(r.width, 240)}px`}); input.setAttribute("aria-expanded", "true");
+}
+function closeList() { if (combo) { combo.setAttribute("aria-expanded", "false"); combo.removeAttribute("aria-activedescendant"); } list.hidden = true; combo = null; }
+function choose(i) {
+  const o = items[i], input = combo, id = +input.dataset.cat, l = lineById(id); if (!o) return;
+  if (o.add) {
+    if (!o.name) { input.value = ""; input.placeholder = "Type the new category, then press Enter"; input.focus(); openList(input); return; }
+    const dir = l.amount > 0 ? "in" : "out";
+    custom.push({name: o.name, dir, base: dir === "in" ? "other_income" : "other"});
+    setLine(id, {category: dir === "in" ? "other_income" : "other", label: o.name});
+    input.value = input.dataset.orig = o.name;
+  } else {
+    setLine(id, {category: o.v, label: o.custom ? o.label : null});
+    input.value = input.dataset.orig = o.label;
+  }
+  input.placeholder = ""; closeList();
+}
+const hilite = () => list.querySelectorAll("li").forEach((li, i) => { li.classList.toggle("act", i === act); if (i === act) { li.scrollIntoView({block: "nearest"}); combo.setAttribute("aria-activedescendant", li.id); } });
+$("#txns").addEventListener("focusin", e => { const i = e.target.closest(".catin"); if (i && combo !== i) { i.placeholder = i.dataset.orig; i.value = ""; openList(i); } });   // type to search; the current one shows faintly
+$("#txns").addEventListener("input", e => { const i = e.target.closest(".catin"); if (i) openList(i); });
+$("#txns").addEventListener("keydown", e => {
+  const i = e.target.closest(".catin");
+  if (!i) { if (e.key === "Enter" && e.target.closest(".amtin")) e.target.blur(); return; }
+  if (list.hidden && e.key === "ArrowDown") return openList(i);
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; hilite(); }
+  else if (e.key === "Enter") {
+    e.preventDefault();
+    if (act >= 0) return choose(act);
+    const typed = i.value.trim();
+    if (!typed) { i.value = i.dataset.orig; i.placeholder = ""; return closeList(); }
+    choose(items.length > 1 && items[0].label.toLowerCase().startsWith(typed.toLowerCase()) ? 0 : items.length - 1);   // best match, else add it
+  }
+  else if (e.key === "Escape") { i.value = i.dataset.orig; i.placeholder = ""; closeList(); }
+});
+$("#txns").addEventListener("focusout", e => { const i = e.target.closest(".catin"); if (i) setTimeout(() => { if (combo === i && document.activeElement !== i) { i.value = i.dataset.orig; i.placeholder = ""; closeList(); } }, 120); });
+list.addEventListener("mousedown", e => e.preventDefault());   // keep focus in the input
+list.addEventListener("click", e => { const li = e.target.closest("li"); if (li) choose(+li.dataset.i); });
+$("#txwrap").addEventListener("scroll", closeList); addEventListener("resize", closeList);
 $("#find").oninput = $("#show").onchange = () => renderTxns();
 
 // ---------- add a line the statement doesn't show ----------
@@ -391,7 +506,7 @@ $("#confirm").onclick = async () => {
   } catch (e) { fail(e.message, "#err2"); }
 };
 $("#cancel").onclick = () => {
-  draft = null; added = []; pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile");
+  draft = null; added = []; amounts = {}; names = {}; custom = []; setEditing(false); pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile");
   $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Drop your bank statement (PDF)";
   $("#step2").hidden = true; $("#empty").hidden = false; status("Statement deleted from this page. Nothing was stored."); window.scrollTo({top: 0});
 };

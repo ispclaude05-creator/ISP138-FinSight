@@ -21,27 +21,27 @@ def _money(x):
 
 
 def draft(pdf: bytes, password=None, ocr_text=None, use_claude=True, client=None) -> dict:
+    """Claude is the only reader. If Claude can't be reached (no API key, outage), the statement's own
+    text is read instead, quietly, so the user can still check and confirm every line."""
     data, text = open_pdf(pdf, password)
-    source = "pdf_text"
-    if not text:
-        text, source = ocr_text or tesseract_text(data), "tesseract"
-        if not text:
-            raise NeedOCR()
-    a = parse(text)
-
-    b, claude_note = None, None
+    b, source = None, "claude"
     if use_claude:
         try:
             b = reader_claude.read(data, client)
-        except TypeError:                                          # no API key configured
-            claude_note = "Claude isn't set up on this server (no ANTHROPIC_API_KEY), so only one reader was used."
-        except (anthropic.APIError, ValueError) as e:
-            claude_note = f"Claude couldn't read this statement ({type(e).__name__}), so only one reader was used."
+        except (TypeError, anthropic.APIError, ValueError):        # TypeError: no API key configured
+            b = None
+    if b is not None:
+        lines, mode = reconcile([], b["transactions"])             # Claude's lines only
+        header, header_diffs = compare_headers({k: v for k, v in b.items() if k != "transactions"}, None)
     else:
-        claude_note = "Claude is switched off, so only one reader was used."
-
-    lines, mode = reconcile(a["transactions"], b and b["transactions"])
-    header, header_diffs = compare_headers(a["header"], b and {k: v for k, v in b.items() if k != "transactions"})
+        source = "pdf_text"
+        if not text:
+            text, source = ocr_text or tesseract_text(data), "tesseract"
+            if not text:
+                raise NeedOCR()
+        a = parse(text)
+        lines, mode = reconcile(a["transactions"], None)
+        header, header_diffs = compare_headers(a["header"], None)
 
     questions = []
     for i, line in enumerate(lines):
@@ -77,7 +77,7 @@ def draft(pdf: bytes, password=None, ocr_text=None, use_claude=True, client=None
         l.pop("claude", None)
         l.pop("source", None)
     return {
-        "readers": {"tesseract": source, "claude": b is not None, "mode": mode, "note": claude_note},
+        "readers": {"source": source, "claude": b is not None, "mode": mode},
         "header": header,
         "lines": lines,
         "questions": questions,

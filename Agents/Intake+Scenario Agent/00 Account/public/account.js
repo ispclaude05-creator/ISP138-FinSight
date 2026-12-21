@@ -251,7 +251,7 @@ const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" v
 const CARET = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
 
 function drawShell(side) {
-  const page = side.dataset.page, main = document.querySelector(".main"), here = NAV.find(n => n[0] === page);
+  const page = side.dataset.page, main = document.querySelector(".main");
   document.documentElement.classList.toggle("calm", !motionOn());
   document.body.insertAdjacentHTML("afterbegin", '<div class="flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scrim" id="scrim"></div>');
   side.id = "drawer"; side.setAttribute("aria-label", "FinSight menu");
@@ -263,7 +263,6 @@ function drawShell(side) {
   main.insertAdjacentHTML("afterbegin", `<div class="topbar">
     <button type="button" class="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><span></span></button>
     <a class="brand" href="/">${LOGO(32)}<span><b>FinSight</b><small>Financial Planning</small></span></a>
-    ${here ? `<span class="crumb">${I(ICON[page])}<b>${here[2]}</b></span>` : ""}
     <span class="sp"></span><div class="me" id="me"></div></div>`);
 
   // drawer

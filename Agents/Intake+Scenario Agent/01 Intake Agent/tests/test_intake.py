@@ -142,21 +142,21 @@ def _claude_json(m):
     return {**r["header"], "transactions": b}
 
 
-def test_pipeline_asks_only_about_disagreements():
+def test_pipeline_uses_claude_as_the_only_reader():
     m = MANIFEST[0]
-    d = pipeline.draft((SAMPLES / m["file"]).read_bytes(), client=FakeClaude(_claude_json(m)))
-    assert d["readers"]["claude"] and d["readers"]["mode"] == "both"
-    reading = [q for q in d["questions"] if q["kind"] == "reading"]
-    assert sorted(q["default"] for q in reading) == ["claude", "drop", "keep"]
-    assert d["agreed"] == m["txn_count"] - 2
+    claude = _claude_json(m)
+    d = pipeline.draft((SAMPLES / m["file"]).read_bytes(), client=FakeClaude(claude))
+    assert d["readers"] == {"source": "claude", "claude": True, "mode": "claude_only"}
+    assert not [q for q in d["questions"] if q["kind"] in ("reading", "header")]
+    assert len(d["lines"]) == len(claude["transactions"]) and all(l["status"] == "single" for l in d["lines"])
 
 
-def test_pipeline_survives_claude_failure():
+def test_pipeline_falls_back_to_statement_text_quietly():
     import anthropic
     m = MANIFEST[0]
     d = pipeline.draft((SAMPLES / m["file"]).read_bytes(),
                        client=FakeClaude(error=anthropic.APIConnectionError(request=None)))
-    assert not d["readers"]["claude"] and "only one reader" in d["readers"]["note"]
+    assert d["readers"] == {"source": "pdf_text", "claude": False, "mode": "tesseract_only"}
     assert len(d["lines"]) == m["txn_count"] and not d["questions"]
 
 
@@ -184,7 +184,7 @@ def test_web_scan_asks_browser_for_ocr(monkeypatch):
     assert post({"action": "read", "pdf": b64("25_scanned_image_only.pdf")}) == (200, {"need_ocr": True})
     s, out = post({"action": "read", "pdf": b64("25_scanned_image_only.pdf"),
                    "ocr_text": (DATA / "ocr_25_tesseract.txt").read_text()})
-    assert s == 200 and out["readers"]["tesseract"] == "tesseract" and len(out["lines"]) >= 27
+    assert s == 200 and out["readers"]["source"] == "tesseract" and len(out["lines"]) >= 27
 
 
 def test_web_rejects_bad_input():

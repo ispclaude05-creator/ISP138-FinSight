@@ -198,11 +198,11 @@ const ICON = {
   out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>',
 };
 const NAV = [
+  ["about", "/about", "About Us", "Who we are and why"],
   ["intake", "/", "Upload Docs", "Read your statement"],
   ["scenario", "/scenario", "Run What-Ifs", "Chat about a change"],
   ["analysis", "/analysis", "Get Analysis", "Your month, explained"],
   ["safety", "/safety", "Advice &amp; Safety", "What we will and won't say"],
-  ["about", "/about", "About Us", "Who we are and why"],
 ];
 let logoN = 0;
 const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

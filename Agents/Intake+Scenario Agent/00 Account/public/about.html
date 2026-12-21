@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · About Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.about p{font-size:15px;line-height:1.65;margin:8px 0 0}
+.agents{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.agents li{border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+.agents b{display:block;margin-bottom:4px}
+.agents small{color:var(--mut);font-size:13.5px;line-height:1.5;display:block}
+.promises{margin:10px 0 0;padding-left:1.2em;font-size:15px;line-height:1.8}
+@media (max-width:640px){.agents{grid-template-columns:1fr}}
+</style>
+<!-- Vercel Web Analytics -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="side" data-page="about"></aside>
+<div class="main">
+<header class="top"><span class="stepchip">ABOUT US</span><h1>Money clarity <em>for your first salary.</em></h1>
+  <p class="sub">FinSight helps young earners in India see what they can safely spend today without delaying the goals that matter tomorrow.</p><span class="pill">✓ Education only · never product advice</span></header>
+<main class="content one about">
+<section class="card" aria-labelledby="h-who">
+    <h2 id="h-who">Who we are</h2>
+    <p>FinSight is built by Shine Shah and Zeel Nahata as part of ISP138.</p>
+    <p>We are building it for the first-salary generation: salaried professionals in India, roughly 22 to 30 years old, who pay rent and EMIs, send money home to family, and want to save for a flat, a wedding or an emergency fund.</p>
+    <p>Banking apps show what you have already spent. FinSight looks forward and answers one question: how much can I safely spend today without wrecking tomorrow?</p>
+  </section>
+<section class="card" aria-labelledby="h-why">
+    <h2 id="h-why">Our mission</h2>
+    <p>Turn your bank statement into one clear, explained picture of your month, with every number worked out by a calculation engine and confirmed by you.</p>
+    <p>We want every young earner to see, every payday, what they can spend now without pushing back the goals that matter to them.</p>
+  </section>
+<section class="card" aria-labelledby="h-how">
+    <h2 id="h-how">How FinSight works</h2>
+    <p>Four agents work together, and none of them does the maths. A calculation engine does every sum.</p>
+    <ul class="agents">
+      <li><b>Intake</b><small>Reads your bank statement and sorts every line: income, rent, EMIs, money sent home, SIPs and spending.</small></li>
+      <li><b>Scenario</b><small>Answers what-ifs, like a new job, a home loan or sending more home, using your own numbers.</small></li>
+      <li><b>Explainer</b><small>Puts the results in plain English or Hindi, so you know what they mean for your month.</small></li>
+      <li><b>Compliance Guard</b><small>Checks every answer before you see it, so nothing turns into a sales pitch or regulated advice.</small></li>
+    </ul>
+  </section>
+<section class="card" aria-labelledby="h-promise">
+    <h2 id="h-promise">Our promises</h2>
+    <ul class="promises">
+      <li>Your statement is read once and never stored.</li>
+      <li>FinSight never moves your money.</li>
+      <li>We never name, rank or sell a fund, stock, policy or loan.</li>
+      <li>Every number comes from our calculation engine, not from AI.</li>
+      <li>For education only. For investment advice, talk to a SEBI-registered adviser.</li>
+    </ul>
+  </section>
+</main>
+<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
+</div>
+</div>
+<script src="/account.js"></script>
+</body>
+</html>

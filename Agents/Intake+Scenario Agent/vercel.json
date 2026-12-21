@@ -38,6 +38,10 @@
       "destination": "/api/page?name=safety"
     },
     {
+      "source": "/about",
+      "destination": "/api/page?name=about"
+    },
+    {
       "source": "/login",
       "destination": "/api/page?name=login"
     },

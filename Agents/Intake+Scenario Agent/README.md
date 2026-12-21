@@ -11,6 +11,7 @@ Every answer is written by the Explainer agent and approved by the Compliance Gu
 | `/scenario` | Run What-Ifs: chat with the Scenario agent | `02 Scenario Agent/` |
 | `/analysis` | Get Analysis (Explainer agent) | `03 Explainer Agent/` |
 | `/safety` | Advice & Safety (Compliance Guard) | `04 Compliance Guard/` |
+| `/about` | About Us | `00 Account/` |
 
 ```bash
 pip install -r requirements.txt

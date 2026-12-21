@@ -164,7 +164,11 @@ function loadSample(p) {
   $("#flagNote").hidden = !flags.length;
   setLang(p.language || lang);
 }
-function setLang(l) { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); }
+function setLang(l) {
+  lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  const q = $("#q"); q.lang = l;
+  q.placeholder = l === "hi" ? "हिन्दी में पूछें… जैसे: अगर मैं अगले साल ₹80 लाख का होम लोन लूँ तो?" : "Ask a what-if… e.g. What if I take an ₹80 lakh home loan next year?";
+}
 const num = v => v === "" || v == null ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
 function profile() {
   const p = {flags, period: {end: periodEnd}, language: lang, goals: editor.read()};

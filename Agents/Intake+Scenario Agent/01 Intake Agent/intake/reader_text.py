@@ -1,6 +1,6 @@
 """Reader A: deterministic reading of a statement's text, no AI.
 
-Used only when Claude can't be reached: reads the PDF's own text layer (scans need Claude).
+Opens the PDF (password, decryption). The text parser is kept for tests and tools; the website reads with Claude only.
 """
 import io
 import re

@@ -30,10 +30,6 @@
       "destination": "/api/page?name=scenario"
     },
     {
-      "source": "/profiles.json",
-      "destination": "/api/page?name=profiles"
-    },
-    {
       "source": "/analysis",
       "destination": "/api/page?name=analysis"
     },

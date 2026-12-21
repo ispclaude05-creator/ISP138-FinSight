@@ -222,7 +222,6 @@ const hiWord = w => HIL[w.toLowerCase()] || w;
 const HI_RE = [
   [/^(\d+(?:\.\d+)?) months$/, "$1 महीने"], [/^(\d+) months late$/, "$1 महीने देर से"], [/^From month (\d+)$/, "महीना $1 से"],
   [/^With this change · from month (\d+)$/, "इस बदलाव के साथ · महीना $1 से"], [/^Hi (.*)!$/, "नमस्ते $1!"], [/^Hi!$/, "नमस्ते!"], [/^default (.+)$/, "डिफ़ॉल्ट $1"],
-  [/^Sample (\S+) · salary (\S+) · (\d+) goals( · ⚠ missing page)?$/, (_, id, sal, n, m) => `नमूना ${id} · सैलरी ${sal} · ${n} लक्ष्य${m ? " · ⚠ पेज छूटा है" : ""}`],
   [/^I need (.+) to calculate this\.$/, (_, x) => `इसकी गणना के लिए मुझे ${x.split(" and ").map(hiWord).join(" और ")} चाहिए।`],
 ];
 function toHindi(s) {
@@ -427,18 +426,14 @@ $("#addGoal").onclick = () => editor.add(undefined, ".gn");
 $("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
 greet();
 FS.load().then(d => { if (d?.name) { who = d.name; greet(); } }).catch(() => {});
-fetch("/profiles.json").then(r => r.json()).then(async list => {
-  samples = list;
-  $("#sample").innerHTML += list.map(p => `<option value="${p.case_id}">Sample ${p.case_id} · salary ${rupee(p.income.salary_monthly)} · ${p.goals.length} goals${p.flags.length ? " · ⚠ missing page" : ""}</option>`).join("");
-  const mine = await FS.snapshot().catch(() => null);   // this tab's upload, else the snapshot saved to the account
-  const up = mine && {...mine.profile, case_id: "upload"};
-  if (up) {
-    up.flags = (up.flags || []).filter(f => f === "balance_mismatch");
-    samples.unshift(up);
-    $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
-    $("#sample").value = "upload"; loadSample(up);
-  } else { $("#sample").value = "S01"; loadSample(list[0]); }
-}).catch(() => editor.set([{name: "", target_amount: "", target_date: ""}]));
+FS.snapshot().catch(() => null).then(mine => {   // the numbers come from the statement uploaded on Upload Docs
+  if (!mine) return editor.set([{name: "", target_amount: "", target_date: ""}]);
+  const up = {...mine.profile, case_id: "upload"};
+  up.flags = (up.flags || []).filter(f => f === "balance_mismatch");
+  samples = [up];
+  $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
+  $("#sample").value = "upload"; loadSample(up);
+});
 </script>
 </body>
 </html>

@@ -8,7 +8,6 @@ AGENTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the fold
 PAGES = {  # fixed table: the query string can only pick one of these, never a path
     "intake": ("01 Intake Agent/public/index.html", "text/html; charset=utf-8"),
     "scenario": ("02 Scenario Agent/public/index.html", "text/html; charset=utf-8"),
-    "profiles": ("02 Scenario Agent/public/profiles.json", "application/json; charset=utf-8"),
     "analysis": ("03 Explainer Agent/public/index.html", "text/html; charset=utf-8"),
     "safety": ("04 Compliance Guard/public/index.html", "text/html; charset=utf-8"),
     "login": ("00 Account/public/login.html", "text/html; charset=utf-8"),

@@ -20,7 +20,7 @@ def _money(x):
     return f"{x:,.2f}"
 
 
-def draft(pdf: bytes, password=None, use_claude=True, client=None) -> dict:
+def draft(pdf: bytes, password=None, ocr_text=None, use_claude=True, client=None) -> dict:
     """Claude is the only reader. If Claude can't be reached (no API key, outage), the statement's own
     text is read instead, quietly, so the user can still check and confirm every line."""
     data, text = open_pdf(pdf, password)
@@ -35,6 +35,8 @@ def draft(pdf: bytes, password=None, use_claude=True, client=None) -> dict:
         header, _ = compare_headers({k: v for k, v in b.items() if k != "transactions"}, None)
     else:
         source = "pdf_text"
+        if not text:                                               # a scan: use the browser's OCR text, if sent
+            text, source = ocr_text, "tesseract"
         if not text:
             raise Unreadable()
         a = parse(text)

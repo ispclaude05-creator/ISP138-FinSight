@@ -178,10 +178,13 @@ def test_web_password_flow(monkeypatch):
     assert s == 200 and len(out["lines"]) == 39
 
 
-def test_web_scan_without_claude_gives_a_plain_error(monkeypatch):
+def test_web_scan_without_claude_uses_the_browsers_ocr(monkeypatch):
     monkeypatch.setattr(pipeline.reader_claude, "read", lambda *a: (_ for _ in ()).throw(TypeError()))
-    s, out = post({"action": "read", "pdf": b64("25_scanned_image_only.pdf")})
-    assert s == 503 and "try again" in out["error"]
+    body = {"action": "read", "pdf": b64("25_scanned_image_only.pdf")}
+    assert post(body) == (200, {"need_ocr": True})
+    s, out = post({**body, "ocr_text": (Path(__file__).parent / "data/ocr_25_tesseract.txt").read_text()})
+    assert s == 200 and out["lines"] and out["readers"]["source"] == "tesseract"
+    assert post({**body, "ocr_text": ""})[0] == 422
 
 
 def test_web_rejects_bad_input():
@@ -216,3 +219,4 @@ def test_user_added_line_counts_but_does_not_break_balance_check(monkeypatch):
     assert s == 200 and out["problems"] == [] and out["profile"]["flags"] == []
     _, before = post({"action": "snapshot", "header": d["header"], "lines": d["lines"]})
     assert out["profile"]["spending"]["monthly_total"] == before["profile"]["spending"]["monthly_total"] + 3000
+

@@ -199,6 +199,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", "fuel", "bills_utilities", "subscriptions", "health", "education", "cash_withdrawal", "other"];
 const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund"];
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/";
+const TESSERACT = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
 let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, amounts = {}, names = {}, custom = [], added = [], editing = false, profile = null, timer = null;
 
 const cur = () => draft?.header?.currency || "INR";
@@ -234,17 +236,44 @@ async function start(f) {
   await read();
 }
 
-async function read() {
+async function read(ocrText) {
   const pw = $("#pw").value || undefined;
   status(`<span class="spin"></span>Reading your statement… This can take a minute or two for long statements.`);
   try {
-    const out = await api({action: "read", pdf: pdfB64, password: pw});
+    const out = await api({action: "read", pdf: pdfB64, password: pw, ocr_text: ocrText});
     if (out.need_password) {
       status(""); $("#pwWrap").hidden = false; $("#pw").focus();
       return fail(out.error === "wrong password" ? "That password didn't open the PDF. Banks often use part of your name plus your date of birth." : "");
     }
+    if (out.need_ocr) return ocr(pw);
     status(""); showDraft(out);
   } catch (e) { status(""); fail(e.message); }
+}
+
+function loadScript(src) {
+  return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Couldn't load the scan reader.")); document.head.append(s); });
+}
+
+async function ocr(password) {   // scanned PDF: Tesseract reads it here in the browser, no API key needed
+  try {
+    status('<span class="spin"></span>This is a scan. Getting it ready to read…');
+    const pdfjs = await import(PDFJS + "pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
+    if (!window.Tesseract) await loadScript(TESSERACT);
+    const doc = await pdfjs.getDocument({data: Uint8Array.from(atob(pdfB64), c => c.charCodeAt(0)), password}).promise;
+    const worker = await Tesseract.createWorker("eng");
+    await worker.setParameters({tessedit_pageseg_mode: "6"});   // one block of text keeps table rows together
+    let text = "";
+    for (let i = 1; i <= doc.numPages; i++) {
+      status(`<span class="spin"></span>Reading page ${i} of ${doc.numPages}…`);
+      const page = await doc.getPage(i), vp = page.getViewport({scale: 2});
+      const canvas = document.createElement("canvas"); canvas.width = vp.width; canvas.height = vp.height;
+      await page.render({canvasContext: canvas.getContext("2d"), viewport: vp, canvas}).promise;
+      text += (await worker.recognize(canvas)).data.text + "\n";
+    }
+    await worker.terminate();
+    await read(text);
+  } catch (e) { status(""); fail("We couldn't read this scan: " + e.message); }
 }
 
 // ---------- step 2: check ----------

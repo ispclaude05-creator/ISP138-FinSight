@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinSight · Advice &amp; Safety</title>
+<title>FinSight · Get Expert Financial Inputs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
 <div class="app">
 <aside class="side" data-page="safety"></aside>
 <div class="main">
-<header class="top"><span class="stepchip">ADVICE &amp; SAFETY</span><h1>Straight answers. <em>No sales pitch.</em></h1>
+<header class="top"><span class="stepchip">GET EXPERT FINANCIAL INPUTS</span><h1>Straight answers. <em>No sales pitch.</em></h1>
   <p class="sub">A separate guard checks every answer before you see it, and tells you when a question needs a SEBI-registered adviser instead.</p><span class="pill">✓ Education only · never product advice</span></header>
 <main class="content">
 <div class="col">
@@ -77,7 +77,7 @@
   </section>
   <section class="card" aria-labelledby="h-log">
     <div class="cardhead"><h2 id="h-log">Recent checks on this device</h2><button type="button" class="link" id="clear">Clear</button></div>
-    <p class="hint">Verdicts on your last answers from Run What-Ifs and Get Analysis. Kept only in this browser.</p>
+    <p class="hint">Verdicts on your last answers from Check your financial future and Get Analysis. Kept only in this browser.</p>
     <div id="log"></div>
   </section>
 </div>
@@ -103,7 +103,7 @@ $("#check").onclick = async () => {
     if (!r.ok) throw new Error(out.error || `Request failed (${r.status})`);
     $("#result").innerHTML = out.verdict === "escalate"
       ? `<p class="note warn"><span class="verdict escalate">Escalate</span> ${esc(out.message)}</p><p style="margin:10px 0 0"><a href="${SEBI}" target="_blank" rel="noopener">Find a SEBI-registered investment adviser ↗</a></p>`
-      : `<p class="note ok"><span class="verdict approve">Can answer</span> ${esc(out.message)}</p><p style="margin:10px 0 0"><a href="/scenario">Ask it on Run What-Ifs →</a></p>`;
+      : `<p class="note ok"><span class="verdict approve">Can answer</span> ${esc(out.message)}</p><p style="margin:10px 0 0"><a href="/scenario">Ask it on Check your financial future →</a></p>`;
   } catch (e) { $("#err").textContent = e.message === "Failed to fetch" ? "Can't reach the FinSight server." : e.message; $("#err").hidden = false; }
   finally { btn.disabled = false; }
 };
@@ -113,7 +113,7 @@ function drawLog() {
   $("#clear").hidden = !log.length;
   $("#log").innerHTML = log.length ? `<div class="log">${log.map(x => `<div><span class="verdict ${esc(x.verdict)}">${esc(x.verdict)}</span> ${esc(x.question)}
     <small>${new Date(x.at).toLocaleString("en-IN")}${x.drafts ? ` · ${x.drafts} draft${x.drafts > 1 ? "s" : ""}` : ""}${x.reasons?.length && x.verdict !== "approve" ? " · " + esc(x.reasons.join("; ")) : ""}</small></div>`).join("")}</div>`
-    : '<p class="hint" style="margin:0">No checks yet. Ask a question on <a href="/scenario">Run What-Ifs</a> or open <a href="/analysis">Get Analysis</a>.</p>';
+    : '<p class="hint" style="margin:0">No checks yet. Ask a question on <a href="/scenario">Check your financial future</a> or open <a href="/analysis">Get Analysis</a>.</p>';
 }
 $("#clear").onclick = () => { localStorage.removeItem("fs_guard_log"); drawLog(); };
 $("#examples").innerHTML = EXAMPLES.map(q => `<button type="button" class="chip">${esc(q)}</button>`).join("");

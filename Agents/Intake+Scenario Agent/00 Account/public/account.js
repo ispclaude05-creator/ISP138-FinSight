@@ -2,7 +2,7 @@
    - sign up / log in with Supabase Auth when the server has SUPABASE_URL + SUPABASE_ANON_KEY (see /api/config),
      otherwise a clearly labelled demo mode that keeps everything in this browser only;
    - the saved profile (about you, goals, latest confirmed snapshot) in the `profiles` table, one row per user;
-   - the sidebar, drawn into <aside class="side" data-page="...">. */
+   - the top bar with the page tabs, drawn in place of <aside class="side" data-page="...">. */
 (() => {
 const SB_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -88,7 +88,7 @@ async function snapshot() {
   return d?.snapshot ? {profile: d.snapshot, source: "saved", at: d.snapshot_at} : null;
 }
 
-// Every Compliance Guard verdict this browser has seen, for the Advice & Safety page. Local only.
+// Every Compliance Guard verdict this browser has seen, for the Get Expert Financial Inputs page. Local only.
 function logGuard(question, guard, fallback) {
   if (!guard?.verdict) return;
   const log = LS.get("fs_guard_log") || [];
@@ -182,7 +182,7 @@ function guardTrace(out) {
 const motionOn = () => localStorage.getItem("fs_motion") !== "off";
 function setMotion(on) { localStorage.setItem("fs_motion", on ? "on" : "off"); document.documentElement.classList.toggle("calm", !on); }
 
-// ---------- app shell: top bar, hamburger drawer, profile menu, hero decoration, motion ----------
+// ---------- app shell: top bar with page tabs, profile menu, hero decoration, motion ----------
 const I = (p, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICON = {
   intake: '<path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/>',
@@ -197,10 +197,10 @@ const ICON = {
   out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>',
 };
 const NAV = [
-  ["intake", "/", "Upload Docs", "Read your statement"],
-  ["scenario", "/scenario", "Run What-Ifs", "Chat about a change"],
-  ["analysis", "/analysis", "Get Analysis", "Your month, explained"],
-  ["safety", "/safety", "Advice &amp; Safety", "What we will and won't say"],
+  ["intake", "/", "Get your analysis"],
+  ["scenario", "/scenario", "Check your financial future"],
+  ["analysis", "/analysis", "Get Analysis"],
+  ["safety", "/safety", "Get Expert Financial Inputs"],
 ];
 let logoN = 0;
 const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -209,27 +209,13 @@ const CARET = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" strok
 function drawShell(side) {
   const page = side.dataset.page, main = document.querySelector(".main");
   document.documentElement.classList.toggle("calm", !motionOn());
-  document.body.insertAdjacentHTML("afterbegin", '<div class="flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scrim" id="scrim"></div>');
-  side.id = "drawer"; side.setAttribute("aria-label", "FinSight menu");
-  side.innerHTML = `<div class="head"><a class="brand" href="/">${LOGO()}<span><b>FinSight</b><small>Financial Planning</small></span></a>
-      <button type="button" class="close" aria-label="Close menu">×</button></div>
-    <nav class="nav" aria-label="FinSight"><p class="navlabel">Your plan</p>${NAV.map(([k, href, label, sub], i) =>
-      `<a href="${href}"${k === page ? ' aria-current="page"' : ""}><span class="ic">${I(ICON[k], 17)}</span><span><b>${label}</b><small>${sub}</small></span><span class="no">0${i + 1}</span></a>`).join("")}</nav>
-    <div class="promise"><b>${I(ICON.privacy)} Privacy promise</b>Your statement is read once and never stored. FinSight never moves money.</div>`;
+  document.body.insertAdjacentHTML("afterbegin", '<div class="flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
+  side.remove();
   main.insertAdjacentHTML("afterbegin", `<div class="topbar">
-    <button type="button" class="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><span></span></button>
     <a class="brand" href="/">${LOGO(32)}<span><b>FinSight</b><small>Financial Planning</small></span></a>
+    <nav class="nav" aria-label="FinSight">${NAV.map(([k, href, label]) =>
+      `<a href="${href}"${k === page ? ' aria-current="page"' : ""}>${I(ICON[k])}<span>${label}</span></a>`).join("")}</nav>
     <span class="sp"></span><div class="me" id="me"></div></div>`);
-
-  // drawer
-  const burger = main.querySelector(".burger"), scrim = document.getElementById("scrim");
-  const open = on => {
-    side.classList.toggle("open", on); scrim.classList.toggle("on", on); burger.setAttribute("aria-expanded", on);
-    if (on) side.querySelector(".nav a").focus(); else burger.focus();
-  };
-  burger.onclick = () => open(true);
-  scrim.onclick = side.querySelector(".close").onclick = () => open(false);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) open(false); });
 
   // hero: 3D orb + pointer parallax
   const hero = document.querySelector("header.top");

@@ -15,7 +15,7 @@
 | Wireframes | PRESENT | HTML and PNG files under `wireframes/` | Reconcile with current product UI |
 | Scenario Agent | PROTOTYPE | `Agents/Intake+Scenario Agent/02 Scenario Agent/` code and website, 22 tests, 50-case engine eval | Run the Claude layer against the live API (`python evals/run_eval.py`) |
 | Explainer Agent | PROTOTYPE | `Agents/Intake+Scenario Agent/03 Explainer Agent/`, 7 tests, Get Analysis page | Test against the live API |
-| Compliance Guard | PROTOTYPE | `Agents/Intake+Scenario Agent/04 Compliance Guard/`, 5 tests, Advice & Safety page | Test model judgement against the live API; review blocklist |
+| Compliance Guard | PROTOTYPE | `Agents/Intake+Scenario Agent/04 Compliance Guard/`, 5 tests, Get Expert Financial Inputs page | Test model judgement against the live API; review blocklist |
 | Automated test suites | UNKNOWN | No backend test suite verified | Commit suites and CI evidence |
 | Customer validation | IN PROGRESS (outcome UNKNOWN) | Existing plan; results not confirmed | Record evidence and outcomes |
 

@@ -17,7 +17,7 @@ Rules run first, so a draft they reject never reaches the model. If the model ca
 **rejected** (fail closed) and the user sees fixed wording with the engine's numbers.
 
 - `guard/agent.py`: `review(draft, engine, profile, question, lang)` and `check_question(question)`.
-- `guard/web.py` → `/api/guard`: "can FinSight answer this?" for the **Advice & Safety** page (`/safety`, `public/index.html`). Rules only, no API key.
+- `guard/web.py` → `/api/guard`: "can FinSight answer this?" for the **Get Expert Financial Inputs** page (`/safety`, `public/index.html`). Rules only, no API key.
 
 ```bash
 python -m pytest -q tests

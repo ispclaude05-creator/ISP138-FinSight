@@ -22,7 +22,7 @@ Start with [`docs/README.md`](docs/README.md) for the documentation index and im
 - `Agents/Intake+Scenario Agent/01 Intake Agent/` — Intake agent (Python): reads a statement PDF with Tesseract and Claude, compares the two readings, categorises every line, tests and 30 sample statements
 - `Agents/Intake+Scenario Agent/02 Scenario Agent/` — Scenario agent web app (Python): engine, Claude layer, website, Vercel backend, tests and 50-case eval
 - `Agents/Intake+Scenario Agent/03 Explainer Agent/` — Explainer agent: plain-language answers from engine numbers; Get Analysis page
-- `Agents/Intake+Scenario Agent/04 Compliance Guard/` — Compliance Guard: approves, rejects or escalates every draft; Advice & Safety page
+- `Agents/Intake+Scenario Agent/04 Compliance Guard/` — Compliance Guard: approves, rejects or escalates every draft; Get Expert Financial Inputs page
 - `Agents/Intake+Scenario Agent/00 Account/` — login, sign-up, account setup (goals), My Profile; Supabase schema
 - `Agents/Intake+Scenario Agent/` — the combined FinSight app: all four agents and the account pages plus `api/`, `vercel.json`, `requirements.txt`, `serve.py` (one Vercel project)
 

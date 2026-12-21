@@ -60,8 +60,8 @@ def review(draft, engine, profile, question, lang, client=None):
 
 
 def check_question(question, lang="en"):
-    """For the Advice & Safety page: can FinSight answer this, or is it for a SEBI-registered adviser?"""
+    """For the Get Expert Financial Inputs page: can FinSight answer this, or is it for a SEBI-registered adviser?"""
     if rules.asks_for_product(question):
         return {"verdict": "escalate", "message": C.ESCALATION["hi" if lang == "hi" else "en"]}
-    return {"verdict": "approve", "message": "FinSight can explain this with your own numbers. Ask it on Run What-Ifs."
-            if lang != "hi" else "FinSight आपके अपने आँकड़ों से यह समझा सकता है। इसे Run What-Ifs पर पूछें।"}
+    return {"verdict": "approve", "message": "FinSight can explain this with your own numbers. Ask it on Check your financial future."
+            if lang != "hi" else "FinSight आपके अपने आँकड़ों से यह समझा सकता है। इसे Check your financial future पर पूछें।"}

@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%2329466C'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23EDE3D6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .who-card{text-align:center;padding-top:28px}
@@ -26,12 +26,12 @@
 .tabs .out{color:var(--bad)}.tabs .out svg{color:var(--bad)}
 .panel{animation:rise .45s var(--ease)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
-.stat{border-radius:18px;padding:16px;background:linear-gradient(160deg,#fff,rgba(230,236,243,.9));border:1px solid var(--n100)}
+.stat{border-radius:18px;padding:16px;background:#fff;border:1px solid var(--n100)}
 .stat small{display:block;color:var(--mut);font-size:12px;font-weight:600}
 .stat strong{display:block;font:800 24px/1.2 var(--display);letter-spacing:-.02em;margin-top:4px}
 .stat span{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
-.stat.dark{background:linear-gradient(150deg,#17243D,#17243D);border-color:transparent;color:#fff}
-.stat.dark small,.stat.dark span{color:#C9D5E3}
+.stat.dark{background:#17243D;border-color:transparent;color:#fff}
+.stat.dark small,.stat.dark span{color:#EDE3D6}
 .snapline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line2);font-size:14px}
 .snapline:first-child{border-top:0}.snapline strong{font-variant-numeric:tabular-nums}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -41,7 +41,7 @@ a.btn.go{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0
 .set{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line2)}
 .set:first-of-type{border-top:0}
 .set b{display:block;font-size:14.5px}.set small{display:block;color:var(--mut);font-size:13px}
-.switch{position:relative;width:48px;height:28px;border-radius:999px;padding:0;border:0;background:#CFC6B8;flex:none}
+.switch{position:relative;width:48px;height:28px;border-radius:999px;padding:0;border:0;background:#CBD5E1;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(23,36,61,.25);transition:transform .25s var(--ease)}
 .switch[aria-checked=true]{background:var(--grad)}.switch[aria-checked=true]::after{transform:translateX(20px)}
 .danger-zone{border-color:#F3C7C2!important}
@@ -116,7 +116,7 @@ a.btn.go{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0
   <!-- Settings -->
   <section class="card panel" data-panel="settings" aria-labelledby="h-set" hidden>
     <h2 id="h-set">Settings</h2>
-    <div class="set"><span><b>Answer language</b><small>Every agent answers in this language.</small></span>
+    <div class="set"><span><b>Language</b><small>The whole site and every answer use this language.</small></span>
       <div class="seg" role="group" aria-label="Answer language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
     <div class="set"><span><b>Motion and 3D effects</b><small>Animated background, the 3D orb and card effects. Turn off for a calmer, faster page. Saved on this device.</small></span>
       <button type="button" class="switch" role="switch" id="motion" aria-checked="true" aria-label="Motion and 3D effects"></button></div>
@@ -157,7 +157,7 @@ const TICON = {overview: '<path d="M2.5 8.5 8 3l5.5 5.5M4 7.5V13h8V7.5"/>', edit
   settings: '<circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>',
   privacy: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/>', out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>'};
 const ic = p => `<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-let data = {}, me = null, lang = "en";
+let data = {}, me = null, lang = FS.lang();
 const say = (el, m) => { $(el).textContent = m; $(el).hidden = !m; };
 const flash = el => { if ($(el).classList.contains("note")) return; $(el).textContent = "✓ Saved"; setTimeout(() => $(el).textContent = "", 2500); };
 
@@ -192,7 +192,7 @@ function drawSnap() {
   if (!p) {
     $("#snapWhen").textContent = "Nothing saved yet. Upload a statement and confirm the snapshot; we save only the monthly totals.";
     $("#snap").innerHTML = ""; $("#delSnap").disabled = true;
-    $("#snapBtns").innerHTML = '<a class="btn go" href="/">Upload a statement</a>'; return;
+    $("#snapBtns").innerHTML = '<a class="btn go" href="/upload">Upload a statement</a>'; return;
   }
   $("#delSnap").disabled = false;
   $("#snapWhen").textContent = `Confirmed ${nice(data.snapshot_at || data.updated_at)} · statement up to ${p.period?.end || "—"}. Monthly averages.`;
@@ -201,7 +201,7 @@ function drawSnap() {
     ["Day-to-day spending", p.spending?.monthly_total], [`SIP (${p.sip?.status || "none"})`, p.sip?.monthly], ["Bank balance at the end", p.balances?.closing]];
   $("#snap").innerHTML = rows.filter(([, v]) => v).map(([l, v]) => `<div class="snapline"><span>${l}</span><strong>${rupee(v)}</strong></div>`).join("")
     + ((p.flags || []).includes("balance_mismatch") ? '<p class="note warn" style="margin-top:10px">⚠ This statement looked like it was missing a page, so these numbers may be incomplete.</p>' : "");
-  $("#snapBtns").innerHTML = '<a class="btn go" href="/analysis">Get analysis</a><a class="btn" href="/scenario">Check your financial future</a><a class="btn" href="/">Upload a newer statement</a>';
+  $("#snapBtns").innerHTML = '<a class="btn go" href="/analysis">Get analysis</a><a class="btn" href="/scenario">Check your financial future</a><a class="btn" href="/upload">Upload a newer statement</a>';
 }
 
 async function save(patch, err, ok) {
@@ -232,7 +232,7 @@ $("#saveGoals").onclick = () => {
 const setLang = l => { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = async () => {
   setLang(b.dataset.lang); const patch = {language: lang}; if (data.snapshot) patch.snapshot = {...data.snapshot, language: lang};
-  if (await save(patch, "#errS", "#okS")) { say("#okS", lang === "hi" ? "Answers will now be in Hindi." : "Answers will now be in English."); }
+  if (await save(patch, "#errS", "#okS")) { say("#okS", lang === "hi" ? "FinSight is now in Hindi." : "FinSight is now in English."); }
 });
 $("#motion").setAttribute("aria-checked", FS.motionOn());
 $("#motion").onclick = () => { const on = $("#motion").getAttribute("aria-checked") !== "true"; FS.setMotion(on); $("#motion").setAttribute("aria-checked", on); };
@@ -260,7 +260,7 @@ $("#signout").onclick = async () => { await FS.signOut(); location.href = "/logi
 FS.requireUser().then(({user, data: d}) => {
   me = user; data = d;
   $("#name").value = d.name || ""; $("#age").value = d.age_band || ""; $("#city").value = d.city || ""; $("#work").value = d.work || "";
-  $("#takehome").value = d.take_home || ""; $("#family").value = d.family_support || ""; setLang(d.language || "en");
+  $("#takehome").value = d.take_home || ""; $("#family").value = d.family_support || ""; setLang(FS.lang());
   editor.set(d.goals || []);
   if (user.mode === "demo") { $("#modePill").textContent = "Demo · this browser only"; $("#modePill").style.cssText = "background:rgba(245,158,11,.18);color:#FDE68A;border-color:rgba(253,230,138,.35)"; }
   drawWho(); drawSnap();

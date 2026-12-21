@@ -23,15 +23,15 @@
   "rewrites": [
     {
       "source": "/",
+      "destination": "/api/page?name=about"
+    },
+    {
+      "source": "/upload",
       "destination": "/api/page?name=intake"
     },
     {
       "source": "/scenario",
       "destination": "/api/page?name=scenario"
-    },
-    {
-      "source": "/profiles.json",
-      "destination": "/api/page?name=profiles"
     },
     {
       "source": "/analysis",
@@ -40,6 +40,10 @@
     {
       "source": "/safety",
       "destination": "/api/page?name=safety"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/page?name=about"
     },
     {
       "source": "/login",
@@ -60,6 +64,10 @@
     {
       "source": "/shell.css",
       "destination": "/api/page?name=shell.css"
+    },
+    {
+      "source": "/hi.js",
+      "destination": "/api/page?name=hi.js"
     }
   ]
 }

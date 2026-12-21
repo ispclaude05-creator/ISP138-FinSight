@@ -7,14 +7,15 @@ Every answer is written by the Explainer agent and approved by the Compliance Gu
 | Route | Page | Folder |
 |---|---|---|
 | `/login`, `/setup`, `/profile` | Log in / sign up, account setup, My Profile | `00 Account/` |
-| `/` | Get your analysis (Intake agent) | `01 Intake Agent/` |
+| `/` | About Us (home page), with a "Let's start" button to Get your analysis | `00 Account/` |
+| `/upload` | Get your analysis (Intake agent) | `01 Intake Agent/` |
 | `/scenario` | Check your financial future: chat with the Scenario agent | `02 Scenario Agent/` |
 | `/analysis` | Get Analysis (Explainer agent) | `03 Explainer Agent/` |
 | `/safety` | Get Expert Financial Inputs (Compliance Guard) | `04 Compliance Guard/` |
 
 ```bash
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=...     # without it: Intake reads the PDF's own text, answers use fixed wording
+export ANTHROPIC_API_KEY=...     # needed: Intake reads statements with Claude only; answers fall back to fixed wording
 python serve.py                  # http://localhost:8000
 ```
 

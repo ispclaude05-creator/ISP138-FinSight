@@ -8,19 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%2329466C'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23EDE3D6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
-.topbar .cta{white-space:nowrap}
 .hist{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .hist button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.7);padding:10px 14px;font-size:14px;color:inherit}
 .hist button:hover{border-color:var(--blue2)}
 .hist .hq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .hist small{color:var(--mut);flex:none}
-.topbar .seg{flex:none;align-self:center}
-.topbar .seg button{padding:7px 14px;font-weight:600}
-@media (max-width:760px){.topbar .seg button{padding:5px 9px;font-size:12px}.topbar .cta{padding:8px 12px;font-size:13px}}
-@media (max-width:420px){.topbar .brand span{display:none}}
 .content.chatlayout{grid-template-columns:minmax(0,7fr) minmax(320px,4fr)}
 .chat{display:flex;flex-direction:column;padding:0;height:min(820px,calc(100vh - 110px));min-height:560px;overflow:hidden}
 .chathead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2);background:rgba(255,255,255,.6)}
@@ -38,7 +33,7 @@
 .msg .bav svg{width:30px;height:30px}
 .bubble{background:#fff;border:1px solid var(--line2);border-radius:18px 18px 18px 6px;padding:11px 14px;font-size:14.5px;box-shadow:0 10px 24px -18px rgba(23,36,61,.35);min-width:0}
 .bubble p{margin:.2em 0}
-.msg.me .bubble{background:var(--grad);color:#fff;border-color:transparent;border-radius:18px 18px 6px 18px;box-shadow:0 12px 26px -14px rgba(41,70,108,.8)}
+.msg.me .bubble{background:#29466C;color:#fff;border-color:transparent;border-radius:18px 18px 6px 18px;box-shadow:0 12px 26px -14px rgba(41,70,108,.8)}
 .msg.wide{max-width:100%;width:100%}.msg.wide .bubble{flex:1}
 .typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--n300);animation:dot 1.2s infinite}
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
@@ -54,7 +49,7 @@
 .pair>div{border:1px solid var(--line2);border-radius:16px;padding:14px 16px;background:#fff}
 .pair small{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
 .pair strong{display:block;font:800 30px/1.15 var(--display);letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
-.pair .with{background:linear-gradient(160deg,var(--n50),#fff);border-color:var(--n100)}
+.pair .with{background:var(--n50);border-color:var(--n100)}
 .pair .with small{color:var(--blue)}.pair .with strong{color:var(--blue2)}
 .pair .neg strong{color:var(--bad)}
 details.more{border:1px solid var(--line2);border-radius:14px;margin-top:10px;background:rgba(255,255,255,.7)}
@@ -114,10 +109,7 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
 
 <form class="col" id="f" novalidate>
   <section class="card snapcard" aria-labelledby="h1s">
-    <div class="cardhead"><h2 id="h1s">Numbers I'm using</h2>
-      <div class="seg" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true">English</button>
-        <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
+    <div class="cardhead"><h2 id="h1s">Numbers I'm using</h2></div>
     <p class="hint">Monthly amounts in ₹. Change anything here and your next question uses it.</p>
     <label style="margin-bottom:16px">Whose numbers<select id="sample"><option value="">Type my own numbers</option></select></label>
     <fieldset><legend>Money in</legend><div class="grid">
@@ -167,7 +159,7 @@ const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fun
   ["Restart SIP", "Can I restart my SIP and still save for the flat?", "क्या मैं अपनी SIP फिर शुरू करके फ्लैट के लिए भी बचा सकता हूँ?"],
   ["Safe to spend", "How much can I safely spend this month and still reach my goals?", "इस महीने मैं कितना खर्च करूँ कि मेरे लक्ष्य भी पूरे हों?"]];
 const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
-let samples = [], lang = "en", flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "";
+let samples = [], lang = FS.lang(), flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "";
 
 function lastMonth() { const d = new Date(); d.setDate(0); return d.toISOString().slice(0, 7); }
 
@@ -211,7 +203,7 @@ const HI = {
   "No chats yet. Your questions will show up here.": "अभी कोई बातचीत नहीं। आपके सवाल यहाँ दिखेंगे।", "Ask something else": "कुछ और पूछें",
   // app shell (menu and top bar)
   "Financial Planning": "वित्तीय योजना", "Your plan": "आपकी योजना", "Get your analysis": "अपना विश्लेषण पाएँ", "Read your statement": "अपना स्टेटमेंट पढ़वाएँ", "Check your financial future": "अपना वित्तीय भविष्य देखें",
-  "Chat about a change": "बदलाव पर बात करें", "Get Analysis": "विश्लेषण देखें", "Your month, explained": "आपका महीना, आसान शब्दों में", "Get Expert Financial Inputs": "विशेषज्ञ वित्तीय सलाह पाएँ",
+  "Chat about a change": "बदलाव पर बात करें", "Get Analysis": "विश्लेषण पाएँ", "Your month, explained": "आपका महीना, आसान शब्दों में", "Get Expert Financial Inputs": "विशेषज्ञ वित्तीय सलाह पाएँ",
   "What we will and won't say": "हम क्या कहेंगे और क्या नहीं", "My Profile": "मेरी प्रोफ़ाइल", "Goals, settings, data": "लक्ष्य, सेटिंग्स, डेटा", "Privacy promise": "प्राइवेसी का वादा",
   "Your statement is read once and never stored. FinSight never moves money.": "आपका स्टेटमेंट एक बार पढ़ा जाता है और कभी सेव नहीं होता। FinSight कभी पैसे नहीं भेजता।",
   "Open menu": "मेन्यू खोलें", "Close menu": "मेन्यू बंद करें", "Log in": "लॉग इन", "Sign up": "साइन अप", "My profile": "मेरी प्रोफ़ाइल", "Edit profile": "प्रोफ़ाइल बदलें",
@@ -222,7 +214,6 @@ const hiWord = w => HIL[w.toLowerCase()] || w;
 const HI_RE = [
   [/^(\d+(?:\.\d+)?) months$/, "$1 महीने"], [/^(\d+) months late$/, "$1 महीने देर से"], [/^From month (\d+)$/, "महीना $1 से"],
   [/^With this change · from month (\d+)$/, "इस बदलाव के साथ · महीना $1 से"], [/^Hi (.*)!$/, "नमस्ते $1!"], [/^Hi!$/, "नमस्ते!"], [/^default (.+)$/, "डिफ़ॉल्ट $1"],
-  [/^Sample (\S+) · salary (\S+) · (\d+) goals( · ⚠ missing page)?$/, (_, id, sal, n, m) => `नमूना ${id} · सैलरी ${sal} · ${n} लक्ष्य${m ? " · ⚠ पेज छूटा है" : ""}`],
   [/^I need (.+) to calculate this\.$/, (_, x) => `इसकी गणना के लिए मुझे ${x.split(" and ").map(hiWord).join(" और ")} चाहिए।`],
 ];
 function toHindi(s) {
@@ -256,7 +247,7 @@ function loadSample(p) {
   editor.set(p.goals?.length ? p.goals : [{name: "", target_amount: "", target_date: ""}]);
   flags = p.flags || []; periodEnd = p.period?.end || lastMonth();
   $("#flagNote").hidden = !flags.length;
-  setLang(p.language || lang);
+  setLang(FS.lang());
 }
 function setLang(l) {
   lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
@@ -402,34 +393,38 @@ function greet() {
 const grow = () => { const q = $("#q"); q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 140) + "px"; };
 $("#q").oninput = grow;
 $("#q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#ask").requestSubmit(); } };
-$("#ask").onsubmit = e => { e.preventDefault(); ask($("#q").value.trim()); };
+$("#ask").onsubmit = e => {   // an unedited suggestion is sent in English, so it works without Sarvam
+  e.preventDefault(); const v = $("#q").value.trim();
+  if (picked && v === picked.shown) ask(picked.q, picked.shown); else ask(v);
+  picked = null;
+};
 $("#codeGo").onclick = () => { localStorage.setItem("fs_code", $("#code").value); $("#codeWrap").hidden = true; bot("<p>Saved. Ask your question again.</p>"); };
 $("#examples").innerHTML = EXAMPLES.map(([l, q, h]) => `<button type="button" class="chip" data-q="${esc(q)}" data-hi="${esc(h)}">${esc(l)}</button>`).join("");
-$("#examples").onclick = e => { const c = e.target.closest(".chip"); if (c) ask(c.dataset.q, lang === "hi" ? c.dataset.hi : c.dataset.q); };   // the English wording is sent, so it works without Sarvam
+let picked = null;   // a suggestion goes into the box first, so it can be edited before sending
+$("#examples").onclick = e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  const q = $("#q"); picked = {q: c.dataset.q, shown: lang === "hi" ? c.dataset.hi : c.dataset.q};
+  q.value = picked.shown; grow(); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
+};
 $("#clearChat").onclick = greet;
 $("#hist").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { const x = pastChats()[b.dataset.i]; greet(); ask(x.q, x.shown); } };
 $("#histClear").onclick = () => { localStorage.removeItem(HIST_KEY); drawHistory(); };
 drawHistory();
 $("#botLogo").innerHTML = FS.LOGO(38);
-$(".topbar .sp")?.after($(".seg"));   // language switch lives in the top bar, beside Log in
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 editor = FS.goalEditor($("#goals"), []);
 $("#addGoal").onclick = () => editor.add(undefined, ".gn");
 $("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
 greet();
 FS.load().then(d => { if (d?.name) { who = d.name; greet(); } }).catch(() => {});
-fetch("/profiles.json").then(r => r.json()).then(async list => {
-  samples = list;
-  $("#sample").innerHTML += list.map(p => `<option value="${p.case_id}">Sample ${p.case_id} · salary ${rupee(p.income.salary_monthly)} · ${p.goals.length} goals${p.flags.length ? " · ⚠ missing page" : ""}</option>`).join("");
-  const mine = await FS.snapshot().catch(() => null);   // this tab's upload, else the snapshot saved to the account
-  const up = mine && {...mine.profile, case_id: "upload"};
-  if (up) {
-    up.flags = (up.flags || []).filter(f => f === "balance_mismatch");
-    samples.unshift(up);
-    $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
-    $("#sample").value = "upload"; loadSample(up);
-  } else { $("#sample").value = "S01"; loadSample(list[0]); }
-}).catch(() => editor.set([{name: "", target_amount: "", target_date: ""}]));
+FS.snapshot().catch(() => null).then(mine => {   // the numbers come from the statement uploaded on Get your analysis
+  if (!mine) return editor.set([{name: "", target_amount: "", target_date: ""}]);
+  const up = {...mine.profile, case_id: "upload"};
+  up.flags = (up.flags || []).filter(f => f === "balance_mismatch");
+  samples = [up];
+  $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
+  $("#sample").value = "upload"; loadSample(up);
+});
 </script>
 </body>
 </html>

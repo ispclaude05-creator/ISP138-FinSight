@@ -94,6 +94,6 @@ def load_profile(case_id, path=C.DATA_PATH):
     }
 
 
-if __name__ == "__main__":  # python -m scenario.profile > public/profiles.json  (sample profiles for the site)
+if __name__ == "__main__":  # python -m scenario.profile  (prints the test set as profiles)
     import json
     print(json.dumps([load_profile(c) for c in case_ids()], ensure_ascii=False))

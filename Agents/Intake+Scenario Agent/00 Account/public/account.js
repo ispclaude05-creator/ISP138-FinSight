@@ -22,10 +22,10 @@ async function user() {
 }
 const mode = async () => (await sb()) ? "cloud" : "demo";
 
-async function signInWithGoogle(next = "/") {
+async function signInWithGoogle(next = "/upload") {
   const c = await sb();
   if (!c) { LS.set("fs_demo_session", {email: "demo@finsight.local"}); location.href = "/setup"; return; }   // demo mode: a browser-only account
-  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/upload";
   // Always return OAuth to the public production site, even if sign-in was started from localhost.
   const redirectTo = `https://finsight-intake-scenario.vercel.app/login?next=${encodeURIComponent(safeNext)}`;
   const {error} = await c.auth.signInWithOAuth({provider: "google", options: {redirectTo}});
@@ -185,6 +185,7 @@ function setMotion(on) { localStorage.setItem("fs_motion", on ? "on" : "off"); d
 // ---------- app shell: top bar with page tabs, profile menu, hero decoration, motion ----------
 const I = (p, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICON = {
+  about: '<circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.7M8 5.1h0"/>',
   intake: '<path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/>',
   scenario: '<path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/>',
   analysis: '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/>',
@@ -197,13 +198,14 @@ const ICON = {
   out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>',
 };
 const NAV = [
-  ["intake", "/", "Get your analysis"],
+  ["about", "/", "About Us"],
+  ["intake", "/upload", "Get your analysis"],
   ["scenario", "/scenario", "Check your financial future"],
   ["analysis", "/analysis", "Get Analysis"],
   ["safety", "/safety", "Get Expert Financial Inputs"],
 ];
 let logoN = 0;
-const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17243D"/><stop offset="1" stop-color="#52749A"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#D1A47D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17243D"/><stop offset="1" stop-color="#52749A"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#17243D"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#EDE3D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const CARET = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
 
 function drawShell(side) {
@@ -215,7 +217,8 @@ function drawShell(side) {
     <a class="brand" href="/">${LOGO(32)}<span><b>FinSight</b><small>Financial Planning</small></span></a>
     <nav class="nav" aria-label="FinSight">${NAV.map(([k, href, label]) =>
       `<a href="${href}"${k === page ? ' aria-current="page"' : ""}>${I(ICON[k])}<span>${label}</span></a>`).join("")}</nav>
-    <span class="sp"></span><div class="me" id="me"></div></div>`);
+    <span class="sp"></span><div class="seg langsw" role="group" aria-label="Language" data-noi18n><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div>
+    <div class="me" id="me"></div></div>`);
 
   // hero: 3D orb + pointer parallax
   const hero = document.querySelector("header.top");
@@ -278,8 +281,70 @@ async function drawMe(box) {
   box.querySelector(".out").onclick = async () => { await signOut(); location.href = "/login"; };
 }
 
+
+// ---------- site language: Hindi swaps every visible string, using the dictionary in /hi.js ----------
+const lang = () => localStorage.getItem("fs_lang") === "hi" ? "hi" : "en";
+const ORIG = new WeakMap(), ATTRS = ["placeholder", "aria-label", "title"];
+let HI = null, hiP = null, origTitle = document.title;
+const loadHI = () => hiP ||= new Promise(ok => {
+  const s = document.createElement("script"); s.src = "/hi.js";
+  s.onload = () => ok(HI = window.FS_HI || {}); s.onerror = () => ok(HI = {}); document.head.append(s);
+});
+// shortcut: exact-match strings plus a few number patterns; a new UI string needs a line in hi.js
+function tr(t) {
+  const k = t.trim().replace(/\s+/g, " "); if (!k || !/[A-Za-z]/.test(k)) return null;
+  if (HI.strings[k]) return t.replace(t.trim(), HI.strings[k]);
+  for (const [re, out] of HI.patterns) { const m = k.match(re); if (m) return t.replace(t.trim(), out.replace(/\$(\d)/g, (_, i) => HI.strings[m[i]] || m[i])); }
+  return null;
+}
+const skip = el => el.closest?.("textarea, script, style, [data-noi18n], .msg.me, .answer, [lang]:not(html)");
+function translate(root = document.body) {
+  if (lang() !== "hi" || !HI) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = root.nodeType === 3 ? root : w.nextNode(); n; n = w.nextNode()) {
+    if (skip(n.parentElement)) continue;
+    const t = tr(n.nodeValue); if (t != null && t !== n.nodeValue) { if (!ORIG.has(n)) ORIG.set(n, n.nodeValue); n.nodeValue = t; }
+    if (root.nodeType === 3) break;
+  }
+  if (root.nodeType !== 1) return;
+  [root, ...root.querySelectorAll("[placeholder], [aria-label], [title]")].forEach(el => ATTRS.forEach(a => {
+    const v = el.getAttribute?.(a); if (!v || el.closest?.("[data-noi18n], .answer")) return;
+    const t = tr(v); if (t != null && t !== v) { el.dataset["o" + a.replace("-", "")] ??= v; el.setAttribute(a, t); }
+  }));
+}
+function untranslate() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (ORIG.has(n)) { n.nodeValue = ORIG.get(n); ORIG.delete(n); }
+  document.querySelectorAll("[data-oplaceholder], [data-oarialabel], [data-otitle]").forEach(el => ATTRS.forEach(a => {
+    const k = "o" + a.replace("-", ""); if (el.dataset[k]) { el.setAttribute(a, el.dataset[k]); delete el.dataset[k]; }
+  }));
+}
+async function applyLang() {
+  const hi = lang() === "hi";
+  document.documentElement.lang = hi ? "hi" : "en";
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang()));
+  if (!hi) { untranslate(); document.title = origTitle; document.documentElement.classList.remove("i18n-wait"); return; }
+  await loadHI(); translate(); document.title = tr(origTitle) || origTitle;
+  document.documentElement.classList.remove("i18n-wait");
+}
+async function setLang(l) {
+  localStorage.setItem("fs_lang", l === "hi" ? "hi" : "en"); await applyLang();
+  if (await user().catch(() => null)) save({language: lang()}).catch(() => {});
+}
+// every English / हिन्दी switch on the site sets the site language (pages still read it for their answers)
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-lang]"); if (b) setLang(b.dataset.lang); }, true);
+new MutationObserver(ms => { if (lang() !== "hi" || !HI) return;
+  ms.forEach(m => m.type === "childList" ? m.addedNodes.forEach(n => translate(n)) : m.type === "characterData" ? translate(m.target) : translate1(m.target, m.attributeName)); })
+  .observe(document.documentElement, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS});
+function translate1(el, a) {   // an attribute the page changed after load
+  const v = el.getAttribute(a), t = v && tr(v); const k = "o" + a.replace("-", "");
+  if (t != null && t !== v && !el.closest("[data-noi18n], .answer")) { el.dataset[k] = v; el.setAttribute(a, t); }
+}
+if (lang() === "hi") { document.documentElement.classList.add("i18n-wait"); setTimeout(() => document.documentElement.classList.remove("i18n-wait"), 2000); }
+
 window.FS = {user, mode, signInWithGoogle, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
-  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, motionOn, setMotion, LOGO};
+  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, motionOn, setMotion, LOGO, lang, setLang, tr: t => (lang() === "hi" && HI && tr(t)) || t};
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawShell(side);
+applyLang();
 })();

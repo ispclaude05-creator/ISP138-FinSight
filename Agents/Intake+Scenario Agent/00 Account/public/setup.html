@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%2329466C'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23EDE3D6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .wiz{max-width:760px}
@@ -70,7 +70,7 @@
 const $ = s => document.querySelector(s), esc = FS.esc;
 const TITLES = ["About you", "Your goals", "Confirm"];
 const ym = FS.ym;
-let step = 0, lang = "en";
+let step = 0, lang = FS.lang();
 const goals = () => editor.read();
 
 const say = m => { $("#err").textContent = m; $("#err").hidden = !m; };
@@ -115,7 +115,7 @@ $("#next").onclick = async () => {
   const m = validate(); if (m) return say(m);
   if (step < 2) return show(step + 1);
   const btn = $("#next"); btn.disabled = true;
-  try { await FS.save({...data(), consent_at: new Date().toISOString(), setup_done: true}); location.href = "/"; }
+  try { await FS.save({...data(), consent_at: new Date().toISOString(), setup_done: true}); location.href = "/upload"; }
   catch (e) { say(e.message || "Couldn't save. Try again."); btn.disabled = false; }
 };
 $("#back").onclick = () => show(step - 1);
@@ -128,7 +128,7 @@ show(0);
 FS.requireUser({setup: false}).then(({data: d}) => {   // pre-fill when someone comes back to edit
   $("#name").value ||= d.name || ""; $("#age").value = d.age_band || $("#age").value; $("#city").value ||= d.city || "";
   if (d.work) $("#work").value = d.work; $("#takehome").value ||= d.take_home || ""; if (d.family_support) $("#family").value = d.family_support;
-  if (d.language) setLang(d.language);
+  setLang(FS.lang());
   if (d.goals?.length) editor.set(d.goals);
 }).catch(e => say("We couldn't load your saved details (" + (e.message || "network error") + "). You can still fill this in; it saves when you finish."));
 </script>

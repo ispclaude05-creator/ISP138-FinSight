@@ -95,17 +95,14 @@ def handle(raw: bytes):
             if len(pdf) > C.MAX_PDF_BYTES:
                 return 413, {"error": "file too large (max 3 MB)"}
             pw = body.get("password") if isinstance(body.get("password"), str) else None
-            ocr = body.get("ocr_text")
-            ocr = ocr[:C.MAX_OCR_CHARS] if isinstance(ocr, str) else None
             try:
-                return 200, draft(pdf, password=pw, ocr_text=ocr)
+                return 200, draft(pdf, password=pw)
             except PasswordRequired:
                 return 200, {"need_password": True}
             except WrongPassword:
                 return 200, {"need_password": True, "error": "wrong password"}
-            except Unreadable:   # a scan with no OCR text yet: the browser runs tesseract.js and sends the text back
-                return (200, {"need_ocr": True}) if ocr is None else (
-                    422, {"error": "We couldn't read any text in this scan. Try a clearer scan, or the PDF your bank emails you."})
+            except Unreadable:
+                return 503, {"error": "We couldn't read this statement right now. Please try again in a few minutes."}
         if body.get("action") == "snapshot":
             header, lines = clean_header(body.get("header")), clean_lines(body.get("lines"))
             problems = check_balances(header, lines)

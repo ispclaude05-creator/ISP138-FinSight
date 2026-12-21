@@ -7,20 +7,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%2329466C'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23EDE3D6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .authpage{flex:1;display:grid;place-items:center;padding:40px 20px}
 .auth{width:min(560px,100%);padding:44px 40px;text-align:center;background:rgba(255,255,255,.88);backdrop-filter:blur(14px)}
 .auth h1{font:800 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.03em;margin:14px 0 8px}
 .auth .sub{color:var(--mut);margin:0 auto 28px;max-width:40ch}
-.google{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#202124;border:1px solid #D6CDBE;border-radius:12px;padding:14px;font:600 15px Figtree,sans-serif;cursor:pointer;transition:box-shadow .2s,transform .2s}
+.google{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#202124;border:1px solid #D5DEEC;border-radius:12px;padding:14px;font:600 15px Figtree,sans-serif;cursor:pointer;transition:box-shadow .2s,transform .2s}
 .google:hover{box-shadow:0 10px 24px -12px rgba(23,36,61,.45);transform:translateY(-1px)}.google:disabled{opacity:.6;cursor:wait}
 .auth .fine{font-size:12.5px;color:var(--mut);margin:18px 0 0}
 .auth .note{text-align:left}
 /* livelier flow behind the sign-in card */
-.flow i{opacity:.6!important}
-.flow{background:linear-gradient(135deg,#E8DFD0 0%,#F4F0E9 40%,#E6ECF3 70%,#C9D5E3 100%)!important}
+body{background:#EDE3D6}
 @media (max-width:600px){.auth{padding:30px 22px}}
 </style>
 <!-- Vercel Web Analytics -->
@@ -48,7 +47,7 @@
 <script>
 const $ = s => document.querySelector(s);
 const signup = new URLSearchParams(location.search).get("mode") === "signup";
-const next = (() => { const n = new URLSearchParams(location.search).get("next") || "/"; return n.startsWith("/") && !n.startsWith("//") ? n : "/"; })();
+const next = (() => { const n = new URLSearchParams(location.search).get("next") || "/upload"; return n.startsWith("/") && !n.startsWith("//") ? n : "/upload"; })();
 const say = msg => { $("#err").textContent = msg; $("#err").hidden = !msg; };
 $("#logo").innerHTML = FS.LOGO(52);
 if (signup) { $("#title").textContent = "Create your FinSight account"; $("#gText").textContent = "Sign up with Google"; }

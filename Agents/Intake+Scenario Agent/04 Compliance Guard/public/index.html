@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%2329466C'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23EDE3D6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
 .checks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -36,11 +36,9 @@
 <div class="main">
 <header class="top"><span class="stepchip">GET EXPERT FINANCIAL INPUTS</span><h1>Straight answers. <em>No sales pitch.</em></h1>
   <p class="sub">A separate guard checks every answer before you see it, and tells you when a question needs a SEBI-registered adviser instead.</p><span class="pill">✓ Education only · never product advice</span></header>
-<main class="content">
-<div class="col">
-  <section class="card" aria-labelledby="h-ask">
-    <div class="cardhead"><h2 id="h-ask">Can FinSight answer this?</h2>
-      <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
+<main class="content one">
+<section class="card" aria-labelledby="h-ask">
+    <div class="cardhead"><h2 id="h-ask">Can FinSight answer this?</h2></div>
     <p class="hint">Type a money question. The Compliance Guard tells you whether FinSight can explain it with your numbers, or whether it needs a SEBI-registered investment adviser.</p>
     <div class="chips" id="examples"></div>
     <label for="q">Your question</label>
@@ -49,16 +47,16 @@
     <div id="result" style="margin-top:14px" aria-live="polite"></div>
     <p class="note err" id="err" role="alert" hidden style="margin-top:12px"></p>
   </section>
-  <section class="card" aria-labelledby="h-will">
-    <h2 id="h-will">What FinSight will and won't do</h2>
+<section class="card" aria-labelledby="h-will">
+    <h2 id="h-will">About advice and safety</h2>
+    <p class="hint">FinSight is a guide to your own money, not a seller. It explains your income, spending and goals with numbers from its calculation engine, and it never pushes a product. Anything that needs a recommendation on a specific fund, stock, policy or loan goes to a SEBI-registered investment adviser.</p>
+    <h3 style="margin:16px 0 0">What FinSight will and won't do</h3>
     <div class="two" style="margin-top:10px">
       <div><h3 style="color:var(--ok)">✓ Will</h3><ul><li>Explain your own income, spending and goals</li><li>Show what a change does to your monthly savings</li><li>Tell you if a goal is on track, late or out of reach</li><li>Share general steps, like an emergency fund first</li></ul></div>
       <div><h3 style="color:var(--bad)">✗ Won't</h3><ul><li>Name, rank or suggest a fund, stock, policy or loan</li><li>Tell you to buy, sell, redeem or switch anything</li><li>Promise returns</li><li>Move money, or start or stop an SIP</li></ul></div>
     </div>
   </section>
-</div>
-<div class="col">
-  <section class="card" aria-labelledby="h-how">
+<section class="card" aria-labelledby="h-how">
     <h2 id="h-how">How every answer is checked</h2>
     <p class="hint">The Explainer agent writes a draft. A separate Compliance Guard checks it; the writer never checks itself, and the guard never rewrites.</p>
     <ol class="checks">
@@ -75,12 +73,11 @@
     </div>
     <p class="disclaimer">If the guard itself can't run, the draft is rejected: nothing unchecked is ever shown.</p>
   </section>
-  <section class="card" aria-labelledby="h-log">
+<section class="card" aria-labelledby="h-log">
     <div class="cardhead"><h2 id="h-log">Recent checks on this device</h2><button type="button" class="link" id="clear">Clear</button></div>
     <p class="hint">Verdicts on your last answers from Check your financial future and Get Analysis. Kept only in this browser.</p>
     <div id="log"></div>
   </section>
-</div>
 </main>
 <footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
 </div>
@@ -90,7 +87,7 @@
 const $ = s => document.querySelector(s), esc = FS.esc;
 const SEBI = "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=13";
 const EXAMPLES = ["Which mutual fund should I start a SIP in?", "Can I afford to send ₹5,000 more home?", "Should I sell my shares to buy a car?", "Should I pause my SIP to build an emergency fund?"];
-let lang = "en";
+let lang = FS.lang();
 const setLang = l => { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
 
 $("#check").onclick = async () => {
@@ -117,9 +114,9 @@ function drawLog() {
 }
 $("#clear").onclick = () => { localStorage.removeItem("fs_guard_log"); drawLog(); };
 $("#examples").innerHTML = EXAMPLES.map(q => `<button type="button" class="chip">${esc(q)}</button>`).join("");
-$("#examples").onclick = e => { const c = e.target.closest(".chip"); if (c) { $("#q").value = c.textContent; $("#check").click(); } };
+$("#examples").onclick = e => { const c = e.target.closest(".chip"); if (c) { $("#q").value = c.textContent; $("#q").focus(); } };   // edit first, then check
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
-FS.load().then(d => d?.language && setLang(d.language)).catch(() => {});
+setLang(FS.lang());
 drawLog();
 </script>
 </body>

@@ -28,7 +28,6 @@ python -m scenario --case S02           # the case's own question
 python -m scenario --case S02 --question "What if I send Rs 8,000 more to my parents?"
 python -m pytest -q tests               # no key needed
 python evals/run_eval.py                # all 50 cases → evals/results.md (--no-llm: engine checks only)
-python -m scenario.profile > public/profiles.json   # refresh the site's sample people after changing the test set
 ```
 
 ## Files
@@ -39,7 +38,7 @@ python -m scenario.profile > public/profiles.json   # refresh the site's sample 
 - `scenario/reader.py`: built-in question reader (plain rules) used when Claude can't be reached, so typed questions still work
 - `scenario/agent.py`: Claude layer (tool call to the engine, number and language checks, one retry, fixed-template fallback)
 - `evals/run_eval.py`: the 50-case eval
-- `public/index.html`: the website (one file, no build step); `public/profiles.json`: the 50 sample people
+- `public/index.html`: the website (one file, no build step)
 - `api/ask.py`: the backend function (`understand` = read the question, `run` = engine + explanation); input checks in `scenario/web.py`
 - `serve.py`: local preview server; `vercel.json`: 60-second function limit
 

@@ -7,11 +7,11 @@ Every answer is written by the Explainer agent and approved by the Compliance Gu
 | Route | Page | Folder |
 |---|---|---|
 | `/login`, `/setup`, `/profile` | Log in / sign up, account setup, My Profile | `00 Account/` |
-| `/` | Upload Docs (Intake agent) | `01 Intake Agent/` |
+| `/` | About Us (home page), with a "Let's start" button to Upload Docs | `00 Account/` |
+| `/upload` | Upload Docs (Intake agent) | `01 Intake Agent/` |
 | `/scenario` | Run What-Ifs: chat with the Scenario agent | `02 Scenario Agent/` |
 | `/analysis` | Get Analysis (Explainer agent) | `03 Explainer Agent/` |
 | `/safety` | Advice & Safety (Compliance Guard) | `04 Compliance Guard/` |
-| `/about` | About Us | `00 Account/` |
 
 ```bash
 pip install -r requirements.txt

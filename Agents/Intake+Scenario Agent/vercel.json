@@ -23,6 +23,10 @@
   "rewrites": [
     {
       "source": "/",
+      "destination": "/api/page?name=about"
+    },
+    {
+      "source": "/upload",
       "destination": "/api/page?name=intake"
     },
     {

@@ -48,7 +48,7 @@
 <script>
 const $ = s => document.querySelector(s);
 const signup = new URLSearchParams(location.search).get("mode") === "signup";
-const next = (() => { const n = new URLSearchParams(location.search).get("next") || "/"; return n.startsWith("/") && !n.startsWith("//") ? n : "/"; })();
+const next = (() => { const n = new URLSearchParams(location.search).get("next") || "/upload"; return n.startsWith("/") && !n.startsWith("//") ? n : "/upload"; })();
 const say = msg => { $("#err").textContent = msg; $("#err").hidden = !msg; };
 $("#logo").innerHTML = FS.LOGO(52);
 if (signup) { $("#title").textContent = "Create your FinSight account"; $("#gText").textContent = "Sign up with Google"; }

@@ -22,10 +22,10 @@ async function user() {
 }
 const mode = async () => (await sb()) ? "cloud" : "demo";
 
-async function signInWithGoogle(next = "/") {
+async function signInWithGoogle(next = "/upload") {
   const c = await sb();
   if (!c) { LS.set("fs_demo_session", {email: "demo@finsight.local"}); location.href = "/setup"; return; }   // demo mode: a browser-only account
-  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/upload";
   // Always return OAuth to the public production site, even if sign-in was started from localhost.
   const redirectTo = `https://finsight-intake-scenario.vercel.app/login?next=${encodeURIComponent(safeNext)}`;
   const {error} = await c.auth.signInWithOAuth({provider: "google", options: {redirectTo}});
@@ -198,8 +198,8 @@ const ICON = {
   out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>',
 };
 const NAV = [
-  ["about", "/about", "About Us", "Who we are and why"],
-  ["intake", "/", "Upload Docs", "Read your statement"],
+  ["about", "/", "About Us", "Who we are and why"],
+  ["intake", "/upload", "Upload Docs", "Read your statement"],
   ["scenario", "/scenario", "Run What-Ifs", "Chat about a change"],
   ["analysis", "/analysis", "Get Analysis", "Your month, explained"],
   ["safety", "/safety", "Advice &amp; Safety", "What we will and won't say"],

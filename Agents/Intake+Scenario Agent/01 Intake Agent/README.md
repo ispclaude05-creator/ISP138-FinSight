@@ -1,21 +1,16 @@
 # FinSight Intake Agent
 
 Agent 1 of FinSight (**Intake** → Scenario → Explainer → Compliance Guard). It takes a bank or credit-card
-statement PDF, reads it twice, sorts every line into categories, asks the user only about what's unclear, and
+statement PDF, has Claude read it, sorts every line into categories, asks the user only about what's unclear, and
 hands a confirmed snapshot to the Scenario agent.
 
 ## How it works
 
-1. **Reader A (Tesseract):** reads the PDF's own text layer. If the PDF is a scan with no text, Tesseract OCR
-   reads it: in the website that is tesseract.js running in the visitor's browser (Vercel can't run the
-   Tesseract program); on the command line it is the `tesseract` program, if installed. A deterministic parser
-   (`intake/reader_text.py`) turns the text into transactions.
-2. **Reader B (Claude):** Claude reads the same PDF (text or scan) and returns every transaction as JSON
-   (`intake/reader_claude.py`, structured output, model and effort in `intake/config.py`).
-3. **Compare** (`intake/reconcile.py`): a line both readers read the same (date + amount) is confirmed. A line
-   they read differently, or that only one of them found, becomes a question for the user. **If the user doesn't
-   answer, Claude's reading is used.** If Claude isn't reachable, Reader A alone is used and the page says so;
-   if Reader A can't parse an unusual layout, Claude alone is used.
+1. **Claude reads it** (`intake/reader_claude.py`): Claude reads the PDF (text or scan) and returns every
+   transaction as JSON (structured output, model and effort in `intake/config.py`). There is no OCR.
+2. **Backup, only if Claude can't be reached** (`intake/reader_text.py`): a plain parser reads the PDF's own text
+   layer, quietly. A scan has no text layer, so without Claude it gets a "try again in a few minutes" error.
+3. The user checks every line, fixes amounts and categories, and can add lines the statement doesn't show.
 4. **Categorise** (`intake/categorize.py`): keyword rules first, then Claude's suggestion for lines the rules
    don't know. A transfer to a person's name gets the wireframe's question: "Is this money you send home?"
 5. **Check balances** (`reader_text.check_balances`): every running balance must follow from the line before,
@@ -46,11 +41,9 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...                    # without it, only Reader A is used
 python -m intake tests/data/sample_statements/01_salaried_stable.pdf
 python -m intake tests/data/sample_statements/26_password_protected.pdf --password TANV1505
-python -m intake some-statement.pdf --no-claude # Reader A only, no API call
+python -m intake some-statement.pdf --no-claude # backup text reader only, no API call
 python -m pytest -q tests                       # no key needed: Claude is replaced by a stand-in
 ```
-
-Scanned PDFs on the command line need `tesseract` and `pdftoppm` (poppler), e.g. `apt install tesseract-ocr poppler-utils`.
 
 ## Test data
 
@@ -61,14 +54,14 @@ statement, a joint account, a gig worker, an investor, paycheck-to-paycheck, cas
 emergency, fraud with reversals, a **scan**, a **password-protected** PDF (`TANV1505`), a US-format statement, a
 **tampered** statement whose balances don't add up, and a **partial** upload (page 2 of 3).
 `manifest.json` lists each file's expected totals, which the tests check Reader A against.
-`ocr_25_tesseract.txt` is real Tesseract output for the scan. Regenerate the PDFs with
+Regenerate the PDFs with
 `python tools/generate_statements.py tests/data/sample_statements`.
 
 ## Files
 
 - `intake/config.py`: model, effort, size limits, categories and keyword rules
-- `intake/reader_text.py`: Reader A (PDF text layer / Tesseract) and the balance checks
-- `intake/reader_claude.py`: Reader B (Claude)
+- `intake/reader_text.py`: backup reader (PDF text layer) and the balance checks
+- `intake/reader_claude.py`: the Claude reader
 - `intake/reconcile.py`: comparing the two readers
 - `intake/categorize.py`, `intake/snapshot.py`, `intake/pipeline.py`: categories, profile, the whole flow
 - `intake/web.py`: the `/api/intake` handler (`read` = draft snapshot, `snapshot` = recompute after the user's answers)

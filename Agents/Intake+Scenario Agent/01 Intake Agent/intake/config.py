@@ -3,7 +3,6 @@
 MODEL = "claude-opus-5-5"
 EFFORT = "low"                 # reading a statement is transcription, not reasoning
 MAX_PDF_BYTES = 3_000_000      # Vercel caps request bodies at 4.5 MB; base64 adds a third
-MAX_OCR_CHARS = 400_000
 
 # Categories. Spending ones match the Scenario agent's profile (scenario/profile.py SPEND_CATEGORIES).
 INCOME = ["salary", "other_income", "refund"]                      # refund: not counted as income

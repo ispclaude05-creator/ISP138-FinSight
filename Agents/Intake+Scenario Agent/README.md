@@ -14,7 +14,7 @@ Every answer is written by the Explainer agent and approved by the Compliance Gu
 
 ```bash
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=...     # without it: Intake uses only Tesseract, answers use fixed wording
+export ANTHROPIC_API_KEY=...     # without it: Intake reads the PDF's own text, answers use fixed wording
 python serve.py                  # http://localhost:8000
 ```
 
@@ -30,7 +30,7 @@ Reading a long statement with Claude can take a few minutes: `/api/intake` is al
 ## Folder layout
 
 - `00 Account/`: login, sign-up, setup wizard, My Profile, shared `account.js` / `shell.css`, Supabase schema ([README](<00 Account/README.md>))
-- `01 Intake Agent/`: reads a statement PDF with Tesseract and Claude, compares the two readings, categorises every line ([README](<01 Intake Agent/README.md>))
+- `01 Intake Agent/`: reads a statement PDF with Claude, categorises every line ([README](<01 Intake Agent/README.md>))
 - `02 Scenario Agent/`: answers what-if questions on the confirmed snapshot ([README](<02 Scenario Agent/README.md>))
 - `03 Explainer Agent/`: writes the plain-language answer from the engine's numbers; Get Analysis page ([README](<03 Explainer Agent/README.md>))
 - `04 Compliance Guard/`: approves, rejects or escalates every draft; Advice & Safety page ([README](<04 Compliance Guard/README.md>))

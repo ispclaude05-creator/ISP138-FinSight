@@ -77,16 +77,15 @@ a.cta{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:1
 
 /* ---------- hamburger drawer ---------- */
 .side{position:fixed;z-index:60;inset:0 auto 0 0;width:min(330px,88vw);display:flex;flex-direction:column;gap:22px;padding:22px 18px;color:#CBD5E1;
-  background:linear-gradient(165deg,#0B1A3F 0%,#0F172A 55%,#0B1430 100%);box-shadow:30px 0 80px -30px rgba(2,6,23,.6);
+  background:linear-gradient(180deg,#0A1A45 0%,#143A93 45%,#1F55D0 78%,#2E66E6 100%);box-shadow:30px 0 80px -30px rgba(2,6,23,.6);
   transform:translateX(-105%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s;overflow-y:auto}
-.side::before{content:"";position:absolute;width:320px;height:320px;right:-140px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.55),transparent 65%);filter:blur(20px);pointer-events:none}
 .side.open{transform:none;visibility:visible;transition:transform .45s var(--ease)}
 .scrim{position:fixed;inset:0;z-index:55;background:rgba(10,22,54,.35);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}
 .scrim.on{opacity:1;pointer-events:auto}
 .side .head{display:flex;align-items:center;justify-content:space-between;position:relative}
-.side .brand{color:#fff}.side .brand small{color:#94A3B8}
+.side .brand{color:#fff}.side .brand small{color:#BFD3FF}
 .side .close{width:38px;height:38px;padding:0;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1}
-.navlabel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#64748B;margin:0 0 8px;padding:0 10px;font-weight:700}
+.navlabel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9DB8F5;margin:0 0 8px;padding:0 10px;font-weight:700}
 .nav{display:grid;gap:4px;position:relative}
 .nav a{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:10px;border-radius:14px;color:#CBD5E1;text-decoration:none;
   transition:background .2s;opacity:0;transform:translateX(-14px)}
@@ -95,12 +94,12 @@ a.cta{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:1
 .side.open .nav a:nth-of-type(5){transition-delay:0s,.18s,.18s}.side.open .nav a:nth-of-type(6){transition-delay:0s,.22s,.22s}
 .nav a:hover{background:rgba(255,255,255,.06)}
 .nav .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#C7DDFF}
-.nav b{display:block;color:#fff;font-size:14.5px;font-weight:700;line-height:1.2}.nav small{display:block;font-size:12px;color:#94A3B8}
-.nav .no{font:700 11px/1 ui-monospace,Menlo,monospace;color:#64748B}
-.nav a[aria-current]{background:linear-gradient(135deg,rgba(37,99,235,.9),rgba(79,139,255,.75));box-shadow:0 12px 30px -12px rgba(37,99,235,.8)}
+.nav b{display:block;color:#fff;font-size:14.5px;font-weight:700;line-height:1.2}.nav small{display:block;font-size:12px;color:#C3D5FA}
+.nav .no{font:700 11px/1 ui-monospace,Menlo,monospace;color:#9DB8F5}
+.nav a[aria-current]{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 12px 30px -14px rgba(2,6,23,.6)}
 .nav a[aria-current] .ic{background:rgba(255,255,255,.18);color:#fff}.nav a[aria-current] small,.nav a[aria-current] .no{color:#DBEAFE}
-.promise{margin-top:auto;position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;font-size:12.5px;line-height:1.5;color:#94A3B8}
-.promise b{display:flex;align-items:center;gap:6px;color:var(--n300);font-size:12.5px;margin-bottom:4px}
+.promise{margin-top:auto;position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;font-size:12.5px;line-height:1.5;color:#DBE6FF}
+.promise b{display:flex;align-items:center;gap:6px;color:#fff;font-size:12.5px;margin-bottom:4px}
 
 /* ---------- hero (the page header) ---------- */
 .top{position:relative;isolation:isolate;overflow:hidden;margin:22px auto 0;max-width:1424px;width:calc(100% - 56px);

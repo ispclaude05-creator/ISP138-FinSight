@@ -44,10 +44,9 @@ a.btn.go{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0
 .switch{position:relative;width:48px;height:28px;border-radius:999px;padding:0;border:0;background:#CBD5E1;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.25);transition:transform .25s var(--ease)}
 .switch[aria-checked=true]{background:var(--grad)}.switch[aria-checked=true]::after{transform:translateX(20px)}
-.pwrow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:10px}
 .danger-zone{border-color:#F3C7C2!important}
 .saved{color:var(--ok);font-weight:700;font-size:13px}
-@media (max-width:640px){.pwrow,.set{grid-template-columns:1fr}}
+@media (max-width:640px){.set{grid-template-columns:1fr}}
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -93,11 +92,11 @@ a.btn.go{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0
     <p class="hint">Used to shape your answers. Only your name is required.</p>
     <div class="grid">
       <label>Name<input id="name" maxlength="40" autocomplete="given-name"></label>
-      <label>Age<select id="age"><option value="">Prefer not to say</option><option>18–24</option><option>25–29</option><option>30–34</option><option>35–40</option><option>Over 40</option></select></label>
+      <label>Age<input id="age" maxlength="20" inputmode="numeric" placeholder="e.g. 24"></label>
       <label>City<input id="city" maxlength="40" list="cities"><datalist id="cities"><option>Ahmedabad<option>Bengaluru<option>Chennai<option>Delhi<option>Hyderabad<option>Kolkata<option>Mumbai<option>Pune<option>Jaipur<option>Lucknow</datalist></label>
-      <label>Work<select id="work"><option value="salaried">Salaried</option><option value="self_employed">Self-employed</option><option value="student">Student / first job soon</option><option value="other">Other</option></select></label>
+      <label>Work<input id="work" maxlength="40" placeholder="e.g. Salaried, student"></label>
       <label>Monthly take-home (₹)<input id="takehome" inputmode="numeric"></label>
-      <label>Money to family<select id="family"><option value="no">No</option><option value="yes">Yes, every month</option><option value="sometimes">Sometimes</option></select></label>
+      <label>Money to family<input id="family" maxlength="60" placeholder="e.g. Yes, ₹10,000 a month"></label>
     </div>
     <div class="actions"><span class="saved" id="savedA" role="status"></span><button type="button" class="go" id="saveAbout">Save profile</button></div>
     <p class="note err" id="errA" role="alert" hidden style="margin-top:12px"></p>
@@ -124,10 +123,6 @@ a.btn.go{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0
     <div class="set"><span><b>Site access code</b><small id="codeState">Not saved on this device.</small></span>
       <button type="button" id="forgetCode">Forget code</button></div>
     <div class="set"><span><b>Account setup</b><small>Walk through the setup questions again.</small></span><a class="btn" href="/setup">Redo setup</a></div>
-    <div class="set" style="display:block"><b>Change password</b><small style="color:var(--mut)">At least 8 characters.</small>
-      <div class="pwrow"><label>New password<input type="password" id="pw1" autocomplete="new-password" minlength="8"></label>
-        <label>Confirm new password<input type="password" id="pw2" autocomplete="new-password"></label>
-        <button type="button" class="go" id="changePw">Update</button></div></div>
     <p class="note err" id="errS" role="alert" hidden style="margin-top:12px"></p>
     <p class="note ok" id="okS" role="status" hidden style="margin-top:12px"></p>
   </section>
@@ -220,8 +215,8 @@ $("#saveAbout").onclick = () => {
   if (!$("#name").value.trim()) return say("#errA", "Your name can't be empty.");
   const t = $("#takehome").value.replace(/[,\s₹]/g, "");
   if (t && !(Number(t) > 0 && Number(t) < 1e8)) return say("#errA", "Take-home should be a number of rupees.");
-  save({name: $("#name").value.trim(), age_band: $("#age").value || null, city: $("#city").value.trim() || null, work: $("#work").value,
-    take_home: t ? Number(t) : null, family_support: $("#family").value}, "#errA", "#savedA");
+  save({name: $("#name").value.trim(), age_band: $("#age").value.trim() || null, city: $("#city").value.trim() || null, work: $("#work").value.trim() || null,
+    take_home: t ? Number(t) : null, family_support: $("#family").value.trim() || null}, "#errA", "#savedA");
 };
 
 // goals: usable at once, filled in when the account loads
@@ -244,12 +239,6 @@ $("#motion").onclick = () => { const on = $("#motion").getAttribute("aria-checke
 const codeState = () => { const has = !!localStorage.getItem("fs_code"); $("#codeState").textContent = has ? "Saved on this device." : "Not saved on this device."; $("#forgetCode").disabled = !has; };
 $("#forgetCode").onclick = () => { localStorage.removeItem("fs_code"); codeState(); };
 codeState();
-$("#changePw").onclick = async () => {
-  say("#errS", ""); say("#okS", "");
-  if ($("#pw1").value !== $("#pw2").value) return say("#errS", "The two passwords don't match.");
-  try { await FS.changePassword($("#pw1").value); $("#pw1").value = $("#pw2").value = ""; say("#okS", "Password updated."); }
-  catch (e) { say("#errS", e.message || "Couldn't change the password."); }
-};
 
 // privacy & data
 $("#download").onclick = () => {
@@ -270,8 +259,8 @@ $("#signout").onclick = async () => { await FS.signOut(); location.href = "/logi
 
 FS.requireUser().then(({user, data: d}) => {
   me = user; data = d;
-  $("#name").value = d.name || ""; $("#age").value = d.age_band || ""; $("#city").value = d.city || ""; $("#work").value = d.work || "salaried";
-  $("#takehome").value = d.take_home || ""; $("#family").value = d.family_support || "no"; setLang(d.language || "en");
+  $("#name").value = d.name || ""; $("#age").value = d.age_band || ""; $("#city").value = d.city || ""; $("#work").value = d.work || "";
+  $("#takehome").value = d.take_home || ""; $("#family").value = d.family_support || ""; setLang(d.language || "en");
   editor.set(d.goals || []);
   if (user.mode === "demo") { $("#modePill").textContent = "Demo · this browser only"; $("#modePill").style.cssText = "background:rgba(245,158,11,.18);color:#FDE68A;border-color:rgba(253,230,138,.35)"; }
   drawWho(); drawSnap();

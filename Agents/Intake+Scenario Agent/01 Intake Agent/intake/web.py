@@ -9,7 +9,7 @@ import re
 from datetime import date
 
 from . import config as C
-from .pipeline import NeedOCR, draft
+from .pipeline import Unreadable, draft
 from .reader_text import PasswordRequired, WrongPassword, check_balances
 from .snapshot import build
 
@@ -94,17 +94,15 @@ def handle(raw: bytes):
                 raise ValueError("that file is not a PDF")
             if len(pdf) > C.MAX_PDF_BYTES:
                 return 413, {"error": "file too large (max 3 MB)"}
-            ocr = body.get("ocr_text")
-            ocr = ocr[:C.MAX_OCR_CHARS] if isinstance(ocr, str) else None
             pw = body.get("password") if isinstance(body.get("password"), str) else None
             try:
-                return 200, draft(pdf, password=pw, ocr_text=ocr)
+                return 200, draft(pdf, password=pw)
             except PasswordRequired:
                 return 200, {"need_password": True}
             except WrongPassword:
                 return 200, {"need_password": True, "error": "wrong password"}
-            except NeedOCR:
-                return 200, {"need_ocr": True}
+            except Unreadable:
+                return 503, {"error": "We couldn't read this statement right now. Please try again in a few minutes."}
         if body.get("action") == "snapshot":
             header, lines = clean_header(body.get("header")), clean_lines(body.get("lines"))
             problems = check_balances(header, lines)

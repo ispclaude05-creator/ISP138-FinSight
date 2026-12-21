@@ -1,5 +1,5 @@
 -- FinSight accounts. Run once in the Supabase SQL editor (Project -> SQL Editor -> New query).
--- Sign-up / log-in is Supabase Auth (email + password). Each user gets one row here with their saved
+-- Sign-up / log-in is Supabase Auth with Google only. Each user gets one row here with their saved
 -- profile: about you, goals, and the latest CONFIRMED snapshot (monthly totals only). Raw statements are
 -- never stored (ADR-0008). Row Level Security means a browser can only ever read or change its own row.
 

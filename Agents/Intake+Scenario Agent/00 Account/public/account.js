@@ -14,11 +14,6 @@ const sb = () => sbP ||= fetch("/api/config").then(r => r.ok ? r.json() : {}).ca
   .then(async c => c.supabase_url && c.supabase_anon_key
     ? (await import(SB_CDN)).createClient(c.supabase_url, c.supabase_anon_key) : null);
 
-async function hash(s) {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-
 async function user() {
   const c = await sb();
   if (c) { const {data} = await c.auth.getSession(); const u = data.session?.user; return u ? {id: u.id, email: u.email, mode: "cloud"} : null; }
@@ -27,42 +22,13 @@ async function user() {
 }
 const mode = async () => (await sb()) ? "cloud" : "demo";
 
-async function signUp(email, password) {
-  const c = await sb();
-  if (c) {
-    const {data, error} = await c.auth.signUp({email, password, options: {emailRedirectTo: location.origin + "/setup"}});
-    if (error) throw error;
-    return {confirm: !data.session};   // Supabase may ask the user to confirm their email first
-  }
-  const users = LS.get("fs_demo_users") || {};
-  if (users[email]) throw new Error("This browser already has a demo account with that email. Log in instead.");
-  users[email] = await hash(email + ":" + password);
-  LS.set("fs_demo_users", users); LS.set("fs_demo_session", {email});
-  return {confirm: false};
-}
-
 async function signInWithGoogle(next = "/") {
   const c = await sb();
-  if (!c) throw new Error("Google sign-in is unavailable while the site is in demo mode. Check the Supabase connection.");
+  if (!c) { LS.set("fs_demo_session", {email: "demo@finsight.local"}); location.href = "/setup"; return; }   // demo mode: a browser-only account
   const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
   // Always return OAuth to the public production site, even if sign-in was started from localhost.
   const redirectTo = `https://finsight-intake-scenario.vercel.app/login?next=${encodeURIComponent(safeNext)}`;
   const {error} = await c.auth.signInWithOAuth({provider: "google", options: {redirectTo}});
-  if (error) throw error;
-}
-
-async function signIn(email, password) {
-  const c = await sb();
-  if (c) { const {error} = await c.auth.signInWithPassword({email, password}); if (error) throw error; return; }
-  const users = LS.get("fs_demo_users") || {};
-  if (!users[email] || users[email] !== await hash(email + ":" + password)) throw new Error("Wrong email or password.");
-  LS.set("fs_demo_session", {email});
-}
-
-async function resetPassword(email) {
-  const c = await sb();
-  if (!c) throw new Error("Password reset needs real accounts. In demo mode, create a new account instead.");
-  const {error} = await c.auth.resetPasswordForEmail(email, {redirectTo: location.origin + "/profile"});
   if (error) throw error;
 }
 
@@ -97,7 +63,6 @@ async function deleteAccount() {
   const u = await user(); if (!u) return;
   if (u.mode === "demo") {
     LS.del(demoKey(u));
-    const users = LS.get("fs_demo_users") || {}; delete users[u.email]; LS.set("fs_demo_users", users);
   } else {
     const {error} = await (await sb()).rpc("delete_my_account");   // deletes the auth user; the profile row cascades
     if (error) throw error;
@@ -213,14 +178,6 @@ function guardTrace(out) {
     + (!["approve", "skipped"].includes(g.verdict) && g.reasons?.length ? `<p class="disclaimer" style="margin-top:4px">Guard's reasons: ${esc(g.reasons.join("; "))}</p>` : "");
 }
 
-// Change the password of the signed-in account.
-async function changePassword(pw) {
-  if (String(pw).length < 8) throw new Error("Passwords are at least 8 characters.");
-  const u = await user(); if (!u) throw new Error("Log in first.");
-  if (u.mode === "cloud") { const {error} = await (await sb()).auth.updateUser({password: pw}); if (error) throw error; return; }
-  const users = LS.get("fs_demo_users") || {}; users[u.email] = await hash(u.email + ":" + pw); LS.set("fs_demo_users", users);
-}
-
 // Motion on/off (Settings in My Profile). The system's "reduce motion" setting always wins in CSS.
 const motionOn = () => localStorage.getItem("fs_motion") !== "off";
 function setMotion(on) { localStorage.setItem("fs_motion", on ? "on" : "off"); document.documentElement.classList.toggle("calm", !on); }
@@ -244,7 +201,6 @@ const NAV = [
   ["scenario", "/scenario", "Run What-Ifs", "Chat about a change"],
   ["analysis", "/analysis", "Get Analysis", "Your month, explained"],
   ["safety", "/safety", "Advice &amp; Safety", "What we will and won't say"],
-  ["profile", "/profile", "My Profile", "Goals, settings, data"],
 ];
 let logoN = 0;
 const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#C7DDFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -336,8 +292,8 @@ async function drawMe(box) {
   box.querySelector(".out").onclick = async () => { await signOut(); location.href = "/login"; };
 }
 
-window.FS = {user, mode, signUp, signIn, signInWithGoogle, resetPassword, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
-  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, changePassword, motionOn, setMotion, LOGO};
+window.FS = {user, mode, signInWithGoogle, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
+  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, motionOn, setMotion, LOGO};
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawShell(side);
 })();

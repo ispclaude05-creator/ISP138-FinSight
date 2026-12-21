@@ -178,13 +178,10 @@ def test_web_password_flow(monkeypatch):
     assert s == 200 and len(out["lines"]) == 39
 
 
-def test_web_scan_asks_browser_for_ocr(monkeypatch):
+def test_web_scan_without_claude_gives_a_plain_error(monkeypatch):
     monkeypatch.setattr(pipeline.reader_claude, "read", lambda *a: (_ for _ in ()).throw(TypeError()))
-    monkeypatch.setattr(pipeline, "tesseract_text", lambda d: "")
-    assert post({"action": "read", "pdf": b64("25_scanned_image_only.pdf")}) == (200, {"need_ocr": True})
-    s, out = post({"action": "read", "pdf": b64("25_scanned_image_only.pdf"),
-                   "ocr_text": (DATA / "ocr_25_tesseract.txt").read_text()})
-    assert s == 200 and out["readers"]["source"] == "tesseract" and len(out["lines"]) >= 27
+    s, out = post({"action": "read", "pdf": b64("25_scanned_image_only.pdf")})
+    assert s == 503 and "try again" in out["error"]
 
 
 def test_web_rejects_bad_input():

@@ -199,8 +199,6 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", "fuel", "bills_utilities", "subscriptions", "health", "education", "cash_withdrawal", "other"];
 const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund"];
-const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/";
-const TESSERACT = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
 let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, amounts = {}, names = {}, custom = [], added = [], editing = false, profile = null, timer = null;
 
 const cur = () => draft?.header?.currency || "INR";
@@ -236,44 +234,17 @@ async function start(f) {
   await read();
 }
 
-async function read(ocrText) {
+async function read() {
   const pw = $("#pw").value || undefined;
   status(`<span class="spin"></span>Reading your statement… This can take a minute or two for long statements.`);
   try {
-    const out = await api({action: "read", pdf: pdfB64, password: pw, ocr_text: ocrText});
+    const out = await api({action: "read", pdf: pdfB64, password: pw});
     if (out.need_password) {
       status(""); $("#pwWrap").hidden = false; $("#pw").focus();
       return fail(out.error === "wrong password" ? "That password didn't open the PDF. Banks often use part of your name plus your date of birth." : "");
     }
-    if (out.need_ocr) return ocr(pw);
     status(""); showDraft(out);
   } catch (e) { status(""); fail(e.message); }
-}
-
-function loadScript(src) {
-  return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Couldn't load the OCR library.")); document.head.append(s); });
-}
-
-async function ocr(password) {   // scanned PDF: Tesseract runs here in your browser
-  try {
-    status('<span class="spin"></span>This is a scan. Loading Tesseract OCR…');
-    const pdfjs = await import(PDFJS + "pdf.min.mjs");
-    pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
-    if (!window.Tesseract) await loadScript(TESSERACT);
-    const doc = await pdfjs.getDocument({data: Uint8Array.from(atob(pdfB64), c => c.charCodeAt(0)), password}).promise;
-    const worker = await Tesseract.createWorker("eng");
-    await worker.setParameters({tessedit_pageseg_mode: "6"});   // one block of text keeps table rows together
-    let text = "";
-    for (let i = 1; i <= doc.numPages; i++) {
-      status(`<span class="spin"></span>Tesseract is reading page ${i} of ${doc.numPages}…`);
-      const page = await doc.getPage(i), vp = page.getViewport({scale: 2});
-      const canvas = document.createElement("canvas"); canvas.width = vp.width; canvas.height = vp.height;
-      await page.render({canvasContext: canvas.getContext("2d"), viewport: vp, canvas}).promise;
-      text += (await worker.recognize(canvas)).data.text + "\n";
-    }
-    await worker.terminate();
-    await read(text);
-  } catch (e) { status(""); fail("OCR failed: " + e.message); }
 }
 
 // ---------- step 2: check ----------
@@ -309,24 +280,17 @@ $("#questions").onclick = e => {
   renderQuestions(); renderTxns(); refresh();
 };
 
-function finalLines() {   // the user's answers applied; unanswered questions keep their default (Claude's reading)
-  const pick = {}, cat = {};
-  draft.questions.forEach((q, i) => { if (q.kind === "reading") pick[q.line] = answers[i]; if (q.kind === "category") cat[q.line] = answers[i]; });
-  const out = [];
-  for (const l of draft.lines) {
-    const a = pick[l.id];
-    if ((l.status === "only_claude" && a === "drop") || (l.status === "only_tesseract" && a !== "keep")) continue;
-    const src = l.status === "mismatch" && a === "tesseract" ? l.alt : l;
-    out.push({id: l.id, status: l.status, date: src.date, description: src.description, amount: amounts[l.id] ?? src.amount,
-              balance: src.balance ?? null, category: edits[l.id] || cat[l.id] || l.category, label: names[l.id] || null});
-  }
+function finalLines() {   // the user's answers applied; unanswered questions keep their default
+  const cat = {};
+  draft.questions.forEach((q, i) => { if (q.kind === "category") cat[q.line] = answers[i]; });
+  const out = draft.lines.map(l => ({id: l.id, status: l.status, date: l.date, description: l.description, amount: amounts[l.id] ?? l.amount,
+    balance: l.balance ?? null, category: edits[l.id] || cat[l.id] || l.category, label: names[l.id] || null}));
   for (const l of added) out.push({...l, status: "manual", balance: null, manual: true});   // lines you added
   return out;   // statement order: the running-balance check depends on it
 }
 
 function finalHeader() {
   const h = {...draft.header};
-  draft.questions.forEach((q, i) => { if (q.kind === "header") h[q.field] = q.options.find(o => o.value === answers[i]).number; });
   return h;
 }
 

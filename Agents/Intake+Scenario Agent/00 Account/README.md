@@ -2,7 +2,7 @@
 
 | Page | Route | What it does |
 |---|---|---|
-| `public/login.html` | `/login` | Log in / create account (email + password), forgot password |
+| `public/login.html` | `/login` | Log in / sign up with Google only (no email or password) |
 | `public/setup.html` | `/setup` | 3-step setup after sign-up: about you (name, age, city, work, take-home, family support, language) → goals (amount + month, emergency fund first) → confirm (education-only + no-storage consent) |
 | `public/profile.html` | `/profile` | Edit about you and goals, see the saved snapshot, sign out, delete the snapshot or the whole account |
 | `public/account.js` | `/account.js` | Shared by every page: auth, saved profile, sidebar, goal editor, guard trace |
@@ -14,12 +14,12 @@ language**, and only that snapshot (monthly totals) is saved to your account. Th
 
 ## Switching on real accounts (Supabase)
 
-Until this is done the site runs in **demo mode**: accounts live in the visitor's browser only, and every page says so.
+Until this is done the site runs in **demo mode**: the Google button makes a browser-only demo account, and every page says so.
 
 1. Create a project at supabase.com. In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql)
    (one `profiles` row per user, Row Level Security so users only see their own row, and `delete_my_account()`).
-2. **Authentication → URL Configuration**: Site URL = your Vercel URL; add `https://<your-site>/setup` and
-   `https://<your-site>/profile` to Redirect URLs (email confirmation and password reset land there).
+2. **Authentication → Providers**: turn on Google and turn off Email. **URL Configuration**: Site URL = your
+   Vercel URL; add `https://<your-site>/login` to Redirect URLs (Google sign-in lands there).
 3. In Vercel → Project → **Environment Variables**, add `SUPABASE_URL` and `SUPABASE_ANON_KEY`
    (Supabase → Project Settings → API). Redeploy.
 

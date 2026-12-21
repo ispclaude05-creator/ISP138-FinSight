@@ -1,15 +1,10 @@
 """Reader A: deterministic reading of a statement's text, no AI.
 
-The text comes from the PDF's own text layer, or for a scanned PDF from Tesseract OCR (tesseract.js in the
-browser, or the `tesseract` program on the command line). One parser handles both.
+Used only when Claude can't be reached: reads the PDF's own text layer (scans need Claude).
 """
 import io
 import re
-import shutil
-import subprocess
-import tempfile
 from datetime import date
-from pathlib import Path
 
 import pypdf
 
@@ -38,18 +33,6 @@ def open_pdf(data: bytes, password: str | None = None):
         data = out.getvalue()
     text = "\n".join((p.extract_text(extraction_mode="layout") or "") for p in reader.pages)
     return data, text if re.search(r"\d", text) else ""
-
-
-def tesseract_text(data: bytes) -> str:
-    """Command-line OCR with the tesseract program (optional; the website runs tesseract.js instead)."""
-    if not (shutil.which("tesseract") and shutil.which("pdftoppm")):
-        return ""
-    with tempfile.TemporaryDirectory() as td:
-        Path(td, "in.pdf").write_bytes(data)
-        subprocess.run(["pdftoppm", "-r", "200", "-gray", "in.pdf", "p"], cwd=td, check=True)
-        pages = sorted(f for f in Path(td).iterdir() if f.name.startswith("p"))
-        return "\n".join(subprocess.run(["tesseract", str(f), "-", "--psm", "6"], capture_output=True,
-                                        text=True).stdout for f in pages)
 
 
 # ---------- parsing ----------

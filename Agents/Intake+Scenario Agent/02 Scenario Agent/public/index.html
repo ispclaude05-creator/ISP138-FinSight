@@ -11,6 +11,16 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
+.topbar .cta{white-space:nowrap}
+.hist{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.hist button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.7);padding:10px 14px;font-size:14px;color:inherit}
+.hist button:hover{border-color:var(--blue2)}
+.hist .hq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hist small{color:var(--mut);flex:none}
+.topbar .seg{flex:none;align-self:center}
+.topbar .seg button{padding:7px 14px;font-weight:600}
+@media (max-width:760px){.topbar .seg button{padding:5px 9px;font-size:12px}.topbar .cta{padding:8px 12px;font-size:13px}}
+@media (max-width:420px){.topbar .brand span{display:none}}
 .content.chatlayout{grid-template-columns:minmax(0,7fr) minmax(320px,4fr)}
 .chat{display:flex;flex-direction:column;padding:0;height:min(820px,calc(100vh - 110px));min-height:560px;overflow:hidden}
 .chathead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2);background:rgba(255,255,255,.6)}
@@ -95,12 +105,17 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
       <div class="row" id="codeWrap" hidden style="margin-top:10px"><label style="flex:1">Access code<input id="code" type="password" autocomplete="off"></label><button type="button" class="go" id="codeGo">Save</button></div>
     </div>
   </section>
+  <section class="card" aria-labelledby="hh">
+    <div class="cardhead"><h2 id="hh">Recent chats</h2><button type="button" class="link" id="histClear">Clear</button></div>
+    <p class="hint" id="histNone" style="margin:6px 0 0">No chats yet. Your questions will show up here.</p>
+    <ul class="hist" id="hist"></ul>
+  </section>
 </div>
 
 <form class="col" id="f" novalidate>
   <section class="card snapcard" aria-labelledby="h1s">
     <div class="cardhead"><h2 id="h1s">Numbers I'm using</h2>
-      <div class="seg" role="group" aria-label="Answer language">
+      <div class="seg" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true">English</button>
         <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
     <p class="hint">Monthly amounts in ₹. Change anything here and your next question uses it.</p>
@@ -145,16 +160,95 @@ const TYPES = {
   safe_to_spend: {label: "How much I can safely spend", p: [], need: []},
 };
 const PLABEL = {hike_pct: "Salary hike (%)", city: "New city", rate_pct: "Interest rate (% a year)", years: "Loan length (years)", start_in_months: "Starts in (months)"};
-const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fund first?"],
-  ["New job", "What if I switch jobs for a 30% hike but move to Bengaluru?"],
-  ["Home loan", "What if I take a Rs 80 lakh home loan next year?"],
-  ["Support family more", "Can I afford to send Rs 5,000 more home every month?"],
-  ["Restart SIP", "Can I restart my SIP and still save for the flat?"],
-  ["Safe to spend", "How much can I safely spend this month and still reach my goals?"]];
+const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fund first?", "क्या मुझे पहले इमरजेंसी फंड बनाने के लिए अपनी SIP रोक देनी चाहिए?"],
+  ["New job", "What if I switch jobs for a 30% hike but move to Bengaluru?", "अगर मैं 30% बढ़ोतरी पर नौकरी बदलूँ और बेंगलुरु चला जाऊँ तो?"],
+  ["Home loan", "What if I take a Rs 80 lakh home loan next year?", "अगर मैं अगले साल ₹80 लाख का होम लोन लूँ तो?"],
+  ["Support family more", "Can I afford to send Rs 5,000 more home every month?", "क्या मैं हर महीने घर ₹5,000 और भेज सकता हूँ?"],
+  ["Restart SIP", "Can I restart my SIP and still save for the flat?", "क्या मैं अपनी SIP फिर शुरू करके फ्लैट के लिए भी बचा सकता हूँ?"],
+  ["Safe to spend", "How much can I safely spend this month and still reach my goals?", "इस महीने मैं कितना खर्च करूँ कि मेरे लक्ष्य भी पूरे हों?"]];
 const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
 let samples = [], lang = FS.lang(), flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "";
 
 function lastMonth() { const d = new Date(); d.setDate(0); return d.toISOString().slice(0, 7); }
+
+// ---------- Hindi screen: every English string on this page is swapped for Hindi in place, and swapped back for English ----------
+const HI = {
+  "AGENT 02 · SCENARIO": "एजेंट 02 · परिदृश्य", "Ask anything.": "कुछ भी पूछें।", "See it before you live it.": "होने से पहले देख लें।",
+  "Type a what-if in your own words: a new job, a home loan, more money home, pausing your SIP. FinSight shows what it changes in your month and your goals.": "अपने शब्दों में लिखें कि क्या होगा अगर: नई नौकरी, होम लोन, घर ज़्यादा पैसे भेजना, SIP रोकना। FinSight दिखाता है कि इससे आपके महीने और लक्ष्यों में क्या बदलता है।",
+  "✓ Real snapshot stays untouched": "✓ आपके असली आँकड़े नहीं बदलते",
+  "FinSight what-if assistant": "FinSight सहायक: क्या होगा अगर", "Ready": "तैयार", "New chat": "नई बातचीत", "Access code": "एक्सेस कोड", "Save": "सेव करें",
+  "Ask a what-if… e.g. What if I take an ₹80 lakh home loan next year?": "हिन्दी में पूछें… जैसे: अगर मैं अगले साल ₹80 लाख का होम लोन लूँ तो?",
+  "Send": "भेजें", "Language": "भाषा", "Chat with FinSight": "FinSight से बात करें", "Conversation": "बातचीत", "Example questions": "उदाहरण सवाल", "FinSight is thinking": "FinSight सोच रहा है",
+  "Numbers I'm using": "इस्तेमाल हो रहे आँकड़े", "Monthly amounts in ₹. Change anything here and your next question uses it.": "मासिक रकम ₹ में। यहाँ कुछ भी बदलें, आपका अगला सवाल यही आँकड़े लेगा।",
+  "Whose numbers": "किसके आँकड़े", "Type my own numbers": "अपने आँकड़े खुद लिखें", "Your uploaded statement": "आपका अपलोड किया स्टेटमेंट", "Your saved snapshot": "आपके सेव किए आँकड़े",
+  "Money in": "आमदनी", "Take-home salary": "हाथ में आने वाली सैलरी", "Other income": "अन्य आमदनी", "Money out": "खर्च", "Rent": "किराया", "Loan EMIs": "लोन की EMI",
+  "Sent to family": "परिवार को भेजे", "Credit-card bill": "क्रेडिट कार्ड बिल", "Day-to-day spending": "रोज़ का खर्च", "Savings": "बचत", "Bank balance today": "आज बैंक में बैलेंस",
+  "No SIP": "कोई SIP नहीं", "Running": "चालू", "Paused": "रुकी हुई", "SIP amount": "SIP की रकम", "Mutual funds value": "म्यूचुअल फंड की कीमत", "Goals": "लक्ष्य", "+ Add goal": "+ लक्ष्य जोड़ें",
+  "Goal": "लक्ष्य", "Amount (₹)": "रकम (₹)", "By": "कब तक", "Remove goal": "लक्ष्य हटाएँ", "e.g. Down payment for a flat": "जैसे: फ्लैट का डाउन पेमेंट", "e.g. 300000": "जैसे: 300000",
+  "⚠ This statement looks like it is missing a page, so its numbers may be incomplete. FinSight will say so in the answer.": "⚠ इस स्टेटमेंट का एक पेज छूटा हुआ लगता है, इसलिए आँकड़े अधूरे हो सकते हैं। FinSight जवाब में यह बताएगा।",
+  "FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.": "FinSight · सिर्फ़ जानकारी के लिए, SEBI निवेश सलाह नहीं। आँकड़े हमारे गणना इंजन से आते हैं, AI से नहीं।",
+  "Pause SIP": "SIP रोकें", "New job": "नई नौकरी", "Home loan": "होम लोन", "Support family more": "परिवार की ज़्यादा मदद", "Restart SIP": "SIP फिर शुरू करें", "Safe to spend": "कितना खर्च सुरक्षित",
+  "Ask me what happens if something changes: a new job, a home loan, sending more home, pausing or restarting your SIP, or how much you can safely spend.": "मुझसे पूछें कि कुछ बदलने पर क्या होगा: नई नौकरी, होम लोन, घर ज़्यादा पैसे भेजना, SIP रोकना या फिर शुरू करना, या आप कितना खर्च सुरक्षित रूप से कर सकते हैं।",
+  "I'll show you what I understood first. Nothing is calculated until you say so, and every number comes from FinSight's engine.": "पहले मैं दिखाऊँगा कि मैंने क्या समझा। आपके कहने तक कोई गणना नहीं होगी, और हर आँकड़ा FinSight के इंजन से आता है।",
+  "I can't reach the FinSight server. Check your connection and try again.": "FinSight सर्वर से जुड़ नहीं पा रहे। अपना इंटरनेट जाँचें और फिर कोशिश करें।",
+  "This site needs an access code. Type it below the chat box, then ask again.": "इस साइट के लिए एक्सेस कोड चाहिए। उसे चैट बॉक्स के नीचे लिखें, फिर दोबारा पूछें।",
+  "The AI is busy right now. Try again in a minute.": "AI अभी व्यस्त है। एक मिनट बाद फिर कोशिश करें।", "Saved. Ask your question again.": "सेव हो गया। अपना सवाल फिर से पूछें।",
+  "I couldn't match that to a change I can calculate. Try saying it another way, or pick one:": "मैं इसे किसी ऐसे बदलाव से नहीं जोड़ पाया जिसकी गणना कर सकूँ। दूसरे तरीके से पूछें, या कोई एक चुनें:",
+  "Send more money to family": "परिवार को ज़्यादा पैसे भेजना", "Take a home loan": "होम लोन लेना", "Switch jobs / move city": "नौकरी बदलना / शहर बदलना", "Restart my SIP": "अपनी SIP फिर शुरू करना",
+  "Pause my SIP to build an emergency fund": "इमरजेंसी फंड बनाने के लिए SIP रोकना", "How much I can safely spend": "कितना खर्च करना सुरक्षित है",
+  "Extra per month (₹)": "हर महीने अतिरिक्त (₹)", "Loan amount (₹)": "लोन की रकम (₹)", "SIP per month (₹, blank = last amount)": "हर महीने SIP (₹, खाली = पिछली रकम)",
+  "Salary hike (%)": "सैलरी बढ़ोतरी (%)", "New city": "नया शहर", "Interest rate (% a year)": "ब्याज दर (% सालाना)", "Loan length (years)": "लोन की अवधि (साल)", "Starts in (months)": "कितने महीने बाद शुरू",
+  "Change": "बदलाव", "Calculate": "गणना करें", "Not what I meant": "मेरा मतलब यह नहीं था", "✦ Read by Claude": "✦ Claude ने पढ़ा", "Got it:": "समझ गया:", "needed": "ज़रूरी",
+  ". Check the details, then calculate. Blank fields use FinSight's standard assumptions.": "। जानकारी जाँचें, फिर गणना करें। खाली खानों में FinSight की सामान्य मान्यताएँ लगेंगी।",
+  ". Nothing else needed. Ready when you are.": "। और कुछ नहीं चाहिए। जब आप तैयार हों।",
+  "No problem. Ask it another way, or tap one of the examples below.": "कोई बात नहीं। दूसरे तरीके से पूछें, या नीचे दिए किसी उदाहरण पर टैप करें।",
+  "I need a little more information to calculate this.": "इसकी गणना के लिए मुझे थोड़ी और जानकारी चाहिए।",
+  "Now · left over each month": "अभी · हर महीने बचते हैं", "With this change": "इस बदलाव के साथ", "Emergency fund cover": "इमरजेंसी फंड कितने महीने चलेगा", "New EMI": "नई EMI",
+  "EMIs ÷ income after": "बाद में EMI ÷ आमदनी", "Safe to spend this month": "इस महीने सुरक्षित खर्च", "Months to emergency fund, SIP paused": "SIP रोकने पर इमरजेंसी फंड बनने में महीने", "never": "कभी नहीं",
+  "Income": "आमदनी", "EMIs": "EMI", "Family": "परिवार", "Card bill": "कार्ड बिल", "Spending": "खर्च", "Left over": "बचत", "Now": "अभी", "After": "बाद में",
+  "On track": "समय पर", "Out of reach": "पहुँच से बाहर", "Every month, before and after": "हर महीना, पहले और बाद में", "Per month": "प्रति माह", "Your goals": "आपके लक्ष्य", "Target": "लक्ष्य रकम",
+  "Change the numbers": "आँकड़े बदलें", "Recent chats": "हाल की बातचीत", "Clear": "मिटाएँ",
+  "No chats yet. Your questions will show up here.": "अभी कोई बातचीत नहीं। आपके सवाल यहाँ दिखेंगे।", "Ask something else": "कुछ और पूछें",
+  // app shell (menu and top bar)
+  "Financial Planning": "वित्तीय योजना", "Your plan": "आपकी योजना", "Upload Docs": "दस्तावेज़ अपलोड करें", "Read your statement": "अपना स्टेटमेंट पढ़वाएँ", "Run What-Ifs": "क्या होगा अगर",
+  "Chat about a change": "बदलाव पर बात करें", "Get Analysis": "विश्लेषण देखें", "Your month, explained": "आपका महीना, आसान शब्दों में", "Advice & Safety": "सलाह और सुरक्षा",
+  "What we will and won't say": "हम क्या कहेंगे और क्या नहीं", "My Profile": "मेरी प्रोफ़ाइल", "Goals, settings, data": "लक्ष्य, सेटिंग्स, डेटा", "Privacy promise": "प्राइवेसी का वादा",
+  "Your statement is read once and never stored. FinSight never moves money.": "आपका स्टेटमेंट एक बार पढ़ा जाता है और कभी सेव नहीं होता। FinSight कभी पैसे नहीं भेजता।",
+  "Open menu": "मेन्यू खोलें", "Close menu": "मेन्यू बंद करें", "Log in": "लॉग इन", "Sign up": "साइन अप", "My profile": "मेरी प्रोफ़ाइल", "Edit profile": "प्रोफ़ाइल बदलें",
+  "My goals": "मेरे लक्ष्य", "Settings": "सेटिंग्स", "Privacy & data": "प्राइवेसी और डेटा", "Log out": "लॉग आउट", "Demo · this browser only": "डेमो · सिर्फ़ इस ब्राउज़र में",
+};
+const HIL = Object.fromEntries(Object.entries(HI).map(([k, v]) => [k.toLowerCase(), v]));   // labels also appear lower-cased ("Got it: send more money…")
+const hiWord = w => HIL[w.toLowerCase()] || w;
+const HI_RE = [
+  [/^(\d+(?:\.\d+)?) months$/, "$1 महीने"], [/^(\d+) months late$/, "$1 महीने देर से"], [/^From month (\d+)$/, "महीना $1 से"],
+  [/^With this change · from month (\d+)$/, "इस बदलाव के साथ · महीना $1 से"], [/^Hi (.*)!$/, "नमस्ते $1!"], [/^Hi!$/, "नमस्ते!"], [/^default (.+)$/, "डिफ़ॉल्ट $1"],
+  [/^Sample (\S+) · salary (\S+) · (\d+) goals( · ⚠ missing page)?$/, (_, id, sal, n, m) => `नमूना ${id} · सैलरी ${sal} · ${n} लक्ष्य${m ? " · ⚠ पेज छूटा है" : ""}`],
+  [/^I need (.+) to calculate this\.$/, (_, x) => `इसकी गणना के लिए मुझे ${x.split(" and ").map(hiWord).join(" और ")} चाहिए।`],
+];
+function toHindi(s) {
+  const t = s.trim(); if (!t) return null;
+  let h = HIL[t.toLowerCase()];
+  if (h == null) for (const [re, to] of HI_RE) if (re.test(t)) { h = t.replace(re, to); break; }
+  return h == null ? null : s.replace(t, h);
+}
+let swapped = [];   // [node, attribute or null, English text]
+function hindi(root) {
+  if (lang !== "hi" || !root) return;
+  if (root.nodeType === 3) root = root.parentNode;
+  if (root?.nodeType !== 1) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const el = n.parentElement;
+    if (!el || el.closest("script, style, .msg.me, .hq")) continue;   // never touch what the user typed
+    const h = toHindi(n.data); if (h) { swapped.push([n, null, n.data]); n.data = h; }
+  }
+  for (const el of [root, ...root.querySelectorAll("[placeholder], [aria-label]")]) for (const a of ["placeholder", "aria-label"]) {
+    const v = el.getAttribute?.(a), h = v && toHindi(v); if (h) { swapped.push([el, a, v]); el.setAttribute(a, h); }
+  }
+}
+function english() { for (const [n, a, v] of swapped) a ? n.setAttribute(a, v) : n.data = v; swapped = []; }
+new MutationObserver(ms => { if (lang === "hi") ms.forEach(m => m.type === "childList" ? m.addedNodes.forEach(hindi) : hindi(m.target)); })
+  .observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label"]});
 
 // ---------- the numbers panel ----------
 function loadSample(p) {
@@ -166,8 +260,9 @@ function loadSample(p) {
 }
 function setLang(l) {
   lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
-  const q = $("#q"); q.lang = l;
-  q.placeholder = l === "hi" ? "हिन्दी में पूछें… जैसे: अगर मैं अगले साल ₹80 लाख का होम लोन लूँ तो?" : "Ask a what-if… e.g. What if I take an ₹80 lakh home loan next year?";
+  $("#q").lang = document.documentElement.lang = l;
+  if (l === "hi") hindi(document.body); else english();
+  drawHistory();
 }
 const num = v => v === "" || v == null ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
 function profile() {
@@ -201,9 +296,22 @@ async function api(body) {
   return out;
 }
 
-async function ask(q) {
+// shortcut: history is kept in this browser only (localStorage), not in the account; move to FS.save if it must follow the user across devices.
+const HIST_KEY = "fs_whatif_history";
+const pastChats = () => { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { return []; } };
+function remember(q, shown) {
+  const h = [{q, shown, at: Date.now()}, ...pastChats().filter(x => x.shown !== shown)].slice(0, 10);
+  localStorage.setItem(HIST_KEY, JSON.stringify(h)); drawHistory();
+}
+function drawHistory() {
+  const h = pastChats(), when = t => new Date(t).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
+  $("#histNone").hidden = !!h.length; $("#histClear").hidden = !h.length;
+  $("#hist").innerHTML = h.map((x, i) => `<li><button type="button" data-i="${i}"><span class="hq">${esc(x.shown)}</span><small>${esc(when(x.at))}</small></button></li>`).join("");
+}
+
+async function ask(q, shown = q) {
   if (!q) return;
-  me(q); $("#q").value = ""; grow();
+  remember(q, shown); me(shown); $("#q").value = ""; grow();
   const t = typing();
   try {
     const out = await api({action: "understand", profile: profile(), question: q});
@@ -269,7 +377,7 @@ function result(out, type, params, q) {
   const rows = [["Income", "income"], ["Rent", "rent"], ["EMIs", "emis"], ["Family", "family"], ["Card bill", "credit_card_bill"], ["Spending", "spending"], ["SIP", "sip"], ["Left over", "surplus"]];
   const cols = [["Now", b0], ["After", s]]; if (later) cols.push([`From month ${later.starts_in_months}`, later.monthly]);
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
-  const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g])), a = e.assumptions;
+  const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g]));
   const b = bot(`<div class="pair"><div class="tilt"><small>Now · left over each month</small><strong>${rupee(b0.surplus)}</strong></div>
       <div class="with tilt${after < 0 ? " neg" : ""}"><small>With this change${later ? ` · from month ${later.starts_in_months}` : ""}</small><strong>${rupee(after)}</strong></div></div>
     <div class="kpis">${k.map(([l, v]) => `<div class="kpi tilt"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("")}</div>
@@ -278,7 +386,6 @@ function result(out, type, params, q) {
       rows.map(([l, key]) => `<tr><th scope="row">${l}</th>${cols.map(c => `<td class="${c[1][key] < 0 ? "neg" : ""}">${rupee(c[1][key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
     <details class="more"><summary>Your goals</summary><div class="tablewrap"><table><thead><tr><th scope="col">Goal</th><th scope="col">Target</th><th scope="col">By</th><th scope="col">Now</th><th scope="col">After</th></tr></thead><tbody>${
       e.scenario.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td><td><span class="badge ${before[g.goal].status}">${status(before[g.goal])}</span></td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("")}</tbody></table></div></details>
-    <p class="disclaimer">Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${esc(a.plan_starts)}${a.loan_rate_pct ? `, loan at ${a.loan_rate_pct}% for ${a.loan_years} years` : ""}${a.city_rent_multiplier ? `, rent ×${a.city_rent_multiplier} and spending ×${a.city_spending_multiplier} in the new city` : ""}. ${esc((e.notes || []).join(" "))}</p>
     <div class="qchips"><button type="button" class="chip again">Change the numbers</button><button type="button" class="chip other">Ask something else</button></div>`, true);
   requestAnimationFrame(() => requestAnimationFrame(() => msgs.scrollTop += b.parentElement.getBoundingClientRect().top - msgs.getBoundingClientRect().top - 12));   // show the result from its top
   b.querySelector(".again").onclick = () => setup(type, params, q, "picked");
@@ -295,15 +402,25 @@ function greet() {
 const grow = () => { const q = $("#q"); q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 140) + "px"; };
 $("#q").oninput = grow;
 $("#q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#ask").requestSubmit(); } };
-$("#ask").onsubmit = e => { e.preventDefault(); ask($("#q").value.trim()); };
+$("#ask").onsubmit = e => {   // an unedited suggestion is sent in English, so it works without Sarvam
+  e.preventDefault(); const v = $("#q").value.trim();
+  if (picked && v === picked.shown) ask(picked.q, picked.shown); else ask(v);
+  picked = null;
+};
 $("#codeGo").onclick = () => { localStorage.setItem("fs_code", $("#code").value); $("#codeWrap").hidden = true; bot("<p>Saved. Ask your question again.</p>"); };
-$("#examples").innerHTML = EXAMPLES.map(([l, q]) => `<button type="button" class="chip" data-q="${esc(q)}">${esc(l)}</button>`).join("");
-$("#examples").onclick = e => {   // a suggestion goes into the box first, so it can be edited before sending
+$("#examples").innerHTML = EXAMPLES.map(([l, q, h]) => `<button type="button" class="chip" data-q="${esc(q)}" data-hi="${esc(h)}">${esc(l)}</button>`).join("");
+let picked = null;   // a suggestion goes into the box first, so it can be edited before sending
+$("#examples").onclick = e => {
   const c = e.target.closest(".chip"); if (!c) return;
-  const q = $("#q"); q.value = FS.tr(c.dataset.q); q.dispatchEvent(new Event("input")); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
+  const q = $("#q"); picked = {q: c.dataset.q, shown: lang === "hi" ? c.dataset.hi : c.dataset.q};
+  q.value = picked.shown; grow(); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
 };
 $("#clearChat").onclick = greet;
+$("#hist").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { const x = pastChats()[b.dataset.i]; greet(); ask(x.q, x.shown); } };
+$("#histClear").onclick = () => { localStorage.removeItem(HIST_KEY); drawHistory(); };
+drawHistory();
 $("#botLogo").innerHTML = FS.LOGO(38);
+$(".topbar .sp")?.after($(".seg"));   // language switch lives in the top bar, beside Log in
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 editor = FS.goalEditor($("#goals"), []);
 $("#addGoal").onclick = () => editor.add(undefined, ".gn");

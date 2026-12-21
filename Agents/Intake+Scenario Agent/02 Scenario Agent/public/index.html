@@ -12,6 +12,11 @@
 <link rel="stylesheet" href="/shell.css">
 <style>
 .topbar .cta{white-space:nowrap}
+.hist{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.hist button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.7);padding:10px 14px;font-size:14px;color:inherit}
+.hist button:hover{border-color:var(--blue2)}
+.hist .hq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hist small{color:var(--mut);flex:none}
 .topbar .seg{flex:none;align-self:center}
 .topbar .seg button{padding:7px 14px;font-weight:600}
 @media (max-width:760px){.topbar .seg button{padding:5px 9px;font-size:12px}.topbar .cta{padding:8px 12px;font-size:13px}}
@@ -99,6 +104,11 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
       </form>
       <div class="row" id="codeWrap" hidden style="margin-top:10px"><label style="flex:1">Access code<input id="code" type="password" autocomplete="off"></label><button type="button" class="go" id="codeGo">Save</button></div>
     </div>
+  </section>
+  <section class="card" aria-labelledby="hh">
+    <div class="cardhead"><h2 id="hh">Recent chats</h2><button type="button" class="link" id="histClear">Clear</button></div>
+    <p class="hint" id="histNone" style="margin:6px 0 0">No chats yet. Your questions will show up here.</p>
+    <ul class="hist" id="hist"></ul>
   </section>
 </div>
 
@@ -197,7 +207,8 @@ const HI = {
   "EMIs ÷ income after": "बाद में EMI ÷ आमदनी", "Safe to spend this month": "इस महीने सुरक्षित खर्च", "Months to emergency fund, SIP paused": "SIP रोकने पर इमरजेंसी फंड बनने में महीने", "never": "कभी नहीं",
   "Income": "आमदनी", "EMIs": "EMI", "Family": "परिवार", "Card bill": "कार्ड बिल", "Spending": "खर्च", "Left over": "बचत", "Now": "अभी", "After": "बाद में",
   "On track": "समय पर", "Out of reach": "पहुँच से बाहर", "Every month, before and after": "हर महीना, पहले और बाद में", "Per month": "प्रति माह", "Your goals": "आपके लक्ष्य", "Target": "लक्ष्य रकम",
-  "Change the numbers": "आँकड़े बदलें", "Ask something else": "कुछ और पूछें",
+  "Change the numbers": "आँकड़े बदलें", "Recent chats": "हाल की बातचीत", "Clear": "मिटाएँ",
+  "No chats yet. Your questions will show up here.": "अभी कोई बातचीत नहीं। आपके सवाल यहाँ दिखेंगे।", "Ask something else": "कुछ और पूछें",
   // app shell (menu and top bar)
   "Financial Planning": "वित्तीय योजना", "Your plan": "आपकी योजना", "Upload Docs": "दस्तावेज़ अपलोड करें", "Read your statement": "अपना स्टेटमेंट पढ़वाएँ", "Run What-Ifs": "क्या होगा अगर",
   "Chat about a change": "बदलाव पर बात करें", "Get Analysis": "विश्लेषण देखें", "Your month, explained": "आपका महीना, आसान शब्दों में", "Advice & Safety": "सलाह और सुरक्षा",
@@ -241,7 +252,7 @@ function hindi(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     const el = n.parentElement;
-    if (!el || el.closest("script, style, .msg.me")) continue;   // never touch what the user typed
+    if (!el || el.closest("script, style, .msg.me, .hq")) continue;   // never touch what the user typed
     const h = toHindi(n.data, el.closest(".disclaimer")); if (h) { swapped.push([n, null, n.data]); n.data = h; }
   }
   for (const el of [root, ...root.querySelectorAll("[placeholder], [aria-label]")]) for (const a of ["placeholder", "aria-label"]) {
@@ -264,6 +275,7 @@ function setLang(l) {
   lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
   $("#q").lang = document.documentElement.lang = l;
   if (l === "hi") hindi(document.body); else english();
+  drawHistory();
 }
 const num = v => v === "" || v == null ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
 function profile() {
@@ -297,9 +309,22 @@ async function api(body) {
   return out;
 }
 
+// shortcut: history is kept in this browser only (localStorage), not in the account; move to FS.save if it must follow the user across devices.
+const HIST_KEY = "fs_whatif_history";
+const pastChats = () => { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { return []; } };
+function remember(q, shown) {
+  const h = [{q, shown, at: Date.now()}, ...pastChats().filter(x => x.shown !== shown)].slice(0, 10);
+  localStorage.setItem(HIST_KEY, JSON.stringify(h)); drawHistory();
+}
+function drawHistory() {
+  const h = pastChats(), when = t => new Date(t).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
+  $("#histNone").hidden = !!h.length; $("#histClear").hidden = !h.length;
+  $("#hist").innerHTML = h.map((x, i) => `<li><button type="button" data-i="${i}"><span class="hq">${esc(x.shown)}</span><small>${esc(when(x.at))}</small></button></li>`).join("");
+}
+
 async function ask(q, shown = q) {
   if (!q) return;
-  me(shown); $("#q").value = ""; grow();
+  remember(q, shown); me(shown); $("#q").value = ""; grow();
   const t = typing();
   try {
     const out = await api({action: "understand", profile: profile(), question: q});
@@ -396,6 +421,9 @@ $("#codeGo").onclick = () => { localStorage.setItem("fs_code", $("#code").value)
 $("#examples").innerHTML = EXAMPLES.map(([l, q, h]) => `<button type="button" class="chip" data-q="${esc(q)}" data-hi="${esc(h)}">${esc(l)}</button>`).join("");
 $("#examples").onclick = e => { const c = e.target.closest(".chip"); if (c) ask(c.dataset.q, lang === "hi" ? c.dataset.hi : c.dataset.q); };   // the English wording is sent, so it works without Sarvam
 $("#clearChat").onclick = greet;
+$("#hist").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { const x = pastChats()[b.dataset.i]; greet(); ask(x.q, x.shown); } };
+$("#histClear").onclick = () => { localStorage.removeItem(HIST_KEY); drawHistory(); };
+drawHistory();
 $("#botLogo").innerHTML = FS.LOGO(38);
 $(".topbar .sp")?.after($(".seg"));   // language switch lives in the top bar, beside Log in
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));

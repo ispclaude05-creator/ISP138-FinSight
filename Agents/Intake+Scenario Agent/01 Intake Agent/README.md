@@ -8,8 +8,8 @@ hands a confirmed snapshot to the Scenario agent.
 
 1. **Claude reads it** (`intake/reader_claude.py`): Claude reads the PDF (text or scan) and returns every
    transaction as JSON (structured output, model and effort in `intake/config.py`). There is no OCR.
-2. **No backup reader.** If Claude can't be reached (no `ANTHROPIC_API_KEY`, outage), the page says "We couldn't
-   read this statement right now. Please try again in a few minutes." Set the key in Vercel → Environment Variables.
+2. **Backup, only if Claude can't be reached** (`intake/reader_text.py`): a plain parser reads the PDF's own text
+   layer, quietly. A scan has no text layer, so without Claude it gets a "try again in a few minutes" error.
 3. The user checks every line, fixes amounts and categories, and can add lines the statement doesn't show.
 4. **Categorise** (`intake/categorize.py`): keyword rules first, then Claude's suggestion for lines the rules
    don't know. A transfer to a person's name gets the wireframe's question: "Is this money you send home?"
@@ -41,6 +41,7 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...                    # needed: Claude is the only reader
 python -m intake tests/data/sample_statements/01_salaried_stable.pdf
 python -m intake tests/data/sample_statements/26_password_protected.pdf --password TANV1505
+python -m intake some-statement.pdf --no-claude # backup text reader only, no API call
 python -m pytest -q tests                       # no key needed: Claude is replaced by a stand-in
 ```
 
@@ -59,7 +60,7 @@ Regenerate the PDFs with
 ## Files
 
 - `intake/config.py`: model, effort, size limits, categories and keyword rules
-- `intake/reader_text.py`: opening the PDF, the balance checks, and a text parser the tests use
+- `intake/reader_text.py`: backup reader (PDF text layer) and the balance checks
 - `intake/reader_claude.py`: the Claude reader
 - `intake/reconcile.py`: comparing the two readers
 - `intake/categorize.py`, `intake/snapshot.py`, `intake/pipeline.py`: categories, profile, the whole flow

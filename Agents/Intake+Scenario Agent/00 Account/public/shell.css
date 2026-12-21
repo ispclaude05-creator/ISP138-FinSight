@@ -8,6 +8,7 @@
   --display:"Bricolage Grotesque",Figtree,system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html.i18n-wait body{visibility:hidden}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
 a{color:var(--blue2)}

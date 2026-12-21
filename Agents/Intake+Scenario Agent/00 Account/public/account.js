@@ -292,8 +292,70 @@ async function drawMe(box) {
   box.querySelector(".out").onclick = async () => { await signOut(); location.href = "/login"; };
 }
 
+
+// ---------- site language: Hindi swaps every visible string, using the dictionary in /hi.js ----------
+const lang = () => localStorage.getItem("fs_lang") === "hi" ? "hi" : "en";
+const ORIG = new WeakMap(), ATTRS = ["placeholder", "aria-label", "title"];
+let HI = null, hiP = null, origTitle = document.title;
+const loadHI = () => hiP ||= new Promise(ok => {
+  const s = document.createElement("script"); s.src = "/hi.js";
+  s.onload = () => ok(HI = window.FS_HI || {}); s.onerror = () => ok(HI = {}); document.head.append(s);
+});
+// shortcut: exact-match strings plus a few number patterns; a new UI string needs a line in hi.js
+function tr(t) {
+  const k = t.trim().replace(/\s+/g, " "); if (!k || !/[A-Za-z]/.test(k)) return null;
+  if (HI.strings[k]) return t.replace(t.trim(), HI.strings[k]);
+  for (const [re, out] of HI.patterns) { const m = k.match(re); if (m) return t.replace(t.trim(), out.replace(/\$(\d)/g, (_, i) => HI.strings[m[i]] || m[i])); }
+  return null;
+}
+const skip = el => el.closest?.("textarea, script, style, [data-noi18n], .msg.me, .answer, [lang]:not(html)");
+function translate(root = document.body) {
+  if (lang() !== "hi" || !HI) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = root.nodeType === 3 ? root : w.nextNode(); n; n = w.nextNode()) {
+    if (skip(n.parentElement)) continue;
+    const t = tr(n.nodeValue); if (t != null && t !== n.nodeValue) { if (!ORIG.has(n)) ORIG.set(n, n.nodeValue); n.nodeValue = t; }
+    if (root.nodeType === 3) break;
+  }
+  if (root.nodeType !== 1) return;
+  [root, ...root.querySelectorAll("[placeholder], [aria-label], [title]")].forEach(el => ATTRS.forEach(a => {
+    const v = el.getAttribute?.(a); if (!v || el.closest?.("[data-noi18n], .answer")) return;
+    const t = tr(v); if (t != null && t !== v) { el.dataset["o" + a.replace("-", "")] ??= v; el.setAttribute(a, t); }
+  }));
+}
+function untranslate() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (ORIG.has(n)) { n.nodeValue = ORIG.get(n); ORIG.delete(n); }
+  document.querySelectorAll("[data-oplaceholder], [data-oarialabel], [data-otitle]").forEach(el => ATTRS.forEach(a => {
+    const k = "o" + a.replace("-", ""); if (el.dataset[k]) { el.setAttribute(a, el.dataset[k]); delete el.dataset[k]; }
+  }));
+}
+async function applyLang() {
+  const hi = lang() === "hi";
+  document.documentElement.lang = hi ? "hi" : "en";
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang()));
+  if (!hi) { untranslate(); document.title = origTitle; document.documentElement.classList.remove("i18n-wait"); return; }
+  await loadHI(); translate(); document.title = tr(origTitle) || origTitle;
+  document.documentElement.classList.remove("i18n-wait");
+}
+async function setLang(l) {
+  localStorage.setItem("fs_lang", l === "hi" ? "hi" : "en"); await applyLang();
+  if (await user().catch(() => null)) save({language: lang()}).catch(() => {});
+}
+// every English / हिन्दी switch on the site sets the site language (pages still read it for their answers)
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-lang]"); if (b) setLang(b.dataset.lang); }, true);
+new MutationObserver(ms => { if (lang() !== "hi" || !HI) return;
+  ms.forEach(m => m.type === "childList" ? m.addedNodes.forEach(n => translate(n)) : m.type === "characterData" ? translate(m.target) : translate1(m.target, m.attributeName)); })
+  .observe(document.documentElement, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS});
+function translate1(el, a) {   // an attribute the page changed after load
+  const v = el.getAttribute(a), t = v && tr(v); const k = "o" + a.replace("-", "");
+  if (t != null && t !== v && !el.closest("[data-noi18n], .answer")) { el.dataset[k] = v; el.setAttribute(a, t); }
+}
+if (lang() === "hi") { document.documentElement.classList.add("i18n-wait"); setTimeout(() => document.documentElement.classList.remove("i18n-wait"), 2000); }
+
 window.FS = {user, mode, signInWithGoogle, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
-  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, motionOn, setMotion, LOGO};
+  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, motionOn, setMotion, LOGO, lang, setLang, tr: t => (lang() === "hi" && HI && tr(t)) || t};
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawShell(side);
+applyLang();
 })();

@@ -97,6 +97,8 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
 .catlist li.addcat{margin-top:4px;border-top:1px solid var(--line2);border-radius:0 0 9px 9px;color:var(--blue2);font-weight:700;flex-wrap:wrap}
 @media (max-width:900px){.addform .grid{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.catin{width:150px}.amtin{width:90px}.line{grid-template-columns:1fr auto}.line small{grid-column:1;grid-row:2}}
+.howsteps{grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:900px){.howsteps{grid-template-columns:1fr;gap:10px}}
 </style>
 <!-- Vercel Web Analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
@@ -108,6 +110,13 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
 <header class="top"><span class="stepchip">UPLOAD DOCS</span><h1>Drop your statement. <em>Get your month.</em></h1>
   <p class="sub">We read every line, you fix anything we got wrong or add what's missing, and FinSight builds your monthly money snapshot.</p><span class="pill">✓ Statement never stored</span></header>
 <main class="content">
+<section class="card tint howmade" aria-labelledby="h-how" style="grid-column:1/-1">
+  <h2 id="h-how">How every answer is made</h2>
+  <ol class="next howsteps"><li>The calculation engine works out every number. AI never does the maths.</li>
+    <li>The Explainer agent writes a short explanation using only those numbers.</li>
+    <li>The Compliance Guard approves it, sends it back once, or refers you to a SEBI-registered adviser.</li></ol>
+  <p>See every check on <a href="/safety">Advice &amp; Safety</a>.</p>
+</section>
 <div class="col">
   <section class="card" aria-labelledby="s1">
     <h2 id="s1">Upload your bank statement</h2>
@@ -462,7 +471,7 @@ $("#confirm").onclick = async () => {
   try {
     const acct = await FS.load().catch(() => null);   // signed in: use the goals and language from account setup
     const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l),
-      ...(acct?.goals?.length ? {goals: acct.goals} : {}), ...(acct?.language ? {language: acct.language} : {})});
+      ...(acct?.goals?.length ? {goals: acct.goals} : {}), language: FS.lang()});
     sessionStorage.setItem("fs_upload_profile", JSON.stringify(out.profile));
     if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement
     draft = null; pdfB64 = "";

@@ -70,7 +70,7 @@
 const $ = s => document.querySelector(s), esc = FS.esc;
 const TITLES = ["About you", "Your goals", "Confirm"];
 const ym = FS.ym;
-let step = 0, lang = "en";
+let step = 0, lang = FS.lang();
 const goals = () => editor.read();
 
 const say = m => { $("#err").textContent = m; $("#err").hidden = !m; };
@@ -128,7 +128,7 @@ show(0);
 FS.requireUser({setup: false}).then(({data: d}) => {   // pre-fill when someone comes back to edit
   $("#name").value ||= d.name || ""; $("#age").value = d.age_band || $("#age").value; $("#city").value ||= d.city || "";
   if (d.work) $("#work").value = d.work; $("#takehome").value ||= d.take_home || ""; if (d.family_support) $("#family").value = d.family_support;
-  if (d.language) setLang(d.language);
+  setLang(FS.lang());
   if (d.goals?.length) editor.set(d.goals);
 }).catch(e => say("We couldn't load your saved details (" + (e.message || "network error") + "). You can still fill this in; it saves when you finish."));
 </script>

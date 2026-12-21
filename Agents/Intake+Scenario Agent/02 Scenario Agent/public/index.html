@@ -152,7 +152,7 @@ const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fun
   ["Restart SIP", "Can I restart my SIP and still save for the flat?"],
   ["Safe to spend", "How much can I safely spend this month and still reach my goals?"]];
 const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
-let samples = [], lang = "en", flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "";
+let samples = [], lang = FS.lang(), flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "";
 
 function lastMonth() { const d = new Date(); d.setDate(0); return d.toISOString().slice(0, 7); }
 
@@ -162,7 +162,7 @@ function loadSample(p) {
   editor.set(p.goals?.length ? p.goals : [{name: "", target_amount: "", target_date: ""}]);
   flags = p.flags || []; periodEnd = p.period?.end || lastMonth();
   $("#flagNote").hidden = !flags.length;
-  setLang(p.language || lang);
+  setLang(FS.lang());
 }
 function setLang(l) {
   lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
@@ -298,7 +298,10 @@ $("#q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposin
 $("#ask").onsubmit = e => { e.preventDefault(); ask($("#q").value.trim()); };
 $("#codeGo").onclick = () => { localStorage.setItem("fs_code", $("#code").value); $("#codeWrap").hidden = true; bot("<p>Saved. Ask your question again.</p>"); };
 $("#examples").innerHTML = EXAMPLES.map(([l, q]) => `<button type="button" class="chip" data-q="${esc(q)}">${esc(l)}</button>`).join("");
-$("#examples").onclick = e => { const c = e.target.closest(".chip"); if (c) ask(c.dataset.q); };
+$("#examples").onclick = e => {   // a suggestion goes into the box first, so it can be edited before sending
+  const c = e.target.closest(".chip"); if (!c) return;
+  const q = $("#q"); q.value = FS.tr(c.dataset.q); q.dispatchEvent(new Event("input")); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
+};
 $("#clearChat").onclick = greet;
 $("#botLogo").innerHTML = FS.LOGO(38);
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));

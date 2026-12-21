@@ -60,6 +60,10 @@
     {
       "source": "/shell.css",
       "destination": "/api/page?name=shell.css"
+    },
+    {
+      "source": "/hi.js",
+      "destination": "/api/page?name=hi.js"
     }
   ]
 }

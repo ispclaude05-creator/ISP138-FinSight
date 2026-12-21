@@ -11,16 +11,11 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="/shell.css">
 <style>
-.topbar .cta{white-space:nowrap}
 .hist{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .hist button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.7);padding:10px 14px;font-size:14px;color:inherit}
 .hist button:hover{border-color:var(--blue2)}
 .hist .hq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .hist small{color:var(--mut);flex:none}
-.topbar .seg{flex:none;align-self:center}
-.topbar .seg button{padding:7px 14px;font-weight:600}
-@media (max-width:760px){.topbar .seg button{padding:5px 9px;font-size:12px}.topbar .cta{padding:8px 12px;font-size:13px}}
-@media (max-width:420px){.topbar .brand span{display:none}}
 .content.chatlayout{grid-template-columns:minmax(0,7fr) minmax(320px,4fr)}
 .chat{display:flex;flex-direction:column;padding:0;height:min(820px,calc(100vh - 110px));min-height:560px;overflow:hidden}
 .chathead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2);background:rgba(255,255,255,.6)}
@@ -114,10 +109,7 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
 
 <form class="col" id="f" novalidate>
   <section class="card snapcard" aria-labelledby="h1s">
-    <div class="cardhead"><h2 id="h1s">Numbers I'm using</h2>
-      <div class="seg" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true">English</button>
-        <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
+    <div class="cardhead"><h2 id="h1s">Numbers I'm using</h2></div>
     <p class="hint">Monthly amounts in ₹. Change anything here and your next question uses it.</p>
     <label style="margin-bottom:16px">Whose numbers<select id="sample"><option value="">Type my own numbers</option></select></label>
     <fieldset><legend>Money in</legend><div class="grid">
@@ -420,7 +412,6 @@ $("#hist").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { con
 $("#histClear").onclick = () => { localStorage.removeItem(HIST_KEY); drawHistory(); };
 drawHistory();
 $("#botLogo").innerHTML = FS.LOGO(38);
-$(".topbar .sp")?.after($(".seg"));   // language switch lives in the top bar, beside Log in
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 editor = FS.goalEditor($("#goals"), []);
 $("#addGoal").onclick = () => editor.add(undefined, ".gn");

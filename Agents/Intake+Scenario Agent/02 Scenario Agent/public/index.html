@@ -12,6 +12,10 @@
 <link rel="stylesheet" href="/shell.css">
 <style>
 .topbar .cta{white-space:nowrap}
+.topbar .seg{flex:none;align-self:center}
+.topbar .seg button{padding:7px 14px;font-weight:600}
+@media (max-width:760px){.topbar .seg button{padding:5px 9px;font-size:12px}.topbar .cta{padding:8px 12px;font-size:13px}}
+@media (max-width:420px){.topbar .brand span{display:none}}
 .content.chatlayout{grid-template-columns:minmax(0,7fr) minmax(320px,4fr)}
 .chat{display:flex;flex-direction:column;padding:0;height:min(820px,calc(100vh - 110px));min-height:560px;overflow:hidden}
 .chathead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2);background:rgba(255,255,255,.6)}

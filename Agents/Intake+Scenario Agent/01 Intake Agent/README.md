@@ -38,7 +38,7 @@ The website for both agents is run from the parent folder (see `../README.md`). 
 ```bash
 cd "Agents/Intake+Scenario Agent/01 Intake Agent"
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=...                    # without it, only Reader A is used
+export ANTHROPIC_API_KEY=...                    # needed: Claude is the only reader
 python -m intake tests/data/sample_statements/01_salaried_stable.pdf
 python -m intake tests/data/sample_statements/26_password_protected.pdf --password TANV1505
 python -m pytest -q tests                       # no key needed: Claude is replaced by a stand-in

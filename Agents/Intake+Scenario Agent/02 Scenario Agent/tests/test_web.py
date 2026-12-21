@@ -41,3 +41,18 @@ def test_understand_without_key_uses_built_in_reader(monkeypatch):
 def test_access_code(monkeypatch):
     monkeypatch.setenv("ACCESS_CODE", "secret")
     assert call({"action": "run", "profile": load_profile("S01"), "question": "x"})[0] == 401
+
+
+def test_hindi_question_goes_through_sarvam(monkeypatch):
+    from scenario import sarvam
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(sarvam, "to_english", lambda q: "Can I send 5000 more to my family every month?")
+    p = load_profile("S01"); p["language"] = "hi"
+    status, out = call({"action": "understand", "profile": p, "question": "क्या मैं हर महीने परिवार को 5000 और भेज सकता हूँ?"})
+    assert status == 200 and out["question_type"] == "family_increase"
+
+
+def test_sarvam_without_key_keeps_question(monkeypatch):
+    from scenario import sarvam
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+    assert sarvam.to_english("नमस्ते") == "नमस्ते"

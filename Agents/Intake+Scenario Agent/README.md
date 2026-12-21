@@ -22,7 +22,7 @@ Deploy on Vercel:
 
 1. **Add New → Project**, import `ispclaude05-creator/ISP138-FinSight`.
 2. Set **Root Directory** to `Agents/Intake+Scenario Agent`. **Framework Preset: Other**, no build command.
-3. **Environment Variables:** `ANTHROPIC_API_KEY`, and strongly recommended `ACCESS_CODE` (any password; visitors must enter it, so strangers can't spend your API credit). For real accounts, `SUPABASE_URL` and `SUPABASE_ANON_KEY` ([setup steps](<00 Account/README.md>)); without them, accounts run in a labelled demo mode in the visitor's browser.
+3. **Environment Variables:** `ANTHROPIC_API_KEY`, `SARVAM_API_KEY` (Sarvam AI translates questions typed in Hindi when the हिन्दी option is on; without it they go to Claude as typed), and strongly recommended `ACCESS_CODE` (any password; visitors must enter it, so strangers can't spend your API credit). For real accounts, `SUPABASE_URL` and `SUPABASE_ANON_KEY` ([setup steps](<00 Account/README.md>)); without them, accounts run in a labelled demo mode in the visitor's browser.
 4. Deploy. Backends: `/api/intake` (Intake), `/api/ask` (Scenario maths → Explainer → Compliance Guard), `/api/guard` (question check), `/api/config` (public Supabase settings).
 
 Reading a long statement with Claude can take a few minutes: `/api/intake` is allowed 300 seconds (`vercel.json`), which needs Vercel's fluid compute (on by default for new projects). The showcase site (`FinSight-website/`) is a separate project and is not affected. A standalone Scenario deployment that used Root Directory `Agents/02 Scenario Agent` must change it to `Agents/Intake+Scenario Agent/02 Scenario Agent`.

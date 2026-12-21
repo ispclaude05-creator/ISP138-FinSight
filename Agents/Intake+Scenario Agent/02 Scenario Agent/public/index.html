@@ -34,7 +34,6 @@
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
 .via{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--blue2);background:var(--n50);border-radius:999px;padding:2px 9px;margin:0 0 8px}
-.via.rules{color:#92400E;background:var(--warnbg)}
 .setup{display:grid;gap:10px;margin-top:10px}
 .setup .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .setup label.req input:placeholder-shown{border-color:#F0C450;background:#FFFDF5}
@@ -94,7 +93,6 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
         <button type="submit" class="go send" id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
       </form>
       <div class="row" id="codeWrap" hidden style="margin-top:10px"><label style="flex:1">Access code<input id="code" type="password" autocomplete="off"></label><button type="button" class="go" id="codeGo">Save</button></div>
-      <p class="tiny">Enter to send · Shift+Enter for a new line · every number comes from FinSight's engine, never from AI.</p>
     </div>
   </section>
 </div>
@@ -166,7 +164,11 @@ function loadSample(p) {
   $("#flagNote").hidden = !flags.length;
   setLang(p.language || lang);
 }
-function setLang(l) { lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); }
+function setLang(l) {
+  lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  const q = $("#q"); q.lang = l;
+  q.placeholder = l === "hi" ? "हिन्दी में पूछें… जैसे: अगर मैं अगले साल ₹80 लाख का होम लोन लूँ तो?" : "Ask a what-if… e.g. What if I take an ₹80 lakh home loan next year?";
+}
 const num = v => v === "" || v == null ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
 function profile() {
   const p = {flags, period: {end: periodEnd}, language: lang, goals: editor.read()};
@@ -206,21 +208,20 @@ async function ask(q) {
   try {
     const out = await api({action: "understand", profile: profile(), question: q});
     t.remove(); defaults = out.defaults || defaults;
-    live(out.reader === "rules" ? "AI offline · built-in reader" : "AI online", out.reader !== "rules");
+    live("Ready");
     if (out.question_type) setup(out.question_type, out.params || {}, q, out.reader);
     else notUnderstood(q, out.reader);
   } catch (e) { t.remove(); bot(`<p>${esc(e.message)}</p>`); }
 }
 
 function notUnderstood(q, reader) {
-  const b = bot(`<p>I couldn't match that to a change I can calculate${reader === "rules" ? " (the AI is offline, so I'm using FinSight's built-in reader)" : ""}. Try saying it another way, or pick one:</p>
+  const b = bot(`<p>I couldn't match that to a change I can calculate. Try saying it another way, or pick one:</p>
     <div class="qchips">${Object.entries(TYPES).map(([k, t]) => `<button type="button" class="chip" data-t="${k}">${esc(t.label)}</button>`).join("")}</div>`);
   b.querySelector(".qchips").onclick = e => { const c = e.target.closest("[data-t]"); if (c) { me(c.textContent); setup(c.dataset.t, {}, q, "picked"); } };
 }
 
 function setup(type, params, q, reader) {
-  const via = reader === "rules" ? '<span class="via rules">Read by FinSight\'s built-in reader · AI offline</span>'
-    : reader === "claude" ? '<span class="via">✦ Read by Claude</span>' : "";
+  const via = reader === "claude" ? '<span class="via">✦ Read by Claude</span>' : "";
   const b = bot(`${via}<p class="lead"></p><form class="setup" novalidate>
       <label>Change<select class="qt">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}"${k === type ? " selected" : ""}>${t.label}</option>`).join("")}</select></label>
       <div class="grid ps"></div>
@@ -272,7 +273,7 @@ function result(out, type, params, q) {
   const b = bot(`<div class="pair"><div class="tilt"><small>Now · left over each month</small><strong>${rupee(b0.surplus)}</strong></div>
       <div class="with tilt${after < 0 ? " neg" : ""}"><small>With this change${later ? ` · from month ${later.starts_in_months}` : ""}</small><strong>${rupee(after)}</strong></div></div>
     <div class="kpis">${k.map(([l, v]) => `<div class="kpi tilt"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("")}</div>
-    <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>${FS.guardTrace(out)}
+    <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>
     <details class="more"><summary>Every month, before and after</summary><div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">Per month</th>${cols.map(c => `<th scope="col">${c[0]}</th>`).join("")}</tr></thead><tbody>${
       rows.map(([l, key]) => `<tr><th scope="row">${l}</th>${cols.map(c => `<td class="${c[1][key] < 0 ? "neg" : ""}">${rupee(c[1][key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
     <details class="more"><summary>Your goals</summary><div class="tablewrap"><table><thead><tr><th scope="col">Goal</th><th scope="col">Target</th><th scope="col">By</th><th scope="col">Now</th><th scope="col">After</th></tr></thead><tbody>${

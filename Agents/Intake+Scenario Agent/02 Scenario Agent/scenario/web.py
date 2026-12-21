@@ -5,7 +5,7 @@ import math
 import os
 import re
 
-from . import agent, reader
+from . import agent, reader, sarvam
 from . import config as C
 from .engine import QUESTION_TYPES, run_scenario
 
@@ -104,6 +104,8 @@ def handle(raw: bytes, explain=None):
         profile = clean_profile(body.get("profile"))
         question = _text(body.get("question"), "question", MAX_QUESTION)
         if body.get("action") == "understand":
+            if profile["language"] == "hi":  # Hindi chosen: Sarvam turns the typed question into English
+                question = sarvam.to_english(question)
             try:
                 return 200, {**agent.understand(profile, question), "reader": "claude", "defaults": DEFAULTS}
             except (agent.anthropic.APIError, TypeError):  # no AI: the built-in rules still read the question

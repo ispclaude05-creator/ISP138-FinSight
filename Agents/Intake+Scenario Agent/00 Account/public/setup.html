@@ -115,7 +115,7 @@ $("#next").onclick = async () => {
   const m = validate(); if (m) return say(m);
   if (step < 2) return show(step + 1);
   const btn = $("#next"); btn.disabled = true;
-  try { await FS.save({...data(), consent_at: new Date().toISOString(), setup_done: true}); location.href = "/"; }
+  try { await FS.save({...data(), consent_at: new Date().toISOString(), setup_done: true}); location.href = "/upload"; }
   catch (e) { say(e.message || "Couldn't save. Try again."); btn.disabled = false; }
 };
 $("#back").onclick = () => show(step - 1);

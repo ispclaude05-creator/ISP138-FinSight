@@ -192,7 +192,7 @@ function drawSnap() {
   if (!p) {
     $("#snapWhen").textContent = "Nothing saved yet. Upload a statement and confirm the snapshot; we save only the monthly totals.";
     $("#snap").innerHTML = ""; $("#delSnap").disabled = true;
-    $("#snapBtns").innerHTML = '<a class="btn go" href="/">Upload a statement</a>'; return;
+    $("#snapBtns").innerHTML = '<a class="btn go" href="/upload">Upload a statement</a>'; return;
   }
   $("#delSnap").disabled = false;
   $("#snapWhen").textContent = `Confirmed ${nice(data.snapshot_at || data.updated_at)} · statement up to ${p.period?.end || "—"}. Monthly averages.`;
@@ -201,7 +201,7 @@ function drawSnap() {
     ["Day-to-day spending", p.spending?.monthly_total], [`SIP (${p.sip?.status || "none"})`, p.sip?.monthly], ["Bank balance at the end", p.balances?.closing]];
   $("#snap").innerHTML = rows.filter(([, v]) => v).map(([l, v]) => `<div class="snapline"><span>${l}</span><strong>${rupee(v)}</strong></div>`).join("")
     + ((p.flags || []).includes("balance_mismatch") ? '<p class="note warn" style="margin-top:10px">⚠ This statement looked like it was missing a page, so these numbers may be incomplete.</p>' : "");
-  $("#snapBtns").innerHTML = '<a class="btn go" href="/analysis">Get analysis</a><a class="btn" href="/scenario">Run what-ifs</a><a class="btn" href="/">Upload a newer statement</a>';
+  $("#snapBtns").innerHTML = '<a class="btn go" href="/analysis">Get analysis</a><a class="btn" href="/scenario">Run what-ifs</a><a class="btn" href="/upload">Upload a newer statement</a>';
 }
 
 async function save(patch, err, ok) {

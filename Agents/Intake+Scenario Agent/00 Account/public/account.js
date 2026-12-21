@@ -22,10 +22,10 @@ async function user() {
 }
 const mode = async () => (await sb()) ? "cloud" : "demo";
 
-async function signInWithGoogle(next = "/") {
+async function signInWithGoogle(next = "/upload") {
   const c = await sb();
   if (!c) { LS.set("fs_demo_session", {email: "demo@finsight.local"}); location.href = "/setup"; return; }   // demo mode: a browser-only account
-  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/upload";
   // Always return OAuth to the public production site, even if sign-in was started from localhost.
   const redirectTo = `https://finsight-intake-scenario.vercel.app/login?next=${encodeURIComponent(safeNext)}`;
   const {error} = await c.auth.signInWithOAuth({provider: "google", options: {redirectTo}});
@@ -185,6 +185,7 @@ function setMotion(on) { localStorage.setItem("fs_motion", on ? "on" : "off"); d
 // ---------- app shell: top bar, hamburger drawer, profile menu, hero decoration, motion ----------
 const I = (p, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICON = {
+  about: '<circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.7M8 5.1h0"/>',
   intake: '<path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/>',
   scenario: '<path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/>',
   analysis: '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/>',
@@ -197,7 +198,8 @@ const ICON = {
   out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>',
 };
 const NAV = [
-  ["intake", "/", "Upload Docs", "Read your statement"],
+  ["about", "/", "About Us", "Who we are and why"],
+  ["intake", "/upload", "Upload Docs", "Read your statement"],
   ["scenario", "/scenario", "Run What-Ifs", "Chat about a change"],
   ["analysis", "/analysis", "Get Analysis", "Your month, explained"],
   ["safety", "/safety", "Advice &amp; Safety", "What we will and won't say"],

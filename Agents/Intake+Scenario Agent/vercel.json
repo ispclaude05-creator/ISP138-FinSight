@@ -23,6 +23,10 @@
   "rewrites": [
     {
       "source": "/",
+      "destination": "/api/page?name=about"
+    },
+    {
+      "source": "/upload",
       "destination": "/api/page?name=intake"
     },
     {
@@ -36,6 +40,10 @@
     {
       "source": "/safety",
       "destination": "/api/page?name=safety"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/page?name=about"
     },
     {
       "source": "/login",

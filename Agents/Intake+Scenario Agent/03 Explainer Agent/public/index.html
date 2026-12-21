@@ -148,7 +148,7 @@ document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(
 
 (async () => {   // the numbers come from the statement uploaded on Upload Docs
   mine = await FS.snapshot().catch(() => null);
-  if (!mine) { $("#src").innerHTML = 'No statement yet. <a href="/">Upload your bank statement</a> and confirm it, then come back here.'; $("#go").disabled = true; }
+  if (!mine) { $("#src").innerHTML = 'No statement yet. <a href="/upload">Upload your bank statement</a> and confirm it, then come back here.'; $("#go").disabled = true; }
   else $("#src").textContent = mine.source === "saved" && mine.at
     ? `From your saved statement, ${new Date(mine.at).toLocaleDateString("en-IN")}. Upload a newer one any time.` : "From the statement you just confirmed.";
   const d = await FS.load().catch(() => null); setLang(FS.lang());

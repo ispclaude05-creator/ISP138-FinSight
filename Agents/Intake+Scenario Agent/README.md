@@ -14,7 +14,7 @@ Every answer is written by the Explainer agent and approved by the Compliance Gu
 
 ```bash
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=...     # without it: Intake reads the PDF's own text, answers use fixed wording
+export ANTHROPIC_API_KEY=...     # needed: Intake reads statements with Claude only; answers fall back to fixed wording
 python serve.py                  # http://localhost:8000
 ```
 

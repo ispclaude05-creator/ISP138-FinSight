@@ -130,8 +130,9 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
       <label>Mutual funds value<input inputmode="decimal" name="investments.mf_total_value"></label>
     </div></fieldset>
     <fieldset style="margin:0"><legend>Goals</legend>
+      <div id="ideas"></div>
       <div id="goals"></div>
-      <button type="button" class="add" id="addGoal">+ Add goal</button>
+      <p class="note" id="goalMsg" role="status" hidden></p>
     </fieldset>
     <p class="note warn" id="flagNote" hidden style="margin-top:14px">⚠ This statement looks like it is missing a page, so its numbers may be incomplete. FinSight will say so in the answer.</p>
   </section>
@@ -546,8 +547,7 @@ $("#histClear").onclick = () => { localStorage.removeItem(HIST_KEY); drawHistory
 drawHistory();
 $("#botLogo").innerHTML = FS.LOGO(38);
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
-editor = FS.goalEditor($("#goals"), []);
-$("#addGoal").onclick = () => editor.add(undefined, ".gn");
+editor = FS.goalIdeas($("#ideas"), $("#goals"), [], m => { $("#goalMsg").textContent = m; $("#goalMsg").hidden = false; });
 $("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; carried = {}; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
 greet();
 FS.load().then(d => { if (d?.name) { who = d.name; greet(); } }).catch(() => {});

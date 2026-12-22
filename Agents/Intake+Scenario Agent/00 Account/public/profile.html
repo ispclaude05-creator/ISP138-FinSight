@@ -105,10 +105,9 @@ a.btn.go{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0
   <!-- Goals -->
   <section class="card panel" data-panel="goals" aria-labelledby="h-goals" hidden>
     <h2 id="h-goals">My goals</h2>
-    <p class="hint">Every what-if and analysis checks these. Tap an idea to add it (tap again to remove), or add your own.</p>
-    <div class="chips" id="ideas" aria-label="Goal ideas"></div>
+    <p class="hint">Every what-if and analysis checks these. Pick a goal to add it, then set how much and by when.</p>
+    <div id="ideas"></div>
     <div id="goals"></div>
-    <button type="button" class="add" id="addGoal">+ Add your own goal</button>
     <div class="actions"><span class="saved" id="savedG" role="status"></span><button type="button" class="go" id="saveGoals">Save goals</button></div>
     <p class="note err" id="errG" role="alert" hidden style="margin-top:12px"></p>
   </section>
@@ -221,7 +220,6 @@ $("#saveAbout").onclick = () => {
 
 // goals: usable at once, filled in when the account loads
 const editor = FS.goalIdeas($("#ideas"), $("#goals"), [], m => say("#errG", m));
-$("#addGoal").onclick = () => editor.add(undefined, ".gn") || say("#errG", "You can have up to 8 goals.");
 $("#saveGoals").onclick = () => {
   const goals = editor.read(), m = FS.goalProblem(goals); if (m) return say("#errG", m);
   const patch = {goals}; if (data.snapshot) patch.snapshot = {...data.snapshot, goals};   // what-ifs use the new goals right away

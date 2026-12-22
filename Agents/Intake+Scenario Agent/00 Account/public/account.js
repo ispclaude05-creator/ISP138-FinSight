@@ -97,12 +97,15 @@ function logGuard(question, guard, fallback) {
   LS.set("fs_guard_log", log.slice(0, 20));
 }
 
-// Goal rows (name, amount, month), used by setup and My Profile. read() returns the filled-in rows.
+// Goal rows (name, amount, month), used by setup, My Profile and the what-if page. read() returns the filled-in
+// rows, keeping any other fields a goal already has (category, kind, saved so far...) so editing never drops them.
 // The editor works as soon as the page loads; pages fill it in with set() once the account has loaded.
+const EXTRA = ["category", "kind", "saved_amount", "monthly_contribution", "sip_linked"];
 function goalEditor(box, list = [], onChange = () => {}) {
   const add = (g = {name: "", target_amount: "", target_date: ""}, focus) => {
     if (box.children.length >= 8) return false;
     const row = document.createElement("div"); row.className = "goal";
+    row.extra = Object.fromEntries(EXTRA.filter(k => g[k] != null).map(k => [k, g[k]]));
     row.innerHTML = `<label>Goal<input class="gn" maxlength="60" value="${esc(g.name)}" placeholder="e.g. Down payment for a flat"></label>
       <label>Amount (₹)<input class="ga" inputmode="numeric" value="${esc(g.target_amount)}" placeholder="e.g. 300000"></label>
       <label>By<input class="gd" type="month" value="${esc(g.target_date)}"></label>
@@ -116,26 +119,136 @@ function goalEditor(box, list = [], onChange = () => {}) {
   const set = l => { box.innerHTML = ""; (l || []).forEach(g => add(g)); onChange(); };
   const names = () => [...box.querySelectorAll(".gn")].map(i => i.value.trim().toLowerCase());
   const remove = name => { [...box.querySelectorAll(".goal")].find(r => r.querySelector(".gn").value.trim().toLowerCase() === name.toLowerCase())?.remove(); onChange(); };
-  const read = () => [...box.querySelectorAll(".goal")].map(r => ({name: r.querySelector(".gn").value.trim(),
+  const read = () => [...box.querySelectorAll(".goal")].map(r => ({...r.extra, name: r.querySelector(".gn").value.trim(),
     target_amount: Number(r.querySelector(".ga").value.replace(/[,\s₹]/g, "")), target_date: r.querySelector(".gd").value}))
     .filter(g => g.name || g.target_amount || g.target_date);
   set(list);
   return {add, read, set, names, remove};
 }
-// Goal ideas as toggle chips: pressed = on your list. Click to add (cursor lands on the amount) or remove.
-const IDEAS = [["Emergency fund", 2], ["Down payment for a flat", 5], ["Wedding", 3], ["Car", 3], ["Higher studies", 2], ["Travel", 1], ["Retirement", 25]];
+
+// What can be picked in "What are you saving for?". Only names and categories: amounts and dates always come
+// from the user, never from the goal's name.
 const ym = years => { const d = new Date(); d.setFullYear(d.getFullYear() + years); return d.toISOString().slice(0, 7); };
-function goalIdeas(chips, box, list, say = () => {}) {
-  let ed;
-  const sync = () => chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", !!ed && ed.names().includes(c.dataset.n.toLowerCase())));
-  chips.innerHTML = IDEAS.map(([n, y]) => `<button type="button" class="chip" data-n="${esc(n)}" data-y="${y}" aria-pressed="false">${esc(n)}</button>`).join("");
-  ed = goalEditor(box, list, sync);
-  chips.onclick = e => {
-    const c = e.target.closest(".chip"); if (!c) return;
-    if (ed.names().includes(c.dataset.n.toLowerCase())) return ed.remove(c.dataset.n);
-    ed.add({name: c.dataset.n, target_amount: "", target_date: ym(Number(c.dataset.y))}, ".ga") || say("You can have up to 8 goals.");
+const GOAL_CATALOGUE = [
+  ["Home & Property", ["Down payment for a house", "Buy a house outright", "Buy a plot of land", "Home renovation", "Home furnishing", "Home loan repayment"]],
+  ["Education & Career", ["Higher education", "MBA / postgraduate studies", "Study abroad", "Professional certification", "Skill development courses", "Career break fund"]],
+  ["Family & Relationships", ["Wedding expenses", "Child's education", "Child's future fund", "Family support", "Parents' healthcare", "Family vacation"]],
+  ["Lifestyle & Major Purchases", ["Buy a car", "Buy a two-wheeler", "Buy electronics", "Travel / international vacation", "Major personal purchase"]],
+  ["Financial Security", ["Emergency fund", "Medical contingency fund", "Retirement savings", "Build a savings buffer", "Pay off credit-card debt", "Repay personal loan", "Repay education loan"]],
+  ["Investments & Wealth Building", ["Build an investment corpus", "Long-term wealth creation", "Build mutual fund portfolio", "Build a fixed deposit", "Financial independence"]],
+  ["Personal & Other Goals", ["Start a business", "Relocation / moving cities", "Pet expenses", "Special occasion", "Other personal goal"]]];
+const CUSTOM = "Your own goals";
+const tidy = s => String(s ?? "").replace(/\s+/g, " ").trim();
+const key = s => tidy(s).toLowerCase();
+// Every word of the query found somewhere in the goal's name: "house" -> both house goals, "pay loan" -> the loan goals.
+// Names only: matching category names too would list all of "Education & Career" for "car".
+const goalMatches = (q, name) => key(q).split(" ").every(w => key(name).includes(w));
+
+// The searchable "What are you saving for?" picker. onPick({name, category, kind}) gets one goal at a time.
+// Custom goals are saved in the signed-in user's own profile row (custom_goals), so only they ever see them.
+let pickerN = 0;
+function goalPicker(host, onPick, say = () => {}) {
+  const id = "gp" + ++pickerN;
+  let custom = [], open = false, active = -1, chosen = null;
+  host.classList.add("gpick");
+  host.innerHTML = `<label class="gp-label" for="${id}-in">What are you saving for?</label>
+    <div class="gp-box"><input id="${id}-in" class="gp-in" role="combobox" aria-expanded="false" aria-controls="${id}-list"
+      aria-autocomplete="list" autocomplete="off" placeholder="Select a goal"><span class="gp-caret" aria-hidden="true"></span></div>
+    <div class="gp-panel" hidden><div class="gp-list" id="${id}-list" role="listbox" aria-label="Goals"></div>
+      <p class="gp-none" hidden>No goals found.</p>
+      <button type="button" class="gp-addopt" tabindex="-1">+ Add a goal not listed</button></div>
+    <div class="gp-custom" role="group" aria-label="Add your own goal" hidden><label>Enter your goal<input class="gp-cin" maxlength="60" placeholder="e.g. Save for a photography studio"></label>
+      <div class="gp-actions"><button type="button" class="go gp-save">Add goal</button><button type="button" class="gp-cancel">Cancel</button></div>
+      <p class="note err gp-err" role="alert" hidden></p></div>`;
+  const $ = s => host.querySelector(s), inp = $(".gp-in"), panel = $(".gp-panel"), list = $(".gp-list"), addOpt = $(".gp-addopt");
+  const form = $(".gp-custom"), cin = $(".gp-cin"), err = $(".gp-err");
+  const groups = () => [...GOAL_CATALOGUE, [CUSTOM, custom.map(g => g.name)]];
+  let opts = [];   // the options on screen, in order; the last is "+ Add a goal not listed"
+  const draw = () => {
+    const q = chosen && inp.value === chosen.name ? "" : inp.value;
+    let n = 0;
+    list.innerHTML = groups().map(([cat, names], gi) => {
+      const hits = names.filter(nm => goalMatches(q, nm));
+      return hits.length ? `<div role="group" aria-labelledby="${id}-g${gi}"><div class="gp-cat" id="${id}-g${gi}" role="presentation">${esc(cat)}</div>${hits.map(nm =>
+        `<div role="option" id="${id}-o${n++}" class="gp-opt" data-cat="${esc(cat)}" aria-selected="${chosen?.name === nm}">${esc(nm)}</div>`).join("")}</div>` : "";
+    }).join("");
+    opts = [...list.querySelectorAll(".gp-opt"), addOpt];
+    $(".gp-none").hidden = n > 0;
+    addOpt.id = id + "-add"; addOpt.setAttribute("role", "option");
+    mark(Math.min(active, opts.length - 1));
   };
-  sync();
+  const mark = i => {
+    active = i;
+    opts.forEach((o, j) => o.classList.toggle("on", j === i));
+    if (i >= 0) { inp.setAttribute("aria-activedescendant", opts[i].id); opts[i].scrollIntoView({block: "nearest"}); }
+    else inp.removeAttribute("aria-activedescendant");
+  };
+  const show = on => {
+    open = on; panel.hidden = !on; inp.setAttribute("aria-expanded", on);
+    if (on) { draw(); host.classList.add("open"); } else { host.classList.remove("open"); mark(-1); if (!form.hidden) return; inp.value = chosen?.name || ""; }
+  };
+  const pick = o => {
+    if (o === addOpt) return startCustom();
+    const cat = o.dataset.cat;
+    chosen = {name: o.textContent, category: cat === CUSTOM ? "Custom" : cat, kind: cat === CUSTOM ? "custom" : "predefined"};
+    inp.value = chosen.name; show(false); onPick(chosen);
+  };
+  const startCustom = () => {   // what was typed in the search becomes the starting name
+    const typed = inp.value !== chosen?.name ? tidy(inp.value) : "";
+    show(false); form.hidden = false; err.hidden = true; cin.value = typed; cin.focus();
+  };
+  const stopCustom = () => { form.hidden = true; inp.value = chosen?.name || ""; inp.focus(); };
+  inp.onfocus = () => { if (!open) show(true); };
+  inp.onclick = () => { if (!open) show(true); };
+  inp.oninput = () => { if (!open) show(true); active = 0; draw(); };
+  inp.onkeydown = e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!open) return show(true);
+      mark((active + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length); }
+    else if (e.key === "Home" && open) { e.preventDefault(); mark(0); }
+    else if (e.key === "End" && open) { e.preventDefault(); mark(opts.length - 1); }
+    else if (e.key === "Enter" && open && active >= 0) { e.preventDefault(); pick(opts[active]); }
+    else if (e.key === "Escape" && open) { e.preventDefault(); show(false); }
+    else if (e.key === "Tab" && open) show(false);
+  };
+  list.onmousedown = addOpt.onmousedown = e => e.preventDefault();   // keep focus in the search box
+  list.onclick = e => { const o = e.target.closest(".gp-opt"); if (o) pick(o); };
+  addOpt.onclick = startCustom;
+  list.onmousemove = e => { const o = e.target.closest(".gp-opt"); if (o) mark(opts.indexOf(o)); };
+  document.addEventListener("mousedown", e => { if (open && !host.contains(e.target)) show(false); });
+  $(".gp-cancel").onclick = stopCustom;
+  form.onkeydown = e => {
+    if (e.key === "Escape") { e.preventDefault(); stopCustom(); }
+    else if (e.key === "Enter" && e.target === cin) { e.preventDefault(); addCustom(); }
+  };
+  $(".gp-save").onclick = () => addCustom();
+  const addCustom = async () => {
+    const name = tidy(cin.value), fail = m => { err.textContent = m; err.hidden = false; cin.focus(); };
+    if (!name) return fail("Enter a name for your goal.");
+    if (name.length > 60) return fail("Keep the goal name under 60 characters.");
+    const same = groups().flatMap(([cat, ns]) => ns.map(nm => [cat, nm])).find(([, nm]) => key(nm) === key(name));
+    form.hidden = true;
+    if (same) {   // already a goal: select that one instead of making a copy
+      chosen = {name: same[1], category: same[0] === CUSTOM ? "Custom" : same[0], kind: same[0] === CUSTOM ? "custom" : "predefined"};
+      inp.value = chosen.name; say(`“${same[1]}” is already in the list, so it's selected.`); return onPick(chosen);
+    }
+    custom.push({name, category: "Custom", created_at: new Date().toISOString()});
+    chosen = {name, category: "Custom", kind: "custom"}; inp.value = name; onPick(chosen);
+    try { await save({custom_goals: custom}); }
+    catch { say("Added for this visit. Log in to keep your own goals for next time."); }
+  };
+  load().then(d => { if (Array.isArray(d?.custom_goals)) custom = d.custom_goals.filter(g => tidy(g?.name)).map(g => ({...g, name: tidy(g.name).slice(0, 60)})); if (open) draw(); }).catch(() => {});
+  return {clear: () => { chosen = null; inp.value = ""; }};
+}
+
+// The picker over a goal editor: picking a goal adds a row with its name only; the amount and date stay
+// empty until the user types them.
+function goalIdeas(pickerBox, box, list, say = () => {}) {
+  const ed = goalEditor(box, list);
+  goalPicker(pickerBox, g => {
+    const at = ed.names().indexOf(g.name.toLowerCase());
+    if (at >= 0) { say(`“${g.name}” is already on your list.`); return box.querySelectorAll(".goal")[at].querySelector(".ga").focus(); }
+    ed.add({name: g.name, category: g.category, kind: g.kind, target_amount: "", target_date: ""}, ".ga") || say("You can have up to 8 goals.");
+  }, say);
   return ed;
 }
 function goalProblem(goals) {
@@ -374,7 +487,7 @@ function translate1(el, a) {   // an attribute the page changed after load
 if (lang() === "hi") { document.documentElement.classList.add("i18n-wait"); setTimeout(() => document.documentElement.classList.remove("i18n-wait"), 2000); }
 
 window.FS = {user, mode, signInWithGoogle, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
-  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, qualityPanel, esc, motionOn, setMotion, LOGO, lang, setLang, tr: t => (lang() === "hi" && HI && tr(t)) || t};
+  goalEditor, goalIdeas, goalPicker, GOAL_CATALOGUE, goalMatches, ym, goalProblem, md, guardTrace, qualityPanel, esc, motionOn, setMotion, LOGO, lang, setLang, tr: t => (lang() === "hi" && HI && tr(t)) || t};
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawShell(side);
 applyLang();

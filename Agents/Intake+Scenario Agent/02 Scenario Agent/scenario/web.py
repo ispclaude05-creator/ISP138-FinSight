@@ -106,6 +106,10 @@ def _goal(x):
             g[k] = _num(x[k], label)
     if x.get("sip_linked") is True:
         g["sip_linked"] = True
+    if x.get("kind") in ("predefined", "custom"):   # picker labels only: not used by the engine
+        g["kind"] = x["kind"]
+    if isinstance(x.get("category"), str) and x["category"].strip():
+        g["category"] = x["category"].strip()[:40]
     return g
 
 

@@ -44,10 +44,9 @@
   </div>
 
   <div data-step="1" hidden>
-    <p class="hint">What are you saving for? Tap an idea to add it (tap again to remove), then set how much and by when. Add 1 to 8 goals; you can change them later in My Profile.</p>
-    <div class="chips" id="ideas" aria-label="Goal ideas"></div>
+    <p class="hint">Pick a goal, then set how much and by when. Add 1 to 8 goals; you can change them later in My Profile.</p>
+    <div id="ideas"></div>
     <div id="goals"></div>
-    <button type="button" class="add" id="addGoal">+ Add your own goal</button>
     <p class="note ok" style="margin-top:14px">Most planners suggest an emergency fund of about 6 months of expenses before anything else. It's already on your list; remove it if you have one.</p>
   </div>
 
@@ -119,10 +118,9 @@ $("#next").onclick = async () => {
   catch (e) { say(e.message || "Couldn't save. Try again."); btn.disabled = false; }
 };
 $("#back").onclick = () => show(step - 1);
-$("#addGoal").onclick = () => editor.add(undefined, ".gn") || say("You can add up to 8 goals.");
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 // The goal editor works straight away; it is not held up by the account loading.
-const editor = FS.goalIdeas($("#ideas"), $("#goals"), [{name: "Emergency fund", target_amount: "", target_date: ym(2)}], say);
+const editor = FS.goalIdeas($("#ideas"), $("#goals"), [{name: "Emergency fund", category: "Financial Security", kind: "predefined", target_amount: "", target_date: ym(2)}], say);
 show(0);
 
 FS.requireUser({setup: false}).then(({data: d}) => {   // pre-fill when someone comes back to edit

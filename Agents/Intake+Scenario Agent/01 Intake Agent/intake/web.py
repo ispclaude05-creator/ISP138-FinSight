@@ -74,8 +74,14 @@ def clean_goals(goals):
         name = str(g.get("name") or "").strip()[:60]
         if not name or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", str(g.get("target_date"))):
             raise ValueError("each goal needs a name and a date like 2027-11")
-        out.append({"name": name, "target_amount": abs(_num(g.get("target_amount"), "goal amount")),
-                    "target_date": g["target_date"]})
+        goal = {"name": name, "target_amount": abs(_num(g.get("target_amount"), "goal amount")),
+                "target_date": g["target_date"]}
+        # labels from the goal picker; the engine never reads them, so a custom goal is calculated like any other
+        if g.get("kind") in ("predefined", "custom"):
+            goal["kind"] = g["kind"]
+        if isinstance(g.get("category"), str) and g["category"].strip():
+            goal["category"] = g["category"].strip()[:40]
+        out.append(goal)
     return out
 
 

@@ -279,3 +279,33 @@ def test_answers_show_only_engine_numbers(params, lang):
     assert out["source"] == "engine_template" and out["template_check"] == []      # guard's deterministic rules
     assert agent.unknown_numbers(out["answer"], e) == [] and G.language_ok(out["answer"], lang)
     assert "After the change" not in out["answer"]
+
+
+# ---------- goals from the "What are you saving for?" picker ----------
+def test_picker_labels_pass_through_intake_and_scenario_but_not_bad_values():
+    from intake.web import clean_goals
+    goals = [{"name": "Down payment for a house", "category": "Home & Property", "kind": "predefined",
+              "target_amount": 350_000, "target_date": "2028-11"},
+             {"name": "Photography studio", "category": "Custom", "kind": "custom", "target_amount": 350_000, "target_date": "2028-11"},
+             {"name": "Old goal", "kind": "admin", "category": 5, "target_amount": 1, "target_date": "2027-01"}]
+    for cleaned in (clean_goals(goals), profile(*goals)["goals"]):
+        assert [(g.get("category"), g.get("kind")) for g in cleaned] == \
+            [("Home & Property", "predefined"), ("Custom", "custom"), (None, None)]
+
+
+def test_custom_goal_is_calculated_exactly_like_a_predefined_one():
+    pre = {"name": "Down payment for a house", "category": "Home & Property", "kind": "predefined",
+           "target_amount": 350_000, "target_date": "2028-11"}
+    own = {**pre, "name": "Photography studio", "category": "Custom", "kind": "custom"}
+    p = profile(pre, own)
+    a, b = plan(p, goal=pre["name"], saved=0), plan(p, goal=own["name"], saved=0)
+    assert a["required_monthly"] == b["required_monthly"] == 14_583   # 3,50,000 / 24
+    feas = plan(p, mode="feasibility")
+    assert [x["required_monthly"] for x in feas["goals"]] == [14_583, 14_583]
+
+
+def test_goal_names_from_the_picker_are_matched_in_questions():
+    p = profile({"name": "Down payment for a house", "target_amount": 350_000, "target_date": "2028-11"},
+                {"name": "Buy a car", "target_amount": 600_000, "target_date": "2029-06"})
+    assert understand(ORIGINAL, p)["params"]["goal"] == "Down payment for a house"
+    assert understand("How much should I save every month for the car?", p)["params"]["goal"] == "Buy a car"

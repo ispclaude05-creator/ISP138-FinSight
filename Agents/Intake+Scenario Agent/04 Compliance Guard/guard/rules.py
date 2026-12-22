@@ -71,4 +71,9 @@ def check(draft, engine, profile, question, lang):
         reasons.append(f"names a product or provider: {names}")
     if phrases := advice_phrases(draft):
         reasons.append(f"reads as product advice: {phrases}")
+    if (engine.get("change") or {}).get("is_what_if") is False and NO_CHANGE.search(draft):
+        reasons.append("describes a change, but this question changed nothing")
     return reasons
+
+
+NO_CHANGE = re.compile(r"after (the|this) change|with (the|this) change|इस बदलाव के (बाद|साथ)", re.I)

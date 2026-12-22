@@ -151,6 +151,7 @@ const TYPES = {
   pause_sip_for_ef: {label: "Pause my SIP to build an emergency fund", p: [], need: []},
   safe_to_spend: {label: "How much I can safely spend", p: [], need: []},
 };
+const CHG = {income: "Income", rent: "Rent", emis: "EMIs", family: "Family", credit_card_bill: "Card bill", spending: "Spending", sip: "SIP"};
 const PLABEL = {hike_pct: "Salary hike (%)", city: "New city", rate_pct: "Interest rate (% a year)", years: "Loan length (years)", start_in_months: "Starts in (months)"};
 const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fund first?", "क्या मुझे पहले इमरजेंसी फंड बनाने के लिए अपनी SIP रोक देनी चाहिए?"],
   ["New job", "What if I switch jobs for a 30% hike but move to Bengaluru?", "अगर मैं 30% बढ़ोतरी पर नौकरी बदलूँ और बेंगलुरु चला जाऊँ तो?"],
@@ -159,7 +160,7 @@ const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fun
   ["Restart SIP", "Can I restart my SIP and still save for the flat?", "क्या मैं अपनी SIP फिर शुरू करके फ्लैट के लिए भी बचा सकता हूँ?"],
   ["Safe to spend", "How much can I safely spend this month and still reach my goals?", "इस महीने मैं कितना खर्च करूँ कि मेरे लक्ष्य भी पूरे हों?"]];
 const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
-let samples = [], lang = FS.lang(), flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "";
+let samples = [], lang = FS.lang(), flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "", carried = {};
 
 function lastMonth() { const d = new Date(); d.setDate(0); return d.toISOString().slice(0, 7); }
 
@@ -246,7 +247,9 @@ function loadSample(p) {
   for (const el of document.querySelectorAll("#f [name]")) el.value = el.name.split(".").reduce((o, k) => o?.[k], p) ?? "";
   editor.set(p.goals?.length ? p.goals : [{name: "", target_amount: "", target_date: ""}]);
   flags = p.flags || []; periodEnd = p.period?.end || lastMonth();
-  $("#flagNote").hidden = !flags.length;
+  // statement facts the form can't show travel with the profile: quality, notes, overdraft, savings source
+  carried = p.case_id === "upload" ? {quality: p.quality, notes: p.notes, emergency_fund: p.emergency_fund, overdrawn_by: p.balances?.overdrawn_by} : {};
+  $("#flagNote").hidden = !(flags.includes("balance_mismatch") || ["unreconciled", "incomplete"].includes(p.quality?.status));
   setLang(FS.lang());
 }
 function setLang(l) {
@@ -257,10 +260,12 @@ function setLang(l) {
 }
 const num = v => v === "" || v == null ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
 function profile() {
-  const p = {flags, period: {end: periodEnd}, language: lang, goals: editor.read()};
+  const p = {flags, period: {end: periodEnd}, language: lang, goals: editor.read(), quality: carried.quality, notes: carried.notes,
+    emergency_fund: carried.emergency_fund};
   for (const el of document.querySelectorAll("#f [name]")) {
     const ks = el.name.split("."); (p[ks[0]] ??= {})[ks[1]] = el.tagName === "SELECT" ? el.value : num(el.value);
   }
+  if (carried.overdrawn_by) p.balances.overdrawn_by = carried.overdrawn_by;
   return p;
 }
 
@@ -366,11 +371,16 @@ function result(out, type, params, q) {
   if (x.safe_to_spend != null) k.push(["Safe to spend this month", rupee(x.safe_to_spend)]);
   if (x.months_to_emergency_fund_without_sip !== undefined) k.push(["Months to emergency fund, SIP paused", x.months_to_emergency_fund_without_sip ?? "never"]);
   const rows = [["Income", "income"], ["Rent", "rent"], ["EMIs", "emis"], ["Family", "family"], ["Card bill", "credit_card_bill"], ["Spending", "spending"], ["SIP", "sip"], ["Left over", "surplus"]];
-  const cols = [["Now", b0], ["After", s]]; if (later) cols.push([`From month ${later.starts_in_months}`, later.monthly]);
+  const cols = [["Now", b0], [e.change?.is_what_if === false ? "At safe spend" : "After", s]]; if (later) cols.push([`From month ${later.starts_in_months}`, later.monthly]);
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
   const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g]));
+  const c = e.change || {}, whatIf = c.is_what_if !== false;
+  const afterLabel = whatIf ? `With this change${later ? ` · from month ${later.starts_in_months}` : ""}` : "If you spend exactly the safe amount";
+  const changed = (c.changed || []).map(d => `${CHG[d.field] || d.field}: ${rupee(d.before)} → ${rupee(d.after)}`).join(" · ");
   const b = bot(`<div class="pair"><div class="tilt"><small>Now · left over each month</small><strong>${rupee(b0.surplus)}</strong></div>
-      <div class="with tilt${after < 0 ? " neg" : ""}"><small>With this change${later ? ` · from month ${later.starts_in_months}` : ""}</small><strong>${rupee(after)}</strong></div></div>
+      <div class="with tilt${after < 0 ? " neg" : ""}"><small>${afterLabel}</small><strong>${rupee(after)}</strong></div></div>
+    ${whatIf && changed ? `<p class="hint" style="margin:8px 0 0">What changed: ${esc(changed)}. Difference: <b>${rupee(c.difference)}</b> a month. Your saved snapshot is not changed.</p>` : ""}
+
     <div class="kpis">${k.map(([l, v]) => `<div class="kpi tilt"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("")}</div>
     <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>
     <details class="more"><summary>Every month, before and after</summary><div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">Per month</th>${cols.map(c => `<th scope="col">${c[0]}</th>`).join("")}</tr></thead><tbody>${
@@ -414,13 +424,13 @@ $("#botLogo").innerHTML = FS.LOGO(38);
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 editor = FS.goalEditor($("#goals"), []);
 $("#addGoal").onclick = () => editor.add(undefined, ".gn");
-$("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
+$("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; carried = {}; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
 greet();
 FS.load().then(d => { if (d?.name) { who = d.name; greet(); } }).catch(() => {});
 FS.snapshot().catch(() => null).then(mine => {   // the numbers come from the statement uploaded on Get your analysis
   if (!mine) return editor.set([{name: "", target_amount: "", target_date: ""}]);
   const up = {...mine.profile, case_id: "upload"};
-  up.flags = (up.flags || []).filter(f => f === "balance_mismatch");
+  // all statement flags travel; the server keeps only the ones it knows
   samples = [up];
   $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
   $("#sample").value = "upload"; loadSample(up);

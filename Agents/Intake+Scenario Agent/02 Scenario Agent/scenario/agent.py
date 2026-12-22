@@ -1,6 +1,7 @@
 """Claude layer: read the question, pick the scenario and its inputs (tool call), run the engine,
 explain the engine's numbers in the user's language. Claude never does the maths."""
 import json
+import os
 import re
 
 import anthropic
@@ -58,8 +59,23 @@ Rules: education and planning only. Never name or suggest a specific fund, stock
 loan product, and never tell the user to buy, sell or redeem anything. FinSight cannot move money."""
 
 
-def _client():
-    return anthropic.Anthropic(max_retries=2, timeout=120)
+class NotConfigured(RuntimeError):
+    """No Anthropic credentials on this server. Checked up front, so an unrelated TypeError in our own code is
+    never mistaken for a missing key."""
+
+
+def client(timeout=120):
+    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+        raise NotConfigured("not_configured")
+    return anthropic.Anthropic(max_retries=2, timeout=timeout)
+
+
+def unavailable(e):
+    """Short, safe label for why the AI step did not run: the error class only, never its message."""
+    return "claude_unavailable: " + ("not_configured" if isinstance(e, NotConfigured) else type(e).__name__)
+
+
+_client = client
 
 
 def _call(client, messages, tools=(), effort=C.EFFORT):
@@ -92,26 +108,63 @@ def language_ok(text, lang):
     return dev / max(len(letters), 1) > 0.3 if lang == "hi" else dev == 0
 
 
+def inr(n):
+    """Indian digit grouping: 268000 -> 2,68,000 (what the pages and the Explainer use)."""
+    n = round(n)
+    s = str(n)
+    if len(s) <= 3:
+        return s
+    head, tail = s[:-3], s[-3:]
+    return ",".join(head[max(i - 2, 0):i] for i in range(len(head), 0, -2)[::-1]) + "," + tail
+
+
 def template_answer(result, lang):
-    """Fixed wording with the engine's numbers, for when Claude is down or keeps getting numbers wrong."""
+    """Fixed wording with the engine's numbers, for when Claude is down or keeps getting numbers wrong.
+    Every number is copied from the engine result. safe_to_spend changes nothing, so it never says "after the
+    change"; what-ifs say what changed and by how much."""
     if "error" in result:
         return ("जानकारी अधूरी है: " if lang == "hi" else "Missing details: ") + ", ".join(result.get("missing", []))
-    b = result["baseline"]["monthly"]
-    s = result["scenario"].get("monthly_from_month", result["scenario"])["monthly"]  # home loan: after the EMI starts
+    hi = lang == "hi"
+    rs = lambda n: ("−" if n < 0 else "") + "₹" + inr(abs(n))
+    bd, ch, x = result["breakdown"], result["change"], result["extra"]
+    ef = result["scenario" if ch["is_what_if"] else "baseline"]["emergency_fund"]   # safe_to_spend: today's fund
     late = [g["goal"] for g in result["scenario"]["goals"] if g["status"] != "on_track"]
-    rs = lambda n: ("−" if n < 0 else "") + f"₹{abs(n):,}"
-    if lang == "hi":
-        lines = [f"- अभी हर महीने बचत: {rs(b['surplus'])}", f"- इस बदलाव के बाद: {rs(s['surplus'])}",
-                 f"- इमरजेंसी फंड: {result['scenario']['emergency_fund']['cover_months']} महीने का खर्च",
-                 "- देर से पूरे होने वाले लक्ष्य: " + (", ".join(late) or "कोई नहीं")]
-        head = "AI व्याख्या अभी उपलब्ध नहीं है। इंजन के आँकड़े:"
+    top = (["⚠ " + result["data_warning"]] if result.get("data_warning") else [])
+    if result.get("overdrawn_by"):
+        top.append(f"⚠ खाता {rs(result['overdrawn_by'])} से ओवरड्रॉन है (बैलेंस शून्य से कम)।" if hi else
+                   f"⚠ Your account is overdrawn by {rs(result['overdrawn_by'])} (the balance is below zero).")
+    if hi:
+        lines = [f"- हर महीने आमदनी: {rs(bd['income'])}",
+                 f"- किराया और EMI: {rs(bd['rent_and_emis'])}; सभी तय भुगतानों के बाद बचता है: {rs(bd['left_after_obligations'])}",
+                 f"- अभी हर महीने बचत: {rs(bd['surplus'])}"]
+        if ch["is_what_if"]:
+            when = f" ({ch['starts_in_months']} महीने बाद से)" if ch["starts_in_months"] else ""
+            lines.append(f"- इस बदलाव के साथ{when}: {rs(ch['surplus_after'])} (अंतर: {rs(ch['difference'])})")
+        else:
+            why = {"obligations_exceed_income": " (तय भुगतान आमदनी से ज़्यादा हैं)",
+                   "goal_saving_exceeds_what_is_left": " (बची रकम लक्ष्यों की बचत में चली जाती है)"}
+            lines.append(f"- इस महीने सुरक्षित खर्च: {rs(x['safe_to_spend'])}" + "".join(why[w] for w in x["why_zero"]))
+        src = "" if ef["current_source"] == "user" else " (इसी स्टेटमेंट के अंतिम बैलेंस से)"
+        lines += [f"- इमरजेंसी फंड: {rs(ef['current'])}{src}, लक्ष्य {rs(ef['target'])}, यानी {ef['cover_months']} महीने का खर्च",
+                  "- देर से पूरे होने वाले लक्ष्य: " + (", ".join(late) or "कोई नहीं")]
+        head = "FinSight इंजन के आँकड़े (AI व्याख्या उपलब्ध नहीं):"
     else:
-        lines = [f"- Monthly surplus now: {rs(b['surplus'])}", f"- After the change: {rs(s['surplus'])}",
-                 f"- Emergency fund cover: {result['scenario']['emergency_fund']['cover_months']} months",
-                 "- Goals not on track: " + (", ".join(late) or "none")]
-        head = "AI explanation unavailable. Engine numbers:"
-    warn = ["⚠ " + result["data_warning"]] if result.get("data_warning") else []
-    return "\n".join(warn + [head] + lines)
+        lines = [f"- Money in each month: {rs(bd['income'])}",
+                 f"- Rent and EMIs: {rs(bd['rent_and_emis'])}; left after all fixed payments: {rs(bd['left_after_obligations'])}",
+                 f"- Left over each month now: {rs(bd['surplus'])}"]
+        if ch["is_what_if"]:
+            when = f" (from month {ch['starts_in_months']})" if ch["starts_in_months"] else ""
+            lines.append(f"- With this change{when}: {rs(ch['surplus_after'])} a month (difference: {rs(ch['difference'])})")
+        else:
+            why = {"obligations_exceed_income": " (fixed payments already take more than your income)",
+                   "goal_saving_exceeds_what_is_left": " (what is left is needed for goal saving)"}
+            lines.append(f"- Safe to spend this month: {rs(x['safe_to_spend'])}" + "".join(why[w] for w in x["why_zero"]))
+        src = "" if ef["current_source"] == "user" else " (this statement's closing balance)"
+        lines += [f"- Emergency fund: {rs(ef['current'])}{src} of a {rs(ef['target'])} target, "
+                  f"{ef['cover_months']} months of costs",
+                  "- Goals not on track: " + (", ".join(late) or "none")]
+        head = "Calculated by FinSight's engine (no AI explanation):"
+    return "\n".join(top + [head] + lines)
 
 
 def _text(resp):
@@ -165,8 +218,8 @@ def explain(profile, question, engine, client=None):
                 f"Rewrite the answer. Problems: numbers not in the engine result {bad}; "
                 f"language must be {lang}. Copy numbers exactly from the engine result.")}]
         out.update(answer=template_answer(engine, lang), fallback="number_or_language_check")
-    except (anthropic.APIError, RuntimeError, TypeError) as e:  # TypeError: no API credentials
-        out.update(answer=template_answer(engine, lang), fallback=f"claude_unavailable: {type(e).__name__}")
+    except (anthropic.APIError, RuntimeError) as e:   # includes NotConfigured
+        out.update(answer=template_answer(engine, lang), fallback=unavailable(e))
     return out
 
 
@@ -177,9 +230,8 @@ def answer(profile, question=None, client=None):
            "engine": None, "answer": None, "regenerated": False, "fallback": None}
     try:
         u = understand(profile, question, client)
-    except (anthropic.APIError, RuntimeError, TypeError) as e:
-        out.update(answer="AI explanation unavailable; question could not be read.",
-                   fallback=f"claude_unavailable: {type(e).__name__}")
+    except (anthropic.APIError, RuntimeError) as e:
+        out.update(answer="AI explanation unavailable; question could not be read.", fallback=unavailable(e))
         return out
     if "error" in u:
         out.update(answer=u["message"], fallback="no_tool_call")

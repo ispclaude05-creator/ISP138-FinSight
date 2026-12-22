@@ -53,13 +53,22 @@ def _is_ef(goal):
     return goal["name"].lower().startswith("emergency fund")
 
 
+def ef_start(p):
+    """(amount, source) the emergency fund starts from. The user's confirmed savings if given; otherwise the
+    closing balance of this one statement (the existing method), which may not be all of their savings."""
+    ef = p.get("emergency_fund") or {}
+    if ef.get("amount") is not None:
+        return float(ef["amount"]), "user"
+    return float(p["balances"]["closing"]), "statement_balance"
+
+
 def goal_timeline(p, phases):
     """phases: [(start_offset_months, budget), ...]. Surplus funds goals one at a time, earliest
     target date first; leftovers roll into the next goal. The emergency-fund goal starts from the bank balance."""
     r = C.GOAL_RETURN_PCT / 1200
     start = _mi(p["period"]["end"]) + 1
     goals = sorted(p["goals"], key=lambda g: g["target_date"])
-    saved = [p["balances"]["closing"] if _is_ef(g) else 0.0 for g in goals]
+    saved = [ef_start(p)[0] if _is_ef(g) else 0.0 for g in goals]
     done = [0 if s >= g["target_amount"] else None for s, g in zip(saved, goals)]
     for t in range(1, C.MAX_MONTHS + 1):
         open_goals = [i for i, d in enumerate(done) if d is None]
@@ -92,17 +101,53 @@ def goal_timeline(p, phases):
     return out
 
 
+def emergency_fund(p, b, goals):
+    """One emergency-fund picture. The target is the user's emergency-fund goal if there is one (so the screen
+    never shows two targets), else EMERGENCY_FUND_MONTHS x monthly outflow."""
+    current, source = ef_start(p)
+    goal = next((g for g in p["goals"] if _is_ef(g)), None)
+    target = goal["target_amount"] if goal else C.EMERGENCY_FUND_MONTHS * b["outflow"]
+    timeline = next((g for g in goals if goal and g["goal"] == goal["name"]), None)
+    return {
+        "target": round(target),
+        "target_basis": {"months": C.EMERGENCY_FUND_MONTHS, "monthly_outflow": round(b["outflow"]),
+                         "from": "goal" if goal else "rule"},
+        "current": round(current),
+        "current_source": source,   # user | statement_balance
+        "cover_months": round(current / b["outflow"], 1) if b["outflow"] else None,
+        "remaining": round(max(target - current, 0)),
+        "target_date": goal["target_date"] if goal else None,
+        "reached": timeline["reached"] if timeline else None,
+        "status": timeline["status"] if timeline else None,
+    }
+
+
+def breakdown(b):
+    """Facts for the explanation, all from the monthly budget: what comes in, what is committed, what is left."""
+    obligations = b["rent"] + b["emis"] + b["family"] + b["credit_card_bill"]
+    parts = [("rent", b["rent"]), ("emis", b["emis"]), ("family", b["family"]),
+             ("credit_card_bill", b["credit_card_bill"]), ("spending", b["spending"]), ("sip", b["sip"])]
+    return {
+        "income": round(b["income"]),
+        "obligations": round(obligations),
+        "rent_and_emis": round(b["rent"] + b["emis"]),
+        "left_after_obligations": round(b["income"] - obligations),
+        "spending": round(b["spending"]),
+        "sip": round(b["sip"]),
+        "outflow": round(b["outflow"]),
+        "surplus": round(b["surplus"]),
+        "shortfall": round(max(-b["surplus"], 0)),
+        "largest": [{"item": k, "amount": round(v)} for k, v in sorted(parts, key=lambda x: -x[1]) if v > 0][:3],
+    }
+
+
 def _side(p, phases):
     b = phases[0][1]
-    ef_target = C.EMERGENCY_FUND_MONTHS * b["outflow"]
+    goals = goal_timeline(p, phases)
     side = {
         "monthly": {k: round(v) for k, v in b.items()},
-        "emergency_fund": {
-            "target": round(ef_target),
-            "current": round(p["balances"]["closing"]),
-            "cover_months": round(p["balances"]["closing"] / b["outflow"], 1) if b["outflow"] else None,
-        },
-        "goals": goal_timeline(p, phases),
+        "emergency_fund": emergency_fund(p, b, goals),
+        "goals": goals,
     }
     if len(phases) > 1:
         side["monthly_from_month"] = {"starts_in_months": phases[1][0],
@@ -117,7 +162,7 @@ def required_monthly_saving(p):
     total = 0.0
     for g in p["goals"]:
         n = _mi(g["target_date"]) - start + 1
-        pv = p["balances"]["closing"] if _is_ef(g) else 0.0
+        pv = ef_start(p)[0] if _is_ef(g) else 0.0
         need = g["target_amount"] - pv * (1 + r) ** max(n, 0)
         if need <= 0:
             continue
@@ -197,33 +242,77 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
         if not base["sip"]:
             notes.append("No SIP is running now, so there is nothing to pause.")
         phases = [(0, monthly_budget(p, sip=0))]
-        target = C.EMERGENCY_FUND_MONTHS * base["outflow"]
+        target = emergency_fund(p, base, [])["target"]
+        start = ef_start(p)[0]
         extra = {"emergency_fund_target": round(target),
-                 "months_to_emergency_fund_with_sip": months_to_reach(p["balances"]["closing"], target, base["surplus"]),
-                 "months_to_emergency_fund_without_sip": months_to_reach(p["balances"]["closing"], target,
-                                                                         phases[0][1]["surplus"])}
+                 "months_to_emergency_fund_with_sip": months_to_reach(start, target, base["surplus"]),
+                 "months_to_emergency_fund_without_sip": months_to_reach(start, target, phases[0][1]["surplus"])}
 
     elif question_type == "safe_to_spend":
         need = required_monthly_saving(p)
         fixed = base["rent"] + base["emis"] + base["family"] + base["credit_card_bill"] + base["sip"]
         safe = base["income"] - fixed - need
+        # ADR-0001: never show money that obligations and goal saving have already claimed; say why it is zero
+        why = ([] if safe > 0 else ["obligations_exceed_income"] if base["income"] - fixed <= 0
+               else ["goal_saving_exceeds_what_is_left"])
         extra = {"required_monthly_saving": round(need), "fixed_monthly": round(fixed),
-                 "safe_to_spend": round(max(safe, 0)), "current_spending": round(base["spending"]),
+                 "left_after_fixed": round(base["income"] - fixed),
+                 "safe_to_spend": round(max(safe, 0)), "safe_to_spend_before_floor": round(safe),
+                 "why_zero": why, "current_spending": round(base["spending"]),
                  "spending_gap": round(base["spending"] - max(safe, 0))}
         if safe <= 0:
             notes.append("Income does not cover fixed costs plus the saving every goal needs; some goal dates must move.")
         phases = [(0, monthly_budget(p, spending=max(safe, 0)))]
+        slips = [g for g in goal_timeline(p, [(0, base)]) if g["status"] != "on_track"]
+        extra["goals_slipping_at_current_spending"] = [
+            {"goal": g["goal"], "status": g["status"], "months_late": g["months_late"]} for g in slips]
 
+    baseline, scenario = _side(p, [(0, base)]), _side(p, phases)
+    after = scenario.get("monthly_from_month", scenario)["monthly"]
     result = {
         "question_type": question_type,
         "params": params,
         "assumptions": assumptions,
-        "baseline": _side(p, [(0, base)]),
-        "scenario": _side(p, phases),
+        "baseline": baseline,
+        "scenario": scenario,
+        "breakdown": breakdown(base),
+        "change": _change(p, question_type, params, base, after, phases),
         "extra": extra,
-        "notes": notes,
+        "notes": notes + list(p.get("notes") or []),
     }
-    if p["flags"] or not p["reconciles"]:
-        result["data_warning"] = ("Statement does not reconcile (" + ", ".join(p["flags"] or ["unreconciled"]) +
-                                  "); a page may be missing, so these numbers may be incomplete.")
+    q = p.get("quality") or {}
+    status = q.get("status") or ("reconciled" if p["reconciles"] else "unreconciled")
+    if status != "reconciled" or "balance_mismatch" in p["flags"]:
+        diff = q.get("difference")
+        result["data_warning"] = (
+            f"Statement {'is incomplete' if status == 'incomplete' else 'does not reconcile'}"
+            + (f" (a difference of {abs(diff):,.2f})" if diff else "")
+            + "; an amount may be misread or a page missing, so these numbers are provisional.")
+    if p["balances"].get("overdrawn_by"):
+        result["overdrawn_by"] = round(p["balances"]["overdrawn_by"])
     return result
+
+
+CHANGE_LABEL = {
+    "family_increase": "Send more money to family each month", "home_loan": "Take a home loan",
+    "job_switch": "Switch jobs / move city", "restart_sip": "Restart the SIP",
+    "pause_sip_for_ef": "Pause the SIP to build the emergency fund", "safe_to_spend": "How much can be spent safely",
+}
+_FIELDS = ("income", "rent", "emis", "family", "credit_card_bill", "spending", "sip")
+
+
+def _change(p, qtype, params, base, after, phases):
+    """What the scenario changed, side by side. A simulation: the user's snapshot is not modified.
+    safe_to_spend changes nothing; its 'after' is the month if spending were exactly the safe amount."""
+    changed = [{"field": k, "before": round(base[k]), "after": round(after[k])}
+               for k in _FIELDS if round(base[k]) != round(after[k])]
+    return {
+        "name": qtype, "label": CHANGE_LABEL[qtype], "simulation": True,
+        "is_what_if": qtype != "safe_to_spend",
+        "inputs": params, "changed": changed,
+        "surplus_before": round(base["surplus"]), "surplus_after": round(after["surplus"]),
+        "difference": round(after["surplus"] - base["surplus"]),
+        "starts_in_months": phases[-1][0],
+        "snapshot": {"period_end": p["period"]["end"], "source": p.get("case_id") or "custom",
+                     "quality": (p.get("quality") or {}).get("status")},
+    }

@@ -46,6 +46,8 @@ def clean_lines(lines):
                     "amount": _num(l.get("amount"), f"line {i} amount"),
                     "balance": _num(l.get("balance"), f"line {i} balance", nullable=True),
                     "category": l["category"],
+                    "basis": l.get("basis") if l.get("basis") in ("rule", "ai", "guess", "user") else None,
+                    "one_off": l.get("one_off") is True,    # the user marked it one-off: kept out of monthly figures
                     "manual": l.get("manual") is True})   # added by the user, not on the statement
     return out
 
@@ -57,7 +59,8 @@ def clean_header(h):
             "opening_balance": _num(h.get("opening_balance"), "opening_balance", True),
             "closing_balance": _num(h.get("closing_balance"), "closing_balance", True),
             "currency": h.get("currency") if isinstance(h.get("currency"), str) and len(h["currency"]) == 3 else "INR",
-            "statement_type": "credit_card" if h.get("statement_type") == "credit_card" else "bank"}
+            "statement_type": "credit_card" if h.get("statement_type") == "credit_card" else "bank",
+            "pages": h["pages"] if isinstance(h.get("pages"), int) and 0 < h["pages"] < 10_000 else None}
 
 
 def clean_goals(goals):
@@ -109,7 +112,11 @@ def handle(raw: bytes):
         if body.get("action") == "snapshot":
             header, lines = clean_header(body.get("header")), clean_lines(body.get("lines"))
             problems = check_balances(header, lines)
-            profile = build(header, lines, clean_goals(body.get("goals")), body.get("language"), problems)
+            ef = body.get("emergency_savings")   # optional: savings the user says they hold, all accounts
+            ef = None if ef in (None, "") else _num(ef, "emergency savings")
+            if ef is not None and ef < 0:
+                raise ValueError("emergency savings can't be negative")
+            profile = build(header, lines, clean_goals(body.get("goals")), body.get("language"), problems, ef)
             return 200, {"profile": profile, "problems": problems}
         raise ValueError("action must be read or snapshot")
     except (ValueError, json.JSONDecodeError) as e:

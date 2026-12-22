@@ -186,6 +186,16 @@ legend::before{content:"";width:14px;height:2px;border-radius:2px;background:var
 .verdict.reject{background:#FDECEA;color:var(--bad)}
 .verdict.escalate{background:var(--warnbg);color:#92400E;border:1px solid var(--warnline)}
 .verdict.skipped{background:var(--bg);color:var(--mut)}
+.verdict.error{background:#FDECEA;color:var(--bad);border:1px dashed #F3C7C2}
+.quality{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;margin:0 0 14px;background:#fff}
+.quality.warn{border-color:var(--warnline);background:var(--warnbg)}.quality.err{border-color:#F3C7C2;background:#FDECEA}
+.qtitle{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qprov{font-size:12px;font-weight:700;color:#92400E}
+.qfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.qfacts span{display:flex;flex-direction:column;gap:2px}.qfacts small{color:var(--mut);font-size:11.5px}.qfacts b{font-variant-numeric:tabular-nums;font-size:14px}
+.qdiff,.qmeta{margin:10px 0 0;font-size:13px}.qmeta{color:var(--mut)}
+.qlist{margin:8px 0 0;padding-left:18px;font-size:13px}.qlist li{margin:3px 0}
+.qnotes{margin-top:8px;font-size:13px}.qnotes summary{cursor:pointer;color:var(--ink);font-weight:600}
+@media (max-width:640px){.qfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .badge.on_track{background:var(--okbg);color:var(--ok)}.badge.late{background:var(--warnbg);color:#92400E}.badge.unreachable{background:#FDECEA;color:var(--bad)}
 .neg{color:var(--bad)}

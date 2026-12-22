@@ -164,18 +164,49 @@ function md(text) {
 }
 
 // "Engine → Explainer → Compliance Guard ✓" line under an answer from /api/ask.
-const VERDICT = {approve: "Approved", reject: "Rejected", escalate: "Referred to an adviser", skipped: "Not run"};
+// The state shown is what actually happened: a guard that errored is "Error", never "Rejected".
+const GSTATE = {passed: ["approve", "Approved"], rejected: ["reject", "Rejected"], escalated: ["escalate", "Referred to an adviser"],
+  error: ["error", "Error: could not check"], not_run: ["skipped", "Not run"]};
+const VERDICT_STATE = {approve: "passed", reject: "rejected", escalate: "escalated", skipped: "not_run"};
 function guardTrace(out) {
   const g = out.guard; if (!g) return "";
-  const f = out.fallback || "";
-  const why = f.startsWith("claude_unavailable") ? "The AI is unavailable right now, so you see fixed wording with the engine's numbers."
-    : f === "guard_rejected" ? "The guard rejected the AI drafts, so you see fixed wording with the engine's numbers."
+  const f = out.fallback || "", st = out.status || {};
+  const gs = st.guard || (f === "guard_error" ? "error" : VERDICT_STATE[g.verdict] || "not_run");
+  const [cls, label] = GSTATE[gs] || GSTATE.not_run;
+  const why = f === "claude_unavailable: not_configured" ? "AI explanations are not set up on this server, so you see FinSight's fixed wording with the engine's numbers."
+    : f.startsWith("claude_unavailable") ? "The AI could not be reached just now, so you see FinSight's fixed wording with the engine's numbers. Try again in a minute."
+    : f === "guard_error" ? "The Compliance Guard could not check the AI's draft, so the draft was not shown. You see FinSight's fixed wording with the engine's numbers."
+    : f === "guard_rejected" ? "The Compliance Guard rejected the AI's drafts, so you see FinSight's fixed wording with the engine's numbers."
     : f === "escalated" ? "This needs a SEBI-registered investment adviser; FinSight only explains your own numbers."
-    : g.verdict === "skipped" ? "Some inputs were missing, so there was nothing to check." : "";
+    : g.verdict === "skipped" && !f ? "Some inputs were missing, so there was nothing to check." : "";
   const drafts = g.drafts ? `Explainer wrote ${g.drafts} draft${g.drafts > 1 ? "s" : ""}` : "No AI draft";
-  return `<p class="trace"><b>Engine</b> calculated → <b>${drafts}</b> → <b>Compliance Guard</b> <span class="verdict ${esc(g.verdict)}">${esc(VERDICT[g.verdict] || g.verdict)}</span></p>`
+  const src = out.source === "engine_template" ? ' <span class="verdict skipped">Fixed wording</span>' : "";
+  return `<p class="trace"><b>Engine</b> calculated → <b>${drafts}</b> → <b>Compliance Guard</b> <span class="verdict ${cls}">${esc(label)}</span>${src}</p>`
     + (why ? `<p class="disclaimer" style="margin-top:4px">${esc(why)}</p>` : "")
-    + (!["approve", "skipped"].includes(g.verdict) && g.reasons?.length ? `<p class="disclaimer" style="margin-top:4px">Guard's reasons: ${esc(g.reasons.join("; "))}</p>` : "");
+    + (gs === "rejected" && g.reasons?.length ? `<p class="disclaimer" style="margin-top:4px">Guard's reasons: ${esc(g.reasons.join("; "))}</p>` : "");
+}
+
+// Statement quality, from the confirmed snapshot (Intake agent). Shown before any number is relied on.
+const QSTATE = {reconciled: ["ok", "Statement checks out"], unreconciled: ["warn", "Statement doesn't add up"],
+  incomplete: ["warn", "Statement may be incomplete"], extraction_error: ["err", "Statement could not be read"]};
+function qualityPanel(p) {
+  const q = p?.quality; if (!q?.status) return "";
+  const [cls, title] = QSTATE[q.status] || ["warn", q.status];
+  const r = n => n == null ? "—" : (n < 0 ? "−" : "") + "₹" + Math.abs(n).toLocaleString("en-IN", {maximumFractionDigits: 2});
+  const facts = [["Opening", q.opening_balance], ["Money in", q.total_credits], ["Money out", q.total_debits], ["Closing", q.closing_balance]]
+    .map(([l, v]) => `<span><small>${l}</small><b>${r(v)}</b></span>`).join("");
+  const meta = [q.transactions != null && `${q.transactions} transactions`, q.added_by_user && `${q.added_by_user} added by you`,
+    q.days && `${q.days} days`, q.pages && `${q.pages} page${q.pages > 1 ? "s" : ""}`, q.unclassified_lines && `${q.unclassified_lines} line${q.unclassified_lines > 1 ? "s" : ""} FinSight had to guess`].filter(Boolean).join(" · ");
+  const issues = (q.issues || []).map(i => `<li>${esc(i)}</li>`).join("");
+  const notes = (p.notes || []).map(i => `<li>${esc(i)}</li>`).join("");
+  return `<div class="quality ${cls}" role="status"><p class="qtitle"><span class="verdict ${cls === "ok" ? "approve" : cls === "err" ? "reject" : "escalate"}">${esc(title)}</span>`
+    + (q.provisional ? ' <span class="qprov">Numbers are provisional</span>' : "") + `</p>`
+    + `<div class="qfacts">${facts}</div>`
+    + (q.difference ? `<p class="qdiff">Opening + money in − money out should equal the closing balance; it is off by <b>${r(q.difference)}</b>.</p>` : "")
+    + (meta ? `<p class="qmeta">${esc(meta)}</p>` : "")
+    + (issues ? `<ul class="qlist">${issues}</ul>` : "")
+    + (notes ? `<details class="qnotes"><summary>How these numbers were worked out</summary><ul class="qlist">${notes}</ul></details>` : "")
+    + `</div>`;
 }
 
 // Motion on/off (Settings in My Profile). The system's "reduce motion" setting always wins in CSS.
@@ -343,7 +374,7 @@ function translate1(el, a) {   // an attribute the page changed after load
 if (lang() === "hi") { document.documentElement.classList.add("i18n-wait"); setTimeout(() => document.documentElement.classList.remove("i18n-wait"), 2000); }
 
 window.FS = {user, mode, signInWithGoogle, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
-  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, esc, motionOn, setMotion, LOGO, lang, setLang, tr: t => (lang() === "hi" && HI && tr(t)) || t};
+  goalEditor, goalIdeas, ym, goalProblem, md, guardTrace, qualityPanel, esc, motionOn, setMotion, LOGO, lang, setLang, tr: t => (lang() === "hi" && HI && tr(t)) || t};
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawShell(side);
 applyLang();

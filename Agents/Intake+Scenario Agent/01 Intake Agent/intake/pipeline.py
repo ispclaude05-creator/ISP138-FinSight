@@ -1,8 +1,12 @@
 """Statement PDF -> draft snapshot for the user to check (step 2 of the wireframe)."""
+import io
+
 import anthropic
+import pypdf
 
 from . import reader_claude
-from .categorize import categorize
+from . import quality
+from .categorize import categorize, one_off_question
 from .config import LABELS
 from .reconcile import compare_headers, reconcile
 from .reader_text import check_balances, open_pdf, parse
@@ -49,13 +53,23 @@ def draft(pdf: bytes, password=None, ocr_text=None, use_claude=True, client=None
         q = categorize(line)
         if q:
             questions.append({"line": i, **q})
+        if q := one_off_question(line):
+            questions.append({"line": i, **q})
+    questions += quality.questions(header, lines)   # misread amounts, swapped signs, rows read twice
 
     problems = check_balances(header, lines)
+    try:
+        pages = len(pypdf.PdfReader(io.BytesIO(data)).pages)
+    except Exception:   # page count is informative only
+        pages = None
+    q = quality.assess(header, lines, pages)
     for l in lines:
         l.pop("claude", None)
         l.pop("source", None)
     return {
         "readers": {"source": source, "claude": b is not None, "mode": mode},
+        "state": "awaiting_confirmation",   # nothing is used for planning until the user confirms
+        "quality": q,
         "header": header,
         "lines": lines,
         "questions": questions,

@@ -46,13 +46,23 @@ def clean_profile(d):
     sip_status = g("sip", "status") or "none"
     if sip_status not in ("active", "paused", "none"):
         raise ValueError("sip.status must be active, paused or none")
-    flags = [f for f in (g("flags") or []) if f in ("balance_mismatch",)]
+    flags = [f for f in (g("flags") or []) if f in FLAGS]
+    status = g("quality", "status")
+    status = status if status in QUALITY else None
+    quality = {"status": status, "difference": _signed(g("quality", "difference"), "difference"),
+               "issues": _texts(g("quality", "issues"), 6, 300)} if status else None
+    ef = g("emergency_fund", "amount")
     return {
         "case_id": str(g("case_id") or "custom")[:20],
         "period": {"end": _ym(g("period", "end"), "period.end")},
         "flags": flags,
-        "reconciles": not flags,
-        "balances": {"closing": _num(g("balances", "closing"), "bank balance")},
+        # a typed-in profile has no statement to check; an uploaded one carries the intake's quality status
+        "reconciles": (status == "reconciled") if status else "balance_mismatch" not in flags,
+        "quality": quality,
+        "notes": _texts(g("notes"), 8, 200),
+        "balances": {"closing": _num(g("balances", "closing"), "bank balance"),
+                     "overdrawn_by": _num(g("balances", "overdrawn_by"), "overdraft")},
+        "emergency_fund": {"amount": None if ef in (None, "") else _num(ef, "emergency savings")},
         "income": {"salary_monthly": _num(g("income", "salary_monthly"), "salary"),
                    "other_income_monthly": _num(g("income", "other_income_monthly"), "other income")},
         "fixed": {"rent_monthly": _num(g("fixed", "rent_monthly"), "rent"),
@@ -67,6 +77,22 @@ def clean_profile(d):
                    "target_date": _ym(x.get("target_date"), "goal date")} for x in goals if isinstance(x, dict)],
         "language": "hi" if g("language") == "hi" else "en",
     }
+
+
+FLAGS = ("balance_mismatch", "negative_balance", "statement_incomplete", "credit_card_statement", "currency_not_inr")
+QUALITY = ("reconciled", "unreconciled", "incomplete", "extraction_error")
+
+
+def _signed(v, name):
+    if v in (None, ""):
+        return None
+    x = _num(abs(v) if isinstance(v, (int, float)) else v, name)
+    return -x if isinstance(v, (int, float)) and v < 0 else x
+
+
+def _texts(v, n, limit):
+    """Short notes shown back to the same user; anything else is dropped."""
+    return [t.strip()[:limit] for t in (v if isinstance(v, list) else [])[:n] if isinstance(t, str) and t.strip()]
 
 
 def _dig(d, keys):
@@ -108,7 +134,7 @@ def handle(raw: bytes, explain=None):
                 question = sarvam.to_english(question)
             try:
                 return 200, {**agent.understand(profile, question), "reader": "claude", "defaults": DEFAULTS}
-            except (agent.anthropic.APIError, TypeError):  # no AI: the built-in rules still read the question
+            except (agent.anthropic.APIError, RuntimeError):  # no AI (or not configured): the rules read it
                 return 200, {**reader.read(question), "reader": "rules", "defaults": DEFAULTS}
         if body.get("action") == "run":
             qtype = body.get("question_type")
@@ -119,5 +145,5 @@ def handle(raw: bytes, explain=None):
         raise ValueError("action must be understand or run")
     except (ValueError, json.JSONDecodeError) as e:
         return 400, {"error": str(e)}
-    except (agent.anthropic.APIError, TypeError) as e:  # TypeError: no API key configured
-        return 503, {"error": "claude_unavailable", "detail": type(e).__name__}
+    except (agent.anthropic.APIError, RuntimeError) as e:
+        return 503, {"error": "claude_unavailable", "detail": agent.unavailable(e)}

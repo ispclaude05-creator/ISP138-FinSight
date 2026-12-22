@@ -41,6 +41,7 @@
 .line strong{font:700 15px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .line.head{background:rgba(234,243,249,.6);border-top:0;padding:9px 16px}
 .line.head span,.line.head small,.line.head strong{font:700 12px Figtree,sans-serif;color:var(--mut)}
+.efsaved{display:block;margin:14px 0 4px;font-size:13px;font-weight:600}.efsaved input{margin-top:6px}
 .group-h{background:var(--n50);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);font-weight:800;padding:7px 16px;border-top:1px solid var(--line2)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
 .tools input,.tools select{margin:0;width:auto;flex:1;min-width:150px;padding:8px 11px}
@@ -165,7 +166,10 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
     <section class="card" aria-labelledby="s2">
       <h2 id="s2">Check your snapshot</h2>
       <p class="hint">Nothing is calculated until you confirm. Monthly amounts are averages over <span id="months">the statement period</span>.</p>
+      <div id="quality" aria-live="polite"></div>
       <div class="snap" id="snap" aria-live="polite"></div>
+      <label class="efsaved">Emergency savings you already hold, in any account (optional, ₹)
+        <input id="efSaved" inputmode="decimal" placeholder="Leave blank to use this statement's closing balance"></label>
       <h3>Every transaction</h3>
       <p class="hint">Tap the pen to fix an amount or a category, or add a line the statement doesn't show (cash spends, rent paid from another account). The snapshot updates as you go.</p>
       <div class="tools"><input id="find" type="search" placeholder="Search lines…" aria-label="Search lines">
@@ -206,8 +210,9 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", "fuel", "bills_utilities", "subscriptions", "health", "education", "cash_withdrawal", "other"];
-const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund"];
+const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", "fuel", "bills_utilities", "subscriptions", "health", "education", "cash_withdrawal", "bank_charges", "other"];
+const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund", "transfer"];
+const BOTH = ["transfer"];   // own-account moves and loan credits: money in or out
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/";
 const TESSERACT = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
 let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, amounts = {}, names = {}, custom = [], added = [], editing = false, profile = null, timer = null;
@@ -290,8 +295,7 @@ function showDraft(d) {
   draft = d; answers = {}; edits = {}; amounts = {}; names = {}; custom = []; added = []; $("#addForm").hidden = true; $("#find").value = ""; setEditing(false);
   d.questions.forEach((q, i) => answers[i] = q.default);
   const n = d.lines.length;
-  $("#problems").innerHTML = (d.problems.length ? `<p class="note warn">⚠ The balances don't add up (${esc(d.problems.join("; "))}). A page may be missing or edited, so the numbers may be incomplete.</p>` : "")
-    + (d.header.statement_type === "credit_card" ? `<p class="note warn">This is a credit card statement: it shows spending but not your salary. Upload your bank account statement for a full picture.</p>` : "")
+  $("#problems").innerHTML = (d.header.statement_type === "credit_card" ? `<p class="note warn">This is a credit card statement: it shows spending but not your salary. Upload your bank account statement for a full picture.</p>` : "")
     + (cur() !== "INR" ? `<p class="note warn">This statement is in ${esc(cur())}. FinSight's planning works in rupees, so treat the what-if numbers as ${esc(cur())}.</p>` : "")
     + (!n ? `<p class="note warn">No transactions were found on this statement.</p>` : "");
   renderQuestions(); renderTxns(); refresh();
@@ -303,10 +307,10 @@ function renderQuestions() {
   $("#ask").hidden = !qs.length;
   $("#askTitle").textContent = qs.length === 1 ? "1 line needs you." : `${qs.length} things need you.`;
   $("#questions").innerHTML = qs.map((q, i) => {
-    const opts = q.options || ORDER.filter(c => (lineOf(q)?.amount > 0) === ["salary", "other_income", "refund"].includes(c)).map(c => ({label: draft.labels[c], value: c}));
-    const extra = q.kind === "category" && lineOf(q) ? `“${esc(lineOf(q).description)} · ${money(lineOf(q).amount)}” — ` : "";
+    const opts = q.options || catsFor(lineOf(q)?.amount).map(c => ({label: draft.labels[c], value: c}));
+    const l = lineOf(q), extra = l ? `“${esc(fdate(l.date))} · ${esc(l.description)} · ${money(l.amount)}” — ` : "";
     return `<div class="q"><p>${extra}${esc(q.text)}</p><div class="opts" data-q="${i}">` + opts.map(o =>
-      `<button type="button" data-v="${esc(o.value)}" aria-pressed="${answers[i] === o.value}">${esc(o.label)}${o.value === q.default ? ' <span class="def">(used if you skip)</span>' : ""}</button>`).join("") + "</div></div>";
+      `<button type="button" data-v="${esc(o.value)}" aria-pressed="${String(answers[i]) === String(o.value)}">${esc(o.label)}${String(o.value) === String(q.default) ? ' <span class="def">(used if you skip)</span>' : ""}</button>`).join("") + "</div></div>";
   }).join("");
 }
 const lineOf = q => q.line !== undefined ? draft.lines[q.line] : null;
@@ -315,25 +319,33 @@ $("#questions").onclick = e => {
   const b = e.target.closest("button[data-v]"); if (!b) return;
   const i = +b.parentElement.dataset.q; answers[i] = b.dataset.v;
   const q = draft.questions[i]; if (q.kind === "category") delete edits[q.line];
+  if (q.kind === "amount") { answers[i] = Number(b.dataset.v); delete amounts[draft.lines[q.line].id]; }
   renderQuestions(); renderTxns(); refresh();
 };
 
 function finalLines() {   // the user's answers applied; unanswered questions keep their default
-  const cat = {};
-  draft.questions.forEach((q, i) => { if (q.kind === "category") cat[q.line] = answers[i]; });
-  const out = draft.lines.map(l => ({id: l.id, status: l.status, date: l.date, description: l.description, amount: amounts[l.id] ?? l.amount,
-    balance: l.balance ?? null, category: edits[l.id] || cat[l.id] || l.category, label: names[l.id] || null}));
+  const cat = {}, amt = {}, oneOff = {}, drop = new Set();
+  draft.questions.forEach((q, i) => {   // the user's answer, or the default (which never changes what was read)
+    if (q.kind === "category") cat[q.line] = answers[i];
+    if (q.kind === "amount") amt[q.line] = answers[i];
+    if (q.kind === "one_off") oneOff[q.line] = answers[i] === "one_off";
+    if (q.kind === "duplicate" && answers[i] === "remove") drop.add(q.line);
+  });
+  const out = draft.lines.filter(l => !drop.has(l.id)).map(l => ({id: l.id, status: l.status, date: l.date, description: l.description,
+    amount: amounts[l.id] ?? amt[l.id] ?? l.amount, balance: l.balance ?? null, category: edits[l.id] || cat[l.id] || l.category,
+    basis: edits[l.id] || cat[l.id] !== undefined ? "user" : l.basis, one_off: !!oneOff[l.id], label: names[l.id] || null}));
   for (const l of added) out.push({...l, status: "manual", balance: null, manual: true});   // lines you added
   return out;   // statement order: the running-balance check depends on it
 }
 
 function finalHeader() {
   const h = {...draft.header};
+  if (draft.quality?.pages) h.pages = draft.quality.pages;   // page count, for the statement-quality panel
   return h;
 }
 
-const IN_CATS = ["salary", "other_income", "refund"];
-const catsFor = amount => ORDER.filter(c => (amount > 0) === IN_CATS.includes(c));
+const IN_CATS = ["salary", "other_income", "refund"];   // money-in categories (transfer can be either way)
+const catsFor = amount => ORDER.filter(c => BOTH.includes(c) || (amount > 0) === IN_CATS.includes(c));
 const fdate = d => String(d).split("-").reverse().join("-");   // 2026-10-05 -> 05-10-2026
 const labelOf = l => l.label || draft.labels[l.category];
 const lineById = id => finalLines().find(l => l.id === id);
@@ -491,16 +503,22 @@ function renderSnap() {
   if (p.fixed.credit_card_bill_monthly) h += row(L.credit_card_bill, "Fixed cost · monthly", p.fixed.credit_card_bill_monthly);
   h += `<div class="group-h">Day-to-day spending · ${money(p.spending.monthly_total)} per month</div>`;
   h += SPEND.filter(c => p.spending.by_category[c]).map(c => row(L[c], "Spending · monthly average", p.spending.by_category[c])).join("") || row("No spending found", "", 0);
-  h += '<div class="group-h">Balance</div>' + row("Bank balance at the end", p.flags.includes("credit_card_statement") ? "Not shown on a card statement" : `on ${p.period.end}`, p.balances.closing);
+  const cb = p.balances.closing_actual ?? p.balances.closing;
+  h += '<div class="group-h">Balance</div>' + row("Bank balance at the end", p.flags.includes("credit_card_statement") ? "Not shown on a card statement" : cb < 0 ? `Overdrawn on ${p.period.last_day || p.period.end}` : `on ${p.period.last_day || p.period.end}`, cb);
+  if (p.one_off?.lines) h += row("One-off items (left out)", `${p.one_off.lines} line${p.one_off.lines > 1 ? "s" : ""} you marked one-off`, p.one_off.spending_total - p.one_off.income_total);
   $("#snap").innerHTML = h;
+  $("#quality").innerHTML = FS.qualityPanel(p);
+  if (p.period.method && p.period.method !== "calendar_months") $("#months").textContent = `${p.period.days} days (${m} months)`;
 }
 
 $("#confirm").onclick = async () => {
   clearTimeout(timer);
   try {
     const acct = await FS.load().catch(() => null);   // signed in: use the goals and language from account setup
+    const efText = $("#efSaved").value.trim().replace(/[,₹\s]/g, ""), ef = efText === "" ? null : Number(efText);
+    if (ef !== null && !(Number.isFinite(ef) && ef >= 0)) { $("#efSaved").focus(); return fail("Emergency savings must be an amount in ₹, like 50000.", "#err2"); }
     const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l),
-      ...(acct?.goals?.length ? {goals: acct.goals} : {}), language: FS.lang()});
+      ...(acct?.goals?.length ? {goals: acct.goals} : {}), language: FS.lang(), ...(ef !== null ? {emergency_savings: ef} : {})});
     sessionStorage.setItem("fs_upload_profile", JSON.stringify(out.profile));
     if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement
     draft = null; pdfB64 = "";

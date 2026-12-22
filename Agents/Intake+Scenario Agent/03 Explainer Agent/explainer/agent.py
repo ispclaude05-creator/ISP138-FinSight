@@ -3,7 +3,7 @@ It cannot compute: every number must be copied from the engine result. Its outpu
 until the Compliance Guard approves it."""
 import json
 
-import anthropic
+from scenario import agent as scenario_agent
 
 from . import config as C
 
@@ -17,14 +17,23 @@ Write under 180 words in the language you are told (en = English; hi = Hindi in 
    grouping (₹1,23,456). No lakh/crore conversions, no new totals, no percentages you worked out.
 3. Assumptions: one line with the engine's assumptions and notes.
 4. Next step: one practical, general step.
-If the engine result has data_warning, start with a line beginning "⚠" saying the statement looks incomplete.
+If the engine result has data_warning, start with a line beginning "⚠" saying the statement doesn't reconcile
+and the numbers are provisional.
+
+Use the engine's structured fields rather than piecing figures together:
+- breakdown: income, rent_and_emis, left_after_obligations, spending, surplus, shortfall, largest. Explain a
+  shortfall as "income − fixed payments − spending" using exactly these figures.
+- change: what a what-if changed (before/after/difference). If change.is_what_if is false (safe_to_spend),
+  nothing changed: never write "after the change". extra.why_zero says why safe-to-spend is zero.
+- emergency_fund.current_source: "statement_balance" means it is this statement's closing balance, not
+  confirmed savings; say so. overdrawn_by: the account is below zero by this much; say it plainly.
 
 Education only. Never name, rank or suggest a fund, stock, policy, bank, loan or provider, never tell the user to
 buy, sell, redeem or switch anything, and never promise returns. Your draft is checked by a Compliance Guard."""
 
 
 def client():
-    return anthropic.Anthropic(max_retries=2, timeout=120)
+    return scenario_agent.client(timeout=120)   # raises NotConfigured when there is no API key
 
 
 def first_message(profile, question, engine):

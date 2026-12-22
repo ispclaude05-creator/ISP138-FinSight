@@ -57,7 +57,10 @@ def test_model_escalation_and_unavailable():
     out = explain_checked(P, "Can I send 5000 more home?", E, Fake([GOOD], [{"verdict": "escalate", "reasons": ["needs adviser"]}]))
     assert out["fallback"] == "escalated" and "SEBI-registered" in out["answer"]
     out = explain_checked(P, "Can I send 5000 more home?", E, Fake([GOOD], [{"bad": "json"}]))   # guard broke: fail closed
-    assert out["fallback"] == "guard_rejected" and out["answer"] != GOOD
+    # changed (audit 2026-12, bug 8): a guard that errors is reported as an error, not as a rejection of the draft
+    assert out["fallback"] == "guard_error" and out["answer"] != GOOD
+    assert out["status"] == {"explainer": "drafted", "guard": "error"} and out["source"] == "engine_template"
+    assert out["diagnostics"] == {"guard_error": "KeyError"}
 
 
 def test_no_api_key(monkeypatch):

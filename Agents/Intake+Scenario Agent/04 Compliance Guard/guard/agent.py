@@ -1,6 +1,7 @@
 """Compliance Guard: approve, reject or escalate a draft. It never rewrites it (ADR-0009).
 Deterministic rules first, then a model judgement on whether the draft reads as advice. Fails closed."""
 import json
+import os
 
 import anthropic
 
@@ -28,6 +29,8 @@ General steps ("build an emergency fund first", "keep EMIs below half of income"
 
 
 def _client():
+    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+        raise RuntimeError("not_configured")
     return anthropic.Anthropic(max_retries=2, timeout=90)
 
 
@@ -55,8 +58,9 @@ def review(draft, engine, profile, question, lang, client=None):
     try:
         return {**judge(draft, engine, question, lang, client or _client()), "checked_by": "rules+model"}
     except (anthropic.APIError, RuntimeError, TypeError, ValueError, KeyError) as e:  # fail closed
+        # fail closed, but say so: an error is not a rejection of the draft's content
         return {"verdict": "reject", "reasons": [f"guard unavailable ({type(e).__name__})"], "checked_by": "rules",
-                "unavailable": True}
+                "unavailable": True, "error": type(e).__name__}
 
 
 def check_question(question, lang="en"):

@@ -1,7 +1,11 @@
 """Deterministic scenario engine: all the maths, no AI. Same inputs, same numbers, every time."""
 from . import config as C
 
-QUESTION_TYPES = ["family_increase", "home_loan", "job_switch", "restart_sip", "pause_sip_for_ef", "safe_to_spend"]
+QUESTION_TYPES = ["family_increase", "home_loan", "job_switch", "restart_sip", "pause_sip_for_ef", "safe_to_spend",
+                  "goal_plan"]
+# goal_plan modes: required (monthly saving to reach a goal by a date), projection (saved by a date),
+# extra (effect of saving more each month), missed (effect of skipping months), feasibility (all goals together)
+GOAL_MODES = ["required", "projection", "extra", "missed", "feasibility"]
 
 
 def _mi(ym):  # "2027-11" -> month index
@@ -23,9 +27,9 @@ def loan_for_emi(emi, rate_pct, years):
     return emi * ((1 + r) ** n - 1) / (r * (1 + r) ** n)
 
 
-def months_to_reach(saved, target, monthly):
-    """Months of saving `monthly` (growing at GOAL_RETURN_PCT) to turn `saved` into `target`; None if never."""
-    r = C.GOAL_RETURN_PCT / 1200
+def months_to_reach(saved, target, monthly, rate_pct=C.GOAL_RETURN_PCT):
+    """Months of saving `monthly` (growing at rate_pct a year) to turn `saved` into `target`; None if never."""
+    r = rate_pct / 1200
     for t in range(C.MAX_MONTHS + 1):
         if saved >= target:
             return t
@@ -155,23 +159,36 @@ def _side(p, phases):
     return side
 
 
+def periods_until(p, ym):
+    """Monthly contributions from the plan start (the month after the statement) up to and including `ym`."""
+    return _mi(ym) - (_mi(p["period"]["end"]) + 1) + 1
+
+
+def monthly_needed(target, saved, n, rate_pct=0.0):
+    """Equal monthly contribution, paid at the end of each of n months, that turns `saved` into `target`.
+    With rate_pct 0 this is (target - saved) / n. n <= 0: the whole gap is due now."""
+    r = rate_pct / 1200
+    need = target - saved * (1 + r) ** max(n, 0)
+    if need <= 0:
+        return 0.0
+    if n <= 0:
+        return need
+    return need / n if r == 0 else need * r / ((1 + r) ** n - 1)
+
+
 def required_monthly_saving(p):
     """Sum of what each goal needs per month, from now, to be reached exactly on its target date."""
-    r = C.GOAL_RETURN_PCT / 1200
-    start = _mi(p["period"]["end"]) + 1
     total = 0.0
     for g in p["goals"]:
-        n = _mi(g["target_date"]) - start + 1
+        n = periods_until(p, g["target_date"])
         pv = ef_start(p)[0] if _is_ef(g) else 0.0
-        need = g["target_amount"] - pv * (1 + r) ** max(n, 0)
-        if need <= 0:
-            continue
-        total += need if n <= 0 else need * r / ((1 + r) ** n - 1)
+        total += monthly_needed(g["target_amount"], pv, n, C.GOAL_RETURN_PCT)
     return total
 
 
 def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
-                 rate_pct=None, years=None, start_in_months=None):
+                 rate_pct=None, years=None, start_in_months=None, **goal):
+    """goal: goal_plan inputs (see goal_plan)."""
     if question_type not in QUESTION_TYPES:
         return {"error": "unknown_question_type", "allowed": QUESTION_TYPES}
     base = monthly_budget(p)
@@ -248,6 +265,17 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
                  "months_to_emergency_fund_with_sip": months_to_reach(start, target, base["surplus"]),
                  "months_to_emergency_fund_without_sip": months_to_reach(start, target, phases[0][1]["surplus"])}
 
+    elif question_type == "goal_plan":
+        plan = goal_plan(p, base, **goal)
+        if "error" in plan:
+            return plan
+        params = {k: v for k, v in goal.items() if v is not None}
+        extra = {"goal_plan": plan}
+        notes += plan.pop("notes")
+        phases = [(0, base)]   # a goal plan changes no money flow; the budget is the same on both sides
+        if plan.get("returns_pct"):
+            assumptions["goal_plan_return_pct"] = plan["returns_pct"]
+
     elif question_type == "safe_to_spend":
         need = required_monthly_saving(p)
         fixed = base["rent"] + base["emis"] + base["family"] + base["credit_card_bill"] + base["sip"]
@@ -297,6 +325,7 @@ CHANGE_LABEL = {
     "family_increase": "Send more money to family each month", "home_loan": "Take a home loan",
     "job_switch": "Switch jobs / move city", "restart_sip": "Restart the SIP",
     "pause_sip_for_ef": "Pause the SIP to build the emergency fund", "safe_to_spend": "How much can be spent safely",
+    "goal_plan": "Plan a goal",
 }
 _FIELDS = ("income", "rent", "emis", "family", "credit_card_bill", "spending", "sip")
 
@@ -308,7 +337,7 @@ def _change(p, qtype, params, base, after, phases):
                for k in _FIELDS if round(base[k]) != round(after[k])]
     return {
         "name": qtype, "label": CHANGE_LABEL[qtype], "simulation": True,
-        "is_what_if": qtype != "safe_to_spend",
+        "is_what_if": qtype not in ("safe_to_spend", "goal_plan"),
         "inputs": params, "changed": changed,
         "surplus_before": round(base["surplus"]), "surplus_after": round(after["surplus"]),
         "difference": round(after["surplus"] - base["surplus"]),
@@ -316,3 +345,216 @@ def _change(p, qtype, params, base, after, phases):
         "snapshot": {"period_end": p["period"]["end"], "source": p.get("case_id") or "custom",
                      "quality": (p.get("quality") or {}).get("status")},
     }
+
+
+# ---------- goal planning (question_type goal_plan) ----------
+# Everything a goal question needs, computed from the confirmed profile plus the user's proposed changes.
+# Proposed values are labelled as such and never written back to the profile. Returns are ignored unless the
+# user asks for them (with_returns), and then use GOAL_RETURN_PCT, the engine's one return assumption.
+
+def _goal_saved(p, g):
+    """(amount, source) saved towards this goal. Only what the user confirmed: the bank balance is not assumed
+    to belong to a goal. The emergency fund keeps its existing rule (ef_start)."""
+    if g.get("saved_amount") is not None:
+        return float(g["saved_amount"]), "confirmed"
+    if _is_ef(g):
+        return ef_start(p)
+    return None, None
+
+
+def _goal_contribution(p, g):
+    """(amount, source) already put towards this goal each month, if known."""
+    if g.get("monthly_contribution") is not None:
+        return float(g["monthly_contribution"]), "confirmed"
+    if g.get("sip_linked") and p["sip"]["status"] == "active":
+        return float(p["sip"]["monthly"]), "sip"
+    return None, None
+
+
+def _project(saved, monthly, n, r):
+    for _ in range(max(n, 0)):
+        saved = saved * (1 + r) + monthly
+    return saved
+
+
+def _reach_month(p, n):
+    return None if n is None else _ym(_mi(p["period"]["end"]) + max(n, 0))   # n months after the statement
+
+
+def goal_plan(p, base, goal=None, mode=None, target_amount=None, deadline=None, shift_months=None,
+              saved=None, contribution=None, contribution_per="month", extra_contribution=None,
+              missed_months=None, with_returns=False):
+    """goal: the name of a confirmed goal (already matched by the caller), or None with target_amount for a new
+    target. deadline 'YYYY-MM' or shift_months (e.g. -6 = six months earlier than the saved date) propose a date.
+    saved / contribution: values the user stated now, used for this calculation only."""
+    mode = mode or "required"
+    if mode not in GOAL_MODES:
+        return {"error": "unknown_goal_mode", "allowed": GOAL_MODES}
+    rate = C.GOAL_RETURN_PCT if with_returns else 0.0
+    r = rate / 1200
+    if mode == "feasibility":
+        return _all_goals(p, base, rate)
+
+    g = next((x for x in p["goals"] if x["name"] == goal), None) if goal else None
+    if goal and not g:
+        return {"error": "missing_info", "missing": ["goal"], "goals": [x["name"] for x in p["goals"]]}
+    if not g and not target_amount:
+        return {"error": "missing_info", "missing": ["goal"], "goals": [x["name"] for x in p["goals"]]}
+
+    notes, proposed = [], []
+    target = float(target_amount) if target_amount else float(g["target_amount"])
+    if g and target_amount and round(target) != round(g["target_amount"]):
+        proposed.append("target_amount")
+    saved_deadline = g["target_date"] if g else None
+    if deadline:
+        use_date = deadline
+    elif shift_months and saved_deadline:
+        use_date = _ym(_mi(saved_deadline) + int(shift_months))
+    elif shift_months:
+        return {"error": "missing_info", "missing": ["deadline"]}
+    else:
+        use_date = saved_deadline
+    if use_date and use_date != saved_deadline:
+        proposed.append("deadline")
+    if mode == "required" and not use_date:
+        return {"error": "missing_info", "missing": ["deadline"]}
+
+    if saved is not None:
+        have, have_src = float(saved), "stated_now"
+    else:
+        have, have_src = _goal_saved(p, g) if g else (None, None)
+    if have is None:
+        return {"error": "missing_info", "missing": ["saved"], "goal": goal,
+                "note": "How much is already saved towards this goal is not on record."}
+    have = max(have, 0.0)
+
+    per_month = None
+    if contribution is not None:
+        per_month = float(contribution) / (12 if contribution_per == "year" else 1)
+        cur, cur_src = per_month, "stated_now"
+        proposed.append("contribution")
+    else:
+        cur, cur_src = _goal_contribution(p, g) if g else (None, None)
+    sip_in_goal = cur if cur_src == "sip" else 0.0
+    capacity = base["surplus"] + sip_in_goal     # an SIP that already funds this goal is part of what it can get
+
+    others = [x for x in p["goals"] if not g or x["name"] != g["name"]]
+    other_need, unknown = 0.0, []
+    for x in others:
+        s, _ = _goal_saved(p, x)
+        if s is None:
+            unknown.append(x["name"])
+            s = 0.0
+        other_need += monthly_needed(x["target_amount"], s, periods_until(p, x["target_date"]), rate)
+    if unknown:
+        notes.append("Other goals with no saved amount on record are counted as starting from nothing: "
+                     + ", ".join(unknown) + ".")
+
+    remaining = max(target - have, 0.0)
+    n = periods_until(p, use_date) if use_date else None
+    out = {
+        "mode": mode, "goal": g["name"] if g else None, "new_target": g is None,
+        "target_amount": round(target), "saved_target_amount": round(g["target_amount"]) if g else None,
+        "saved": round(have), "saved_source": have_src,
+        "remaining": round(remaining),
+        "saved_deadline": saved_deadline, "deadline": use_date,
+        "hypothetical": bool(proposed) or g is None, "proposed": proposed,
+        "first_contribution_month": _ym(_mi(p["period"]["end"]) + 1),
+        "periods": n, "frequency": "monthly", "returns_pct": rate,
+        "current_contribution": None if cur is None else round(cur), "current_contribution_source": cur_src,
+        "available_monthly": round(capacity), "other_goals_monthly": round(other_need),
+        "other_goals_unknown_saved": unknown,
+    }
+
+    def fit(req):
+        if req <= 0:
+            return "funded" if remaining <= 0 else "fits"
+        if capacity <= 0:
+            return "does_not_fit"
+        if req <= capacity - other_need:
+            return "fits"
+        return "fits_alone" if req <= capacity else "does_not_fit"
+
+    if remaining <= 0:
+        out.update(status="funded", required_monthly=0)
+        return {**out, "notes": notes}
+    if n is not None and n <= 0 and mode in ("required", "projection", "missed"):
+        out.update(status="deadline_passed", required_monthly=None)
+        notes.append("The deadline is not after the statement month; choose a later month.")
+        return {**out, "notes": notes}
+
+    if mode == "required":
+        req = monthly_needed(target, have, n, rate)
+        out.update(required_monthly=round(req), status=fit(req))
+        if "deadline" in proposed and saved_deadline and periods_until(p, saved_deadline) > 0:
+            out["required_monthly_at_saved_deadline"] = round(monthly_needed(target, have, periods_until(p, saved_deadline), rate))
+        if out["status"] in ("does_not_fit", "fits_alone"):
+            m = months_to_reach(have, target, capacity, rate) if capacity > 0 else None   # all of the surplus to this goal
+            out["earliest_month"] = _reach_month(p, m)
+            out["shortfall_monthly"] = round(max(req - capacity, 0))
+    elif mode == "projection":
+        c = cur
+        if c is None:
+            return {"error": "missing_info", "missing": ["contribution"], "goal": out["goal"]}
+        value = _project(have, c, n, r)
+        out.update(contribution_used=round(c), projected=round(value), reaches_target=value >= target - 0.5,
+                   short_by=round(max(target - value, 0)))
+        out["status"] = "fits" if out["reaches_target"] else "short"
+    elif mode in ("extra", "missed"):
+        c = cur
+        if c is None:
+            return {"error": "missing_info", "missing": ["contribution"], "goal": out["goal"]}
+        before = months_to_reach(have, target, c, rate) if c > 0 else None
+        out.update(contribution_used=round(c), reach_month_now=_reach_month(p, before))
+        if mode == "extra":
+            if not extra_contribution:
+                return {"error": "missing_info", "missing": ["extra_contribution"], "goal": out["goal"]}
+            c2 = c + float(extra_contribution)
+            after = months_to_reach(have, target, c2, rate)
+            out.update(extra_contribution=round(float(extra_contribution)), new_contribution=round(c2),
+                       reach_month_after=_reach_month(p, after),
+                       months_sooner=None if before is None or after is None else before - after,
+                       status=fit(c2) if c2 <= capacity else "does_not_fit")
+            if c2 > capacity:
+                notes.append("The higher contribution is more than this month's surplus allows.")
+        else:
+            m = int(missed_months or 0)
+            if m <= 0:
+                return {"error": "missing_info", "missing": ["missed_months"], "goal": out["goal"]}
+            out["missed_months"] = m
+            after = None if before is None else before + m
+            out["reach_month_after"] = _reach_month(p, after)
+            if n is not None:
+                at_deadline = _project(have, c, n - m, r) if n > m else have
+                left = n - m
+                out.update(at_deadline_normal=round(_project(have, c, n, r)), at_deadline_after_miss=round(at_deadline),
+                           short_by_at_deadline=round(max(target - at_deadline, 0)), periods_left=max(left, 0),
+                           catch_up_monthly=round(monthly_needed(target, have, left, rate)) if left > 0 else None)
+            out["status"] = ("short" if out.get("short_by_at_deadline") else "fits")
+    return {**out, "notes": notes}
+
+
+def _all_goals(p, base, rate):
+    """Can the current surplus fund every goal by its saved date?"""
+    rows, total, unknown = [], 0.0, []
+    for g in sorted(p["goals"], key=lambda x: x["target_date"]):
+        s, src = _goal_saved(p, g)
+        if s is None:
+            unknown.append(g["name"])
+            s = 0.0
+        n = periods_until(p, g["target_date"])
+        need = monthly_needed(g["target_amount"], s, n, rate)
+        total += need
+        rows.append({"goal": g["name"], "target_amount": round(g["target_amount"]), "deadline": g["target_date"],
+                     "saved": round(s), "saved_source": src or "not_on_record", "periods": n,
+                     "required_monthly": round(need), "deadline_passed": n <= 0 and need > 0})
+    surplus = base["surplus"] + (p["sip"]["monthly"] if any(g.get("sip_linked") for g in p["goals"])
+                                 and p["sip"]["status"] == "active" else 0)
+    notes = []
+    if unknown:
+        notes.append("Goals with no saved amount on record are counted as starting from nothing: "
+                     + ", ".join(unknown) + ".")
+    return {"mode": "feasibility", "goals": rows, "required_monthly_total": round(total),
+            "available_monthly": round(surplus), "gap_monthly": round(total - surplus),
+            "status": "fits" if total <= surplus else "does_not_fit", "hypothetical": False,
+            "returns_pct": rate, "other_goals_unknown_saved": unknown, "notes": notes}

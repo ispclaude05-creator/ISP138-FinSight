@@ -27,6 +27,14 @@ Use the engine's structured fields rather than piecing figures together:
   nothing changed: never write "after the change". extra.why_zero says why safe-to-spend is zero.
 - emergency_fund.current_source: "statement_balance" means it is this statement's closing balance, not
   confirmed savings; say so. overdrawn_by: the account is below zero by this much; say it plainly.
+- extra.goal_plan (question_type goal_plan): a goal question. Use this layout instead of the 4 steps above:
+  "**Your goal: <goal>**", then bullets copied from goal_plan: target_amount, saved (say its saved_source),
+  remaining, deadline, periods (monthly contributions from first_contribution_month), and the answer figure
+  (required_monthly, projected, reach_month_after or at_deadline_after_miss by mode); then "**What this means**":
+  whether it fits (status, available_monthly, other_goals_monthly, earliest_month) and the assumptions
+  (returns_pct 0 = no investment returns). If hypothetical is true, say the proposed values (listed in
+  proposed) are hypothetical and the saved goal has not changed; give saved_deadline next to a proposed deadline.
+  Write months as words ("May 2028"). Never say "after the change".
 
 Education only. Never name, rank or suggest a fund, stock, policy, bank, loan or provider, never tell the user to
 buy, sell, redeem or switch anything, and never promise returns. Your draft is checked by a Compliance Guard."""

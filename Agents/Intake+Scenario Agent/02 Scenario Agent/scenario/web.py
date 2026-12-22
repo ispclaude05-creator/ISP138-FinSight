@@ -7,7 +7,9 @@ import re
 
 from . import agent, reader, sarvam
 from . import config as C
-from .engine import QUESTION_TYPES, run_scenario
+from .engine import GOAL_MODES, QUESTION_TYPES, _mi, run_scenario
+from .engine import _ym as _ymi
+from .reader import match_goal
 
 MAX_BODY = 64_000
 MAX_QUESTION = 500
@@ -72,9 +74,7 @@ def clean_profile(d):
         "spending": {"monthly_total": _num(g("spending", "monthly_total"), "spending")},
         "sip": {"status": sip_status, "monthly": _num(g("sip", "monthly"), "SIP amount")},
         "investments": {"mf_total_value": _num(g("investments", "mf_total_value"), "mutual funds")},
-        "goals": [{"name": _text(x.get("name"), "goal name", 60),
-                   "target_amount": _num(x.get("target_amount"), "goal amount"),
-                   "target_date": _ym(x.get("target_date"), "goal date")} for x in goals if isinstance(x, dict)],
+        "goals": [_goal(x) for x in goals if isinstance(x, dict)],
         "language": "hi" if g("language") == "hi" else "en",
     }
 
@@ -95,6 +95,20 @@ def _texts(v, n, limit):
     return [t.strip()[:limit] for t in (v if isinstance(v, list) else [])[:n] if isinstance(t, str) and t.strip()]
 
 
+def _goal(x):
+    """A confirmed goal. Saved-so-far and a monthly contribution are optional: when absent they are unknown,
+    never assumed (the engine asks for them)."""
+    g = {"name": _text(x.get("name"), "goal name", 60),
+         "target_amount": _num(x.get("target_amount"), "goal amount"),
+         "target_date": _ym(x.get("target_date"), "goal date")}
+    for k, label in (("saved_amount", "amount saved for the goal"), ("monthly_contribution", "goal contribution")):
+        if x.get(k) not in (None, ""):
+            g[k] = _num(x[k], label)
+    if x.get("sip_linked") is True:
+        g["sip_linked"] = True
+    return g
+
+
 def _dig(d, keys):
     for k in keys:
         d = d.get(k) if isinstance(d, dict) else None
@@ -110,7 +124,56 @@ def clean_params(p):
     for k in ("years", "start_in_months"):
         out[k] = int(_num(p[k], k, hi=600)) if given(k) else None
     out["city"] = _text(p["city"], "city", 40) if p.get("city") else None
+    # goal_plan inputs
+    for k in ("target_amount", "saved", "contribution", "extra_contribution"):
+        out[k] = _num(p[k], k) if given(k) else None
+    for k in ("missed_months", "in_months"):
+        out[k] = int(_num(p[k], k, hi=600)) if given(k) else None
+    out["shift_months"] = int(p["shift_months"]) if given("shift_months") and isinstance(p["shift_months"], (int, float)) \
+        and abs(p["shift_months"]) <= 600 else None
+    out["deadline"] = _ym(p["deadline"], "deadline") if given("deadline") else None
+    out["goal"] = _text(p["goal"], "goal", 60) if given("goal") else None
+    out["mode"] = p["mode"] if p.get("mode") in GOAL_MODES else None
+    out["contribution_per"] = "year" if p.get("contribution_per") == "year" else "month"
+    out["with_returns"] = p.get("with_returns") is True
     return out
+
+
+def resolve_goal(profile, question, params):
+    """Turns what the reader found into engine inputs, using the confirmed profile:
+    - the goal: the one named (by the AI) or meant (by the words or the target amount); several equal matches
+      are returned as choices for the user, never guessed
+    - "in 18 months" -> a deadline month counted from the plan start
+    Returns (params, extra info for the page)."""
+    p, info = dict(params), {}
+    names = [g["name"] for g in profile["goals"]]
+    if p.get("mode") == "feasibility":
+        p.pop("in_months", None)
+        return p, info
+    if p.get("goal") not in names:
+        found = match_goal(p.get("goal") or question, profile["goals"])
+        if not found and p.get("goal"):
+            found = match_goal(question, profile["goals"])
+        if not found and len(names) == 1 and not p.get("target_amount"):
+            found = names    # "my goal" with only one goal on record
+        if len(found) == 1:
+            p["goal"] = found[0]
+        else:
+            p["goal"] = None
+            if not p.get("target_amount") or found:
+                info["choose_goal"] = found or names      # ask which goal; only the plausible ones if any
+    if p.get("in_months") and not p.get("deadline"):
+        start = _mi(profile["period"]["end"]) + 1
+        p["deadline"] = _ymi(start + p["in_months"] - 1)
+    p.pop("in_months", None)
+    g = next((x for x in profile["goals"] if x["name"] == p.get("goal")), None)
+    if g and p.get("shift_months") and not p.get("deadline"):   # "six months earlier" -> a proposed month
+        p["deadline"] = _ymi(_mi(g["target_date"]) + p["shift_months"])
+        p["shift_months"] = None
+    if g:
+        info["goal"] = {k: g.get(k) for k in ("name", "target_amount", "target_date", "saved_amount", "monthly_contribution")}
+        info["goal"]["saved_known"] = g.get("saved_amount") is not None or g["name"].lower().startswith("emergency fund")
+    return p, info
 
 
 DEFAULTS = {"rate_pct": C.LOAN_RATE_PCT, "years": C.LOAN_YEARS, "start_in_months": C.LOAN_START_IN_MONTHS,
@@ -133,14 +196,25 @@ def handle(raw: bytes, explain=None):
             if profile["language"] == "hi":  # Hindi chosen: Sarvam turns the typed question into English
                 question = sarvam.to_english(question)
             try:
-                return 200, {**agent.understand(profile, question), "reader": "claude", "defaults": DEFAULTS}
+                out = {**agent.understand(profile, question), "reader": "claude"}
             except (agent.anthropic.APIError, RuntimeError):  # no AI (or not configured): the rules read it
-                return 200, {**reader.read(question), "reader": "rules", "defaults": DEFAULTS}
+                out = {**reader.read(question), "reader": "rules"}
+            if out.get("question_type") == "goal_plan":
+                out["params"], info = resolve_goal(profile, question, clean_params(out["params"]))
+                out.update(info)
+            elif "error" in out and "topic" not in out:
+                out.update(reader.topic(reader.fix_spelling(question.lower())))
+            return 200, {**out, "defaults": DEFAULTS}
         if body.get("action") == "run":
             qtype = body.get("question_type")
             if qtype not in QUESTION_TYPES:
                 raise ValueError("unknown question type")
-            engine = run_scenario(profile, qtype, **clean_params(body.get("params")))
+            params = clean_params(body.get("params"))
+            if qtype == "goal_plan":
+                params, _ = resolve_goal(profile, question, params)
+            else:   # goal inputs mean nothing to the other scenarios
+                params = {k: params[k] for k in ("amount", "hike_pct", "city", "rate_pct", "years", "start_in_months")}
+            engine = run_scenario(profile, qtype, **params)
             return 200, {"engine": engine, **(explain or agent.explain)(profile, question, engine)}
         raise ValueError("action must be understand or run")
     except (ValueError, json.JSONDecodeError) as e:

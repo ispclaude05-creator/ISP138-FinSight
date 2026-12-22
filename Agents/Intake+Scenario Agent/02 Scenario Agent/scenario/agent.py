@@ -18,14 +18,24 @@ TOOL = {
         "month; amount = extra rupees per month), home_loan (amount = loan principal in rupees, e.g. 80 lakh = "
         "8000000; rate_pct, years, start_in_months if stated; 'next year' = 12), job_switch (hike_pct, city), "
         "restart_sip (amount only if a new SIP amount is stated), pause_sip_for_ef (pause the SIP to build an "
-        "emergency fund), safe_to_spend (how much can be spent this month and still reach the goals). "
+        "emergency fund), safe_to_spend (how much can be spent this month and still reach the goals), "
+        "goal_plan (questions about a savings goal: how much to save per month to reach it, by a date or earlier/later "
+        "than its saved date, how much will be saved by a date, saving more each month, missing months of saving, "
+        "or whether all goals are affordable). For goal_plan set mode: required | projection | extra | missed | "
+        "feasibility; goal = the goal's name as the user refers to it; deadline 'YYYY-MM' if a month is named; "
+        "in_months for 'in N months'; shift_months negative for earlier (six months earlier = -6); target_amount, "
+        "saved (already saved for it), contribution (+ contribution_per month|year), extra_contribution, "
+        "missed_months only if stated; with_returns only if the user asks to include investment returns. "
+        "Never fill a number the user did not say. "
         "If the result has error=missing_info, ask the user for exactly those details."
     ),
     "strict": True,
     "input_schema": {
         "type": "object",
         "additionalProperties": False,
-        "required": ["question_type", "amount", "hike_pct", "city", "rate_pct", "years", "start_in_months"],
+        "required": ["question_type", "amount", "hike_pct", "city", "rate_pct", "years", "start_in_months",
+                     "goal", "mode", "target_amount", "deadline", "in_months", "shift_months", "saved", "contribution",
+                     "contribution_per", "extra_contribution", "missed_months", "with_returns"],
         "properties": {
             "question_type": {"type": "string", "enum": QUESTION_TYPES},
             "amount": {"type": ["number", "null"], "description": "Rupees, as a plain number"},
@@ -34,6 +44,18 @@ TOOL = {
             "rate_pct": {"type": ["number", "null"]},
             "years": {"type": ["integer", "null"]},
             "start_in_months": {"type": ["integer", "null"]},
+            "goal": {"type": ["string", "null"]},
+            "mode": {"type": ["string", "null"], "enum": ["required", "projection", "extra", "missed", "feasibility", None]},
+            "target_amount": {"type": ["number", "null"]},
+            "deadline": {"type": ["string", "null"], "description": "YYYY-MM"},
+            "in_months": {"type": ["integer", "null"]},
+            "shift_months": {"type": ["integer", "null"]},
+            "saved": {"type": ["number", "null"]},
+            "contribution": {"type": ["number", "null"]},
+            "contribution_per": {"type": ["string", "null"], "enum": ["month", "year", None]},
+            "extra_contribution": {"type": ["number", "null"]},
+            "missed_months": {"type": ["integer", "null"]},
+            "with_returns": {"type": "boolean"},
         },
     },
 }
@@ -118,12 +140,132 @@ def inr(n):
     return ",".join(head[max(i - 2, 0):i] for i in range(len(head), 0, -2)[::-1]) + "," + tail
 
 
+_MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+             "November", "December"]
+_MONTH_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+
+
+def month_name(ym, lang="en"):
+    if not ym:
+        return "—"
+    y, m = ym.split("-")
+    return f"{(_MONTH_HI if lang == 'hi' else _MONTH_EN)[int(m) - 1]} {y}"
+
+
+def goal_answer(result, lang):
+    """Fixed wording for a goal_plan result. Every figure is a field of result['extra']['goal_plan']."""
+    g, hi = result["extra"]["goal_plan"], lang == "hi"
+    rs = lambda n: ("−" if n < 0 else "") + "₹" + inr(abs(n))
+    mn = lambda ym: month_name(ym, lang)
+    T = (lambda en, h: h) if hi else (lambda en, h: en)
+    top = (["⚠ " + result["data_warning"]] if result.get("data_warning") else [])
+    if g["mode"] == "feasibility":
+        lines = [T("**Can your income fund all your goals?**", "**क्या आपकी आमदनी से सारे लक्ष्य पूरे होंगे?**")]
+        for x in g["goals"]:
+            lines.append(f"- {x['goal']}: {rs(x['required_monthly'])}" + T(" a month until ", " हर महीने, ")
+                         + mn(x["deadline"]) + (T(" (deadline already passed)", " (समय निकल चुका है)") if x["deadline_passed"] else ""))
+        lines += [T(f"- Together: {rs(g['required_monthly_total'])} a month; left over each month now: {rs(g['available_monthly'])}",
+                    f"- कुल: हर महीने {rs(g['required_monthly_total'])}; अभी हर महीने बचत: {rs(g['available_monthly'])}"),
+                  "", T("**What this means**", "**इसका मतलब**"),
+                  T("Your current surplus covers all of them." if g["status"] == "fits" else
+                    f"Your goals need {rs(g['gap_monthly'])} a month more than is left over, so some dates or amounts must change.",
+                    "आपकी अभी की बचत सब लक्ष्यों के लिए काफ़ी है।" if g["status"] == "fits" else
+                    f"लक्ष्यों के लिए हर महीने {rs(g['gap_monthly'])} ज़्यादा चाहिए, इसलिए कुछ तारीख़ें या रकम बदलनी होंगी।")]
+        return "\n".join(top + lines + _goal_assumptions(g, result, T, mn))
+    src = {"confirmed": T("on record", "रिकॉर्ड में"), "stated_now": T("as you told me", "आपके बताए अनुसार"),
+           "user": T("savings you confirmed", "आपकी बताई बचत"),
+           "statement_balance": T("this statement's closing balance", "इस स्टेटमेंट का अंतिम बैलेंस")}[g["saved_source"]]
+    name = g["goal"] or T("new target", "नया लक्ष्य")
+    lines = [T(f"**Your goal: {name}**", f"**आपका लक्ष्य: {name}**"),
+             T(f"- Target amount: {rs(g['target_amount'])}", f"- लक्ष्य राशि: {rs(g['target_amount'])}")
+             + (T(f" (proposed; saved target {rs(g['saved_target_amount'])})", f" (प्रस्तावित; सहेजा लक्ष्य {rs(g['saved_target_amount'])})")
+                if "target_amount" in g["proposed"] else ""),
+             T(f"- Already saved for it: {rs(g['saved'])} ({src})", f"- इसके लिए पहले से बचत: {rs(g['saved'])} ({src})"),
+             T(f"- Remaining: {rs(g['remaining'])}", f"- बाकी: {rs(g['remaining'])}")]
+    if g["deadline"]:
+        lines.append(T(f"- Deadline: {mn(g['deadline'])}", f"- समय-सीमा: {mn(g['deadline'])}")
+                     + (T(f" (proposed; your saved deadline is {mn(g['saved_deadline'])})",
+                          f" (प्रस्तावित; सहेजी समय-सीमा {mn(g['saved_deadline'])})") if "deadline" in g["proposed"] and g["saved_deadline"] else ""))
+    if g.get("periods") and g["periods"] > 0:
+        lines.append(T(f"- Monthly contributions: {g['periods']} (from {mn(g['first_contribution_month'])} to {mn(g['deadline'])})",
+                       f"- मासिक योगदान: {g['periods']} ({mn(g['first_contribution_month'])} से {mn(g['deadline'])} तक)"))
+    st = g["status"]
+    if st == "funded":
+        meaning = T("This goal is already fully funded; no more monthly saving is needed for it.",
+                    "यह लक्ष्य पूरा हो चुका है; इसके लिए और बचत की ज़रूरत नहीं।")
+    elif st == "deadline_passed":
+        meaning = T(f"{mn(g['deadline'])} is not after your statement month, so there is no time left to save. "
+                    "Pick a later month and ask again.",
+                    f"{mn(g['deadline'])} आपके स्टेटमेंट के महीने के बाद नहीं है। कोई बाद का महीना चुनकर फिर पूछिए।")
+    elif g["mode"] == "required":
+        lines.append(T(f"- **Required each month: {rs(g['required_monthly'])}**", f"- **हर महीने ज़रूरी बचत: {rs(g['required_monthly'])}**"))
+        if g.get("required_monthly_at_saved_deadline") is not None:
+            lines.append(T(f"- At your saved deadline ({mn(g['saved_deadline'])}): {rs(g['required_monthly_at_saved_deadline'])} a month",
+                           f"- सहेजी समय-सीमा ({mn(g['saved_deadline'])}) पर: हर महीने {rs(g['required_monthly_at_saved_deadline'])}"))
+        avail = T(f"You have {rs(g['available_monthly'])} left over each month, and your other goals need "
+                  f"{rs(g['other_goals_monthly'])} a month.",
+                  f"आपके पास हर महीने {rs(g['available_monthly'])} बचते हैं, और दूसरे लक्ष्यों को हर महीने {rs(g['other_goals_monthly'])} चाहिए।")
+        meaning = avail + " " + {
+            "fits": T("This fits in your current plan.", "यह आपकी अभी की योजना में संभव है।"),
+            "fits_alone": T("It fits only if your other goals wait.", "यह तभी संभव है जब दूसरे लक्ष्य रुकें।"),
+            "does_not_fit": T(f"It does not fit: you would be short by {rs(g.get('shortfall_monthly', 0))} a month.",
+                              f"यह संभव नहीं: हर महीने {rs(g.get('shortfall_monthly', 0))} कम पड़ेंगे।")}[st]
+        if st in ("fits_alone", "does_not_fit"):
+            meaning += " " + (T(f"Putting all of it into this goal, the earliest you reach it is {mn(g['earliest_month'])}.",
+                                f"सारी बचत इसी में लगाएँ तो सबसे जल्दी {mn(g['earliest_month'])} तक।")
+                              if g.get("earliest_month") else
+                              T("At your current surplus this goal is not reachable.", "अभी की बचत पर यह लक्ष्य संभव नहीं।"))
+    elif g["mode"] == "projection":
+        lines += [T(f"- Saving {rs(g['contribution_used'])} a month", f"- हर महीने {rs(g['contribution_used'])} बचाकर"),
+                  T(f"- **By {mn(g['deadline'])}: {rs(g['projected'])}**", f"- **{mn(g['deadline'])} तक: {rs(g['projected'])}**")]
+        meaning = (T("That reaches the target.", "यह लक्ष्य तक पहुँचता है।") if g["reaches_target"] else
+                   T(f"That is {rs(g['short_by'])} short of the target.", f"यह लक्ष्य से {rs(g['short_by'])} कम है।"))
+    elif g["mode"] == "extra":
+        lines += [T(f"- Saving now: {rs(g['contribution_used'])} a month; reached {mn(g['reach_month_now'])}",
+                    f"- अभी: हर महीने {rs(g['contribution_used'])}; पूरा होगा {mn(g['reach_month_now'])}"),
+                  T(f"- **With {rs(g['extra_contribution'])} more ({rs(g['new_contribution'])} a month): reached {mn(g['reach_month_after'])}**",
+                    f"- **{rs(g['extra_contribution'])} ज़्यादा ({rs(g['new_contribution'])} हर महीने): पूरा होगा {mn(g['reach_month_after'])}**")]
+        meaning = (T(f"That is {g['months_sooner']} months sooner.", f"यानी {g['months_sooner']} महीने पहले।")
+                   if g.get("months_sooner") else "") + (" " + T("It is more than your monthly surplus allows.", "यह आपकी मासिक बचत से ज़्यादा है।")
+                                                         if st == "does_not_fit" else "")
+    else:   # missed
+        lines.append(T(f"- Saving {rs(g['contribution_used'])} a month, missing {g['missed_months']} months",
+                       f"- हर महीने {rs(g['contribution_used'])}, {g['missed_months']} महीने छूटने पर"))
+        if g.get("at_deadline_after_miss") is not None:
+            lines.append(T(f"- **By {mn(g['deadline'])}: {rs(g['at_deadline_after_miss'])} instead of {rs(g['at_deadline_normal'])}**",
+                           f"- **{mn(g['deadline'])} तक: {rs(g['at_deadline_normal'])} के बजाय {rs(g['at_deadline_after_miss'])}**"))
+        meaning = (T(f"You would be {rs(g['short_by_at_deadline'])} short at the deadline. ", f"समय-सीमा पर {rs(g['short_by_at_deadline'])} कम पड़ेंगे। ")
+                   if g.get("short_by_at_deadline") else "")
+        if g.get("catch_up_monthly") is not None and g.get("short_by_at_deadline"):
+            meaning += T(f"To still make it, save {rs(g['catch_up_monthly'])} a month for the remaining {g['periods_left']} months.",
+                         f"फिर भी पूरा करने के लिए बचे {g['periods_left']} महीनों में हर महीने {rs(g['catch_up_monthly'])} बचाइए।")
+        if g.get("reach_month_after"):
+            meaning += " " + T(f"At the same pace you would reach it in {mn(g['reach_month_after'])}.",
+                               f"इसी रफ़्तार से यह {mn(g['reach_month_after'])} में पूरा होगा।")
+    lines += ["", T("**What this means**", "**इसका मतलब**"), meaning.strip()]
+    if g["hypothetical"]:
+        lines.append(T("This is a hypothetical calculation: your saved goal has not changed.",
+                       "यह एक काल्पनिक हिसाब है: आपका सहेजा लक्ष्य नहीं बदला है।"))
+    return "\n".join(top + lines + _goal_assumptions(g, result, T, mn))
+
+
+def _goal_assumptions(g, result, T, mn):
+    ret = (T(f"Savings grow {g['returns_pct']}% a year, as you asked.", f"आपके कहने पर बचत पर {g['returns_pct']}% सालाना बढ़त मानी गई।")
+           if g.get("returns_pct") else T("No investment returns are assumed.", "निवेश पर कोई रिटर्न नहीं माना गया।"))
+    unknown = (T(" Goals with no saved amount on record are counted from nothing: ", " जिन लक्ष्यों की बचत दर्ज नहीं, उन्हें शून्य से गिना गया: ")
+               + ", ".join(g["other_goals_unknown_saved"]) + ".") if g.get("other_goals_unknown_saved") else ""
+    return ["", T("_Assumptions: equal contributions at the end of each month. ", "_मान्यताएँ: हर महीने के अंत में बराबर योगदान। ")
+            + ret + unknown + "_"]
+
+
 def template_answer(result, lang):
     """Fixed wording with the engine's numbers, for when Claude is down or keeps getting numbers wrong.
     Every number is copied from the engine result. safe_to_spend changes nothing, so it never says "after the
     change"; what-ifs say what changed and by how much."""
     if "error" in result:
         return ("जानकारी अधूरी है: " if lang == "hi" else "Missing details: ") + ", ".join(result.get("missing", []))
+    if result.get("question_type") == "goal_plan":
+        return goal_answer(result, lang)
     hi = lang == "hi"
     rs = lambda n: ("−" if n < 0 else "") + "₹" + inr(abs(n))
     bd, ch, x = result["breakdown"], result["change"], result["extra"]
@@ -236,6 +378,12 @@ def answer(profile, question=None, client=None):
     if "error" in u:
         out.update(answer=u["message"], fallback="no_tool_call")
         return out
-    out.update(u, engine=run_scenario(profile, u["question_type"], **u["params"]))
+    params = u["params"]
+    if u["question_type"] == "goal_plan":   # same goal matching as the web API
+        from .web import clean_params, resolve_goal
+        params, _ = resolve_goal(profile, question, clean_params(params))
+    else:
+        params = {k: params[k] for k in ("amount", "hike_pct", "city", "rate_pct", "years", "start_in_months")}
+    out.update(u, engine=run_scenario(profile, u["question_type"], **params))
     out.update(explain(profile, question, out["engine"], client))
     return out

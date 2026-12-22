@@ -168,7 +168,6 @@ h1 em,h2 em,h3 em{font-weight:400;color:var(--gold);letter-spacing:-.02em}
 .people li:hover .photo img{filter:none}
 .people .photo .dots{position:absolute;inset:auto 0 0;filter:none;-webkit-mask:linear-gradient(0deg,transparent var(--wipe),#000 calc(var(--wipe) + 30%));mask:linear-gradient(0deg,transparent var(--wipe),#000 calc(var(--wipe) + 30%));transition:scale .7s var(--ease),--wipe 1.8s .6s cubic-bezier(.5,0,.3,1)}
 .people .photo.in .dots,html:not(.js) .photo .dots{--wipe:100%}
-.people small{position:absolute;left:50%;bottom:12px;translate:-50% 0;white-space:nowrap;font-size:12px;font-weight:650;line-height:1;color:var(--navy);background:var(--ivory);border-radius:99px;padding:7px 12px}
 .people b{display:block;margin-top:14px;font:500 clamp(18px,1.5vw,23px)/1.2 var(--serif);color:var(--navy);letter-spacing:-.015em}
 
 /* ---------- 04 product ---------- */

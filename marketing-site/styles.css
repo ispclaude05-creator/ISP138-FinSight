@@ -5,6 +5,7 @@
 @font-face{font-family:Manrope;src:url(assets/fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Manrope;src:url(assets/fonts/manrope-rupee.woff2) format("woff2");font-weight:200 800;unicode-range:U+20B9}
 
+@property --wipe{syntax:"<percentage>";inherits:false;initial-value:-30%}
 :root{
   --navy:#001D39;--blue:#0A4174;--cobalt:#29466C;--steel:#49769F;--ocean:#4E8EA2;--muted:#6EA2B3;--sky:#7BBDE8;--pale:#BDD8E9;
   --gold:#D1A47D;--amber:#E5B66F;--ivory:#F4F0E9;--white:#FFFFFF;--line:#E4E5E3;--ink:#17243D;--slate:#64748B;
@@ -162,6 +163,11 @@ h1 em,h2 em,h3 em{font-weight:400;color:var(--gold);letter-spacing:-.02em}
 .people li:nth-child(even) figure{background:linear-gradient(var(--sky),var(--blue))}
 .people img{width:100%;transition:scale .7s var(--ease)}
 .people li:hover img{scale:1.04}
+/* a portrait arrives as halftone and resolves into the photo; hovering brings in its colour */
+.people .photo img{filter:grayscale(1) contrast(1.06);transition:scale .7s var(--ease),filter .6s}
+.people li:hover .photo img{filter:none}
+.people .photo .dots{position:absolute;inset:auto 0 0;filter:none;-webkit-mask:linear-gradient(0deg,transparent var(--wipe),#000 calc(var(--wipe) + 30%));mask:linear-gradient(0deg,transparent var(--wipe),#000 calc(var(--wipe) + 30%));transition:scale .7s var(--ease),--wipe 1.8s .6s cubic-bezier(.5,0,.3,1)}
+.people .photo.in .dots,html:not(.js) .photo .dots{--wipe:100%}
 .people small{position:absolute;left:50%;bottom:12px;translate:-50% 0;white-space:nowrap;font-size:12px;font-weight:650;line-height:1;color:var(--navy);background:var(--ivory);border-radius:99px;padding:7px 12px}
 .people b{display:block;margin-top:14px;font:500 clamp(18px,1.5vw,23px)/1.2 var(--serif);color:var(--navy);letter-spacing:-.015em}
 

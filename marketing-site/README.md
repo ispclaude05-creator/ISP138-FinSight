@@ -21,7 +21,7 @@ python3 marketing-site/test_site.py                      # links, assets, app UR
 ## Still to supply
 
 - **Walkthrough video:** replace the block marked `REPLACEABLE VIDEO AREA` in `index.html`.
-- **Team portraits:** replace `assets/bust-1.webp` to `bust-4.webp` (4:5) and delete each "Portrait to come" label.
+- **Team portraits:** Shine, Zeel and Ananya still use placeholders. Diya's `<figure class="photo">` in `index.html` is the pattern to copy.
 - **Artwork rights:** the hands are cut from the reference images supplied with the brief. Confirm the team may publish them.
 
 ## Numbers and screenshots

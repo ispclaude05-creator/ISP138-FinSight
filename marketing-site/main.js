@@ -62,7 +62,7 @@ dialog.addEventListener("close", () => $("video", dialog)?.pause());
 
 /* ---------- reveal, and pause loops that are off screen ---------- */
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), {rootMargin: "0px 0px -12% 0px"});
-$$(".rv").forEach(el => seen.observe(el));
+$$(".rv, .photo").forEach(el => seen.observe(el));
 const loops = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("off", !e.isIntersecting)));
 [$(".hero"), $(".agents")].forEach(el => loops.observe(el));
 const links = $$("nav a", nav), spy = new IntersectionObserver(es => es.forEach(e => {

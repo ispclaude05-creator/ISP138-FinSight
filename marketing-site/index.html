@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight: a better relationship with your money</title>
+<meta name="description" content="FinSight is a personal financial planning assistant that brings your income, expenses, savings and goals into one clear picture, and shows what today's decisions could mean for tomorrow.">
+<meta name="theme-color" content="#F4F0E9">
+<meta property="og:title" content="FinSight: a better relationship with your money starts here">
+<meta property="og:description" content="Understand your finances, plan ahead and make informed decisions, with the help of intelligent agents.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="i-income" viewBox="0 0 24 24"><path d="M4 20v-3M9.3 20v-7M14.7 20V9M20 20V4"/></symbol>
+  <symbol id="i-expenses" viewBox="0 0 24 24"><path d="M4 7.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5.5a1.5 1.5 0 0 1 0-4H17v4M20 12.5h-4a1.5 1.5 0 0 0 0 3h4"/></symbol>
+  <symbol id="i-goals" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-savings" viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.2L12 12 3.5 7.7zM3.5 12 12 16.3 20.5 12M3.5 16.2l8.5 4.3 8.5-4.3"/></symbol>
+  <symbol id="i-salary" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.500V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5c5.5 2.6 11.5 2.6 17 0"/></symbol>
+  <symbol id="i-invest" viewBox="0 0 24 24"><path d="m3.5 16.5 5.5-6 4 3.5 7.5-8.5M15.5 5.5h5v5"/></symbol>
+  <symbol id="i-loan" viewBox="0 0 24 24"><path d="M4 10h16L12 4zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></symbol>
+  <symbol id="i-intake" viewBox="0 0 24 24"><path d="M14 3.500H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-10zM14 3.5v5h5M9 13h6M9 16.5h4"/></symbol>
+  <symbol id="i-explain" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4.5 19.5 6 15.3a7.5 7.5 0 1 1 14-3.8zM9.2 11.5h.01M12.5 11.5h.01M15.8 11.5h.01"/></symbol>
+  <symbol id="i-guard" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.4 7 9 4.1-1.6 7-4.7 7-9V6zM9 12l2.2 2.2L15.2 10"/></symbol>
+  <symbol id="i-ne" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="FinSight, back to top"><img src="assets/logo.svg" width="30" height="30" alt="">FinSight</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+    <nav id="menu" aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#product">Product</a>
+      <a href="#team">Our Team</a>
+      <a href="#how">How It Works</a>
+    </nav>
+    <a class="btn small" href="https://finsight-intake-scenario.vercel.app/" target="_blank" rel="noopener">Open FinSight<svg><use href="#i-ne"/></svg><span class="vh">(opens in a new tab)</span></a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ 01 HERO ============ -->
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="label">Personal financial intelligence</p>
+      <h1 id="h-hero">A better relationship <br>with your money <em>starts here.</em></h1>
+      <p class="lead">Understand your finances, plan ahead and make informed decisions&nbsp;— with the help of intelligent agents.</p>
+      <div class="actions">
+        <a class="btn" href="#product">Explore FinSight<svg><use href="#i-right"/></svg></a>
+        <button class="btn ghost" type="button" data-open="walkthrough"><span class="play" aria-hidden="true"></span>Watch how it works</button>
+      </div>
+      <p class="aside">Education only.<br>Never product advice.</p>
+    </div>
+
+    <div class="stage" data-parallax>
+      <i class="glow" aria-hidden="true"></i>
+      <i class="gridlet g1" aria-hidden="true"></i>
+      <svg class="paths back" viewBox="0 0 1000 860" aria-hidden="true">
+        <g transform="rotate(-20 500 440)">
+          <ellipse class="track" cx="500" cy="440" rx="425" ry="228"/>
+          <ellipse class="seg" data-for="goals"    cx="500" cy="440" rx="425" ry="228" pathLength="100" stroke-dasharray="23 77" stroke-dashoffset="-96"/>
+          <ellipse class="seg" data-for="savings"  cx="500" cy="440" rx="425" ry="228" pathLength="100" stroke-dasharray="23 77" stroke-dashoffset="-22"/>
+          <ellipse class="seg" data-for="expenses" cx="500" cy="440" rx="425" ry="228" pathLength="100" stroke-dasharray="23 77" stroke-dashoffset="-45"/>
+          <ellipse class="seg" data-for="income"   cx="500" cy="440" rx="425" ry="228" pathLength="100" stroke-dasharray="23 77" stroke-dashoffset="-73"/>
+        </g>
+        <path class="thread" d="M296 20A104 160 0 0 1 296 340M806 432A112 196 0 0 1 806 824"/>
+      </svg>
+      <div class="hand a"><img src="assets/hand-a.webp" width="1100" height="938" alt="" fetchpriority="high"></div>
+      <div class="hand b"><img src="assets/hand-b.webp" width="1440" height="975" alt="Two black-and-white halftone hands reaching towards each other" fetchpriority="high"></div>
+      <svg class="paths front" viewBox="0 0 1000 860" aria-hidden="true">
+        <path class="thread" d="M296 20A104 160 0 0 0 296 340M806 432A112 196 0 0 0 806 824"/>
+        <path class="spark" d="M452 474l-26 34M486 486l-14 60M520 486l4 42"/>
+      </svg>
+      <button class="card c-income"   type="button" data-key="income"   aria-pressed="false"><span><svg><use href="#i-income"/></svg>Income</span></button>
+      <button class="card c-goals"    type="button" data-key="goals"    aria-pressed="false"><span><svg><use href="#i-goals"/></svg>Goals</span></button>
+      <button class="card c-expenses" type="button" data-key="expenses" aria-pressed="false"><span><svg><use href="#i-expenses"/></svg>Expenses</span></button>
+      <button class="card c-savings"  type="button" data-key="savings"  aria-pressed="false"><span><svg><use href="#i-savings"/></svg>Savings</span></button>
+      <b class="cross x1" aria-hidden="true"></b><b class="cross x2" aria-hidden="true"></b>
+      <p class="caption" aria-live="polite">Four parts of one picture.</p>
+    </div>
+  </div>
+  <i class="gridlet g2" aria-hidden="true"></i>
+</section>
+
+<!-- ============ 02 THE PROBLEM ============ -->
+<section class="problem" id="problem" aria-labelledby="h-problem">
+  <i class="dots" aria-hidden="true"></i>
+  <div class="wrap">
+    <div class="problem-copy">
+      <p class="label">The problem</p>
+      <h2 id="h-problem">Your money is connected. <em>Your financial decisions should be too.</em></h2>
+      <p>Most people manage different parts of their money in different places. FinSight brings your financial picture together, helping you understand where you stand and what your decisions mean for the future.</p>
+    </div>
+  </div>
+  <div class="reach" role="img" aria-label="Two halftone hands reach for each other while salary, expenses, savings, investments, loans and goals join up along one continuous line">
+    <svg class="loop" viewBox="0 0 1000 640" aria-hidden="true">
+      <path class="ghost" d="M500 320C400 190 300 96 190 110 70 126 40 236 60 330 84 446 190 540 300 516 390 496 440 400 500 320 560 240 620 130 730 112 850 92 950 190 944 316 938 440 840 548 720 532 620 518 560 410 500 320Z"/>
+      <path class="draw" pathLength="1" d="M500 320C400 190 300 96 190 110 70 126 40 236 60 330 84 446 190 540 300 516 390 496 440 400 500 320 560 240 620 130 730 112 850 92 950 190 944 316 938 440 840 548 720 532 620 518 560 410 500 320Z"/>
+    </svg>
+    <img class="ra" src="assets/reach-a.webp" width="1200" height="623" alt="" loading="lazy">
+    <img class="rb" src="assets/reach-b.webp" width="1200" height="822" alt="" loading="lazy">
+    <span class="frag" style="--x:19;--y:17;--dx:-9;--dy:-13;--r:-13"><svg><use href="#i-salary"/></svg>Salary</span>
+    <span class="frag" style="--x:73;--y:17.5;--dx:5;--dy:-15;--r:11"><svg><use href="#i-expenses"/></svg>Expenses</span>
+    <span class="frag" style="--x:43;--y:35;--dx:4;--dy:-28;--r:-9"><svg><use href="#i-savings"/></svg>Savings</span>
+    <span class="frag" style="--x:87;--y:69;--dx:4;--dy:16;--r:14"><svg><use href="#i-invest"/></svg>Investments</span>
+    <span class="frag" style="--x:29;--y:80.5;--dx:-14;--dy:12;--r:10"><svg><use href="#i-loan"/></svg>Loans</span>
+    <span class="frag" style="--x:66;--y:79;--dx:-9;--dy:15;--r:-12"><svg><use href="#i-goals"/></svg>Goals</span>
+    <b class="cross x1" aria-hidden="true"></b><b class="cross x2" aria-hidden="true"></b>
+  </div>
+</section>
+
+<!-- ============ 03 ABOUT ============ -->
+<section class="about" id="about" aria-labelledby="h-about">
+  <div class="wrap about-top">
+    <div>
+      <p class="label">About us</p>
+      <h2 id="h-about">We’re building a clearer way to think about money.</h2>
+    </div>
+    <div class="palm">
+      <i class="sky" aria-hidden="true"></i><i class="dotgrid" aria-hidden="true"></i>
+      <p>It began with one stubborn question: <em>how much can I safely spend today without wrecking tomorrow?</em></p>
+      <img src="assets/hand-b.webp" width="1440" height="975" alt="" loading="lazy">
+    </div>
+  </div>
+  <div class="wrap notes">
+    <article class="rv"><span class="no">i</span><h3>Why we started</h3><p>Banking apps are good at showing what you have already spent. We wanted something that looks forward instead.</p></article>
+    <article class="rv"><span class="no">ii</span><h3>What we’re solving</h3><p>Rent, EMIs, money sent home, a SIP, a goal two years away. Each makes sense alone. Together, they’re hard to hold in your head.</p></article>
+    <article class="rv"><span class="no">iii</span><h3>Where we’re headed</h3><p>We want every young earner to see, each payday, what they can spend now without pushing back the goals that matter to them.</p></article>
+  </div>
+
+  <div class="wrap team" id="team">
+    <div class="team-head">
+      <p class="label">Our team</p>
+      <h3>Four people,<br><em>one question.</em></h3>
+      <p>FinSight is built by Shine, Zeel, Diya and Ananya as part of ISP138.</p>
+    </div>
+    <i class="sky" aria-hidden="true"></i><i class="dotgrid" aria-hidden="true"></i>
+    <svg class="team-line" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path d="M300 330C360 330 370 150 460 190S640 400 800 250 960 60 1000 90"/></svg>
+    <!-- PLACEHOLDER PORTRAITS: replace each assets/bust-N.webp with a real photo (4:5, transparent or plain background) and delete its <small>. -->
+    <ul class="people">
+      <li><figure><img src="assets/bust-1.webp" width="640" height="800" alt="" loading="lazy"><small>Portrait to come</small></figure><b>Shine Shah</b></li>
+      <li><figure><img src="assets/bust-2.webp" width="640" height="800" alt="" loading="lazy"><small>Portrait to come</small></figure><b>Zeel Nahata</b></li>
+      <li><figure><img src="assets/bust-3.webp" width="640" height="800" alt="" loading="lazy"><small>Portrait to come</small></figure><b>Diya Shah</b></li>
+      <li><figure><img src="assets/bust-4.webp" width="640" height="800" alt="" loading="lazy"><small>Portrait to come</small></figure><b>Ananya Khungar</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 04 PRODUCT ============ -->
+<section class="product" id="product" aria-labelledby="h-product">
+  <div class="wrap product-top">
+    <div class="product-copy">
+      <p class="label">The product</p>
+      <h2 id="h-product">Meet your personal financial planning assistant.</h2>
+      <p class="lead">FinSight helps you understand your current finances, plan your goals and explore how today’s decisions can affect tomorrow.</p>
+      <a class="btn" href="#safe">See what it does<svg><use href="#i-right"/></svg></a>
+    </div>
+    <div class="device" data-tilt>
+      <i class="glow" aria-hidden="true"></i>
+      <svg class="paths" viewBox="0 0 1000 760" aria-hidden="true"><ellipse class="thread" cx="500" cy="380" rx="520" ry="300" transform="rotate(-24 500 380)"/></svg>
+      <div class="laptop">
+        <div class="lid"><img src="assets/screen-safety.webp" width="1900" height="1188" alt="FinSight’s Compliance Guard page: “Straight answers. No sales pitch.” with a box to check whether a question needs a SEBI-registered adviser" loading="lazy"></div>
+        <div class="deck" aria-hidden="true"><i class="keys"></i><i class="pad"></i></div>
+        <div class="lip" aria-hidden="true"></div>
+      </div>
+      <span class="note n1">Real FinSight screen</span>
+      <span class="note n2">Every answer is checked first</span>
+    </div>
+  </div>
+
+  <div class="wrap bento">
+    <article class="panel safe rv" id="safe">
+      <div>
+        <p class="label">Safe-to-spend</p>
+        <h3>How much can I safely spend today <em>without wrecking tomorrow?</em></h3>
+        <p>One number for the month. It sets aside your fixed costs and what your goals need first, then shows what is really yours to spend.</p>
+      </div>
+      <div class="sum">
+        <p class="big"><span>₹</span>25,018</p>
+        <p class="big-sub">safe to spend this month</p>
+        <dl>
+          <div><dt>Comes in</dt><dd>₹85,000</dd></div>
+          <div><dt>Rent, EMI, family, SIP</dt><dd>− ₹40,000</dd></div>
+          <div><dt>Set aside for goals</dt><dd>− ₹19,982</dd></div>
+        </dl>
+        <p class="tag">Illustrative, synthetic data</p>
+      </div>
+    </article>
+
+    <article class="panel picture rv">
+      <p class="label">Your financial picture</p>
+      <h3>Everything on one page.</h3>
+      <p>Upload a statement, check what FinSight read, and see income, expenses, savings, investments, loans and obligations side by side.</p>
+      <div class="month" role="img" aria-label="Illustrative month of ₹85,000: rent ₹18,000, loan EMI ₹6,500, sent to family ₹8,000, spending ₹24,000, SIP ₹7,500, left over ₹21,000">
+        <span style="--v:18;--c:#001D39"><b>Rent</b>₹18,000</span>
+        <span style="--v:6.5;--c:#0A4174"><b>Loan EMI</b>₹6,500</span>
+        <span style="--v:8;--c:#49769F"><b>Sent to family</b>₹8,000</span>
+        <span style="--v:24;--c:#6EA2B3"><b>Spending</b>₹24,000</span>
+        <span style="--v:7.5;--c:#7BBDE8"><b>SIP</b>₹7,500</span>
+        <span style="--v:21;--c:#D1A47D"><b>Left over</b>₹21,000</span>
+      </div>
+      <p class="tag">Illustrative, synthetic data</p>
+    </article>
+
+    <article class="panel plan rv">
+      <p class="label">Goals</p>
+      <h3>Give every goal a date.</h3>
+      <p>Name it, set the amount and the month. FinSight works out what to put aside and tells you if the date holds.</p>
+      <ul class="goals">
+        <li><b>Emergency fund</b><span>₹3,40,000 by Nov 2027</span><i style="--v:56"></i><small>₹1,90,000 saved. On track for Jun 2027</small></li>
+        <li><b>Trip to Japan</b><span>₹1,80,000 by Jun 2028</span><i style="--v:0"></i><small>Starts once the fund is full. On track for Mar 2028</small></li>
+      </ul>
+      <p class="tag">Illustrative, synthetic data</p>
+    </article>
+
+    <article class="panel whatif rv">
+      <div>
+        <p class="label">What if?</p>
+        <h3>Try the decision <em>before you make it.</em></h3>
+        <div class="chips" role="group" aria-label="Pick a what-if">
+          <button type="button" data-if="raise" aria-pressed="true">What if my salary increases?</button>
+          <button type="button" data-if="loan" aria-pressed="false">What if I take a new loan?</button>
+          <button type="button" data-if="sip" aria-pressed="false">What if I pause an SIP?</button>
+          <button type="button" data-if="buy" aria-pressed="false">What if I make a large purchase?</button>
+          <button type="button" data-if="target" aria-pressed="false">What if I change my savings target?</button>
+        </div>
+      </div>
+      <div class="result" aria-live="polite">
+        <p class="setup" id="w-setup">A 15% raise, with a move to Bengaluru</p>
+        <div class="bars">
+          <p><span id="w-metric">Left over each month, now</span><b id="w-a">₹21,000</b><i id="w-ba" style="--w:74%"></i></p>
+          <p class="after"><span>With this change</span><b id="w-b">₹22,950</b><i id="w-bb" style="--w:81%"></i></p>
+        </div>
+        <p class="so" id="w-so">Rent and living costs rise too, so most of the raise is already spoken for. The Japan trip arrives in Jan 2028 instead of Mar.</p>
+        <p class="tag">A simulation on synthetic data, not a guarantee</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 05 AGENTS ============ -->
+<section class="agents" id="how" aria-labelledby="h-agents">
+  <div class="inner">
+    <div class="agents-copy">
+      <p class="label">Under the hood</p>
+      <h2 id="h-agents">Four agents. <br>One clearer financial picture.</h2>
+      <p>Each agent has one job, and none of them does the maths. A calculation engine works out every number, so the agents can focus on reading, asking, explaining and checking.</p>
+      <p class="fine">A diagram of how FinSight is built, not a live view. FinSight is not a SEBI-registered investment adviser; some questions need one, and the Guard will say so.</p>
+    </div>
+    <div class="net" data-parallax>
+      <div class="plane">
+        <svg viewBox="0 0 1000 800" aria-hidden="true">
+          <circle class="halo" cx="500" cy="400" r="250"/><circle class="halo" cx="500" cy="400" r="345"/>
+          <path data-for="intake"   d="M200 190C330 120 440 190 470 290"/>
+          <path data-for="scenario" d="M800 190C670 120 560 190 530 290"/>
+          <path data-for="explain"  d="M200 610C330 680 440 610 470 510"/>
+          <path data-for="guard"    d="M800 610C670 680 560 610 530 510"/>
+        </svg>
+        <div class="orb" aria-hidden="true"><span>FinSight</span></div>
+        <button class="node p1" type="button" data-key="intake" aria-pressed="false"><svg><use href="#i-intake"/></svg><b>Intake</b><small>Organises your information</small><span class="more">Reads your statement, sorts it into a financial snapshot, and asks you to confirm it before anything is calculated.</span></button>
+        <button class="node p2" type="button" data-key="scenario" aria-pressed="false"><svg><use href="#i-income"/></svg><b>Scenario</b><small>Runs your what-ifs</small><span class="more">Turns a what-if question into inputs for the calculation engine, which returns the same answer every time.</span></button>
+        <button class="node p3" type="button" data-key="explain" aria-pressed="false"><svg><use href="#i-explain"/></svg><b>Explainer</b><small>Makes numbers readable</small><span class="more">Puts the engine’s results into clear, plain language, so you know what they mean for your month.</span></button>
+        <button class="node p4" type="button" data-key="guard" aria-pressed="false"><svg><use href="#i-guard"/></svg><b>Compliance Guard</b><small>Checks every answer</small><span class="more">Checks each draft against FinSight’s rules and flags questions that need a SEBI-registered investment adviser.</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 FINAL CTA ============ -->
+<section class="final" aria-labelledby="h-final">
+  <div class="wrap">
+    <div class="final-copy">
+      <h2 id="h-final">Take a clearer look at your finances.</h2>
+      <p class="lead">Understand where you stand today. Explore what tomorrow could look like.</p>
+      <a class="btn large" href="https://finsight-intake-scenario.vercel.app/" target="_blank" rel="noopener">Open FinSight<svg><use href="#i-ne"/></svg><span class="vh">(opens in a new tab)</span></a>
+    </div>
+    <div class="glass" aria-hidden="true">
+      <i class="pool"></i>
+      <svg viewBox="0 0 1000 900"><ellipse cx="500" cy="470" rx="470" ry="300" transform="rotate(-24 500 470)"/></svg>
+      <img src="assets/glass.webp" width="900" height="900" alt="" loading="lazy">
+      <canvas width="10" height="10"></canvas>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-brand"><p class="word">FinSight</p><p>An intelligent personal financial planning assistant. See the whole picture, then decide.</p></div>
+    <nav aria-label="Footer"><a href="#about">About</a><a href="#product">Product</a><a href="#team">Our Team</a><a href="#how">How It Works</a></nav>
+    <div class="foot-side"><a class="foot-open" href="https://finsight-intake-scenario.vercel.app/" target="_blank" rel="noopener">Open FinSight<svg><use href="#i-ne"/></svg><span class="vh">(opens in a new tab)</span></a><p>Built by Shine Shah, Zeel Nahata, Diya Shah and Ananya Khungar for ISP138.</p></div>
+    <p class="legal"><span>© 2026 FinSight</span><span>For education only, not investment advice. For advice on specific products, speak to a SEBI-registered investment adviser.</span></p>
+  </div>
+</footer>
+
+<dialog id="walkthrough" aria-labelledby="h-walk">
+  <form method="dialog"><button class="close" aria-label="Close walkthrough"><i></i></button></form>
+  <h2 id="h-walk">How FinSight works</h2>
+  <!-- REPLACEABLE VIDEO AREA: swap this <div class="video"> for <video class="video" src="assets/walkthrough.mp4" controls playsinline></video> -->
+  <div class="video"><img src="assets/screen-scenario.webp" width="1900" height="1188" alt="FinSight’s “Check your financial future” page" loading="lazy"><p><b>Video placeholder</b>The product walkthrough will play here.</p></div>
+  <ol><li><b>Upload</b> a bank statement.</li><li><b>Check</b> the snapshot and confirm it.</li><li><b>Read</b> your month in plain words.</li><li><b>Ask</b> a what-if before you decide.</li></ol>
+</dialog>
+
+<script src="main.js" defer></script>
+</body>
+</html>

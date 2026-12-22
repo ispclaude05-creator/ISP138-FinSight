@@ -17,6 +17,7 @@ Start with [`docs/README.md`](docs/README.md) for the documentation index and im
 ## Repository contents
 
 - `FinSight-website/` — static showcase website
+- `marketing-site/` — FinSight marketing website (static, no build step; [setup and deployment](marketing-site/README.md))
 - `docs/` — product, architecture, engineering, planning and validation documentation
 - `wireframes/` — HTML and PNG wireframe prototypes
 - `Agents/Intake+Scenario Agent/01 Intake Agent/` — Intake agent (Python): reads a statement PDF with Tesseract and Claude, compares the two readings, categorises every line, tests and 30 sample statements

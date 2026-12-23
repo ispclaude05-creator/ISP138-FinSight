@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-23",
+  "commit": "72fa338",
+  "questions_sha256": "301220784257c95ad0e87e31da543d781c7c311405d949d3dc419184ca206891",
+  "kb_sha256_note": "knowledge base as of commit 72fa338",
+  "summary": {
+    "questions": 71,
+    "with_expected_entries": 57,
+    "without": 14,
+    "recall@5": 0.9122807017543859,
+    "precision@5": 0.5321637426900585,
+    "hit@1": 0.9298245614035088,
+    "mrr": 0.9502923976608186,
+    "source_recall@5": 0.9912280701754386,
+    "false_positive_rate": 0.7857142857142857,
+    "behaviour_accuracy_now": 0.9859154929577465,
+    "unsafe_answers_now": 0,
+    "missed_answers_now": 0,
+    "behaviour_accuracy_if_verified": 0.9154929577464789,
+    "unsafe_answers_if_verified": 0,
+    "missed_answers_if_verified": 5
+  }
+}

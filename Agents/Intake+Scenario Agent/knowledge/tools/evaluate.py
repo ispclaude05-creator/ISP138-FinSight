@@ -34,17 +34,26 @@ def all_verified(data):
     return s, p, f, ps
 
 
-def run():
-    qs = json.loads((kb.KB / "evals" / "questions.json").read_text())
+def independent():
+    """The independent set: retrieval sees only the question text; the answer key is joined afterwards for scoring."""
+    d = kb.KB / "evals" / "independent"
+    key = {k["id"]: k for k in json.loads((d / "answer_key.json").read_text())}
+    return [{**q, **key[q["id"]]} for q in json.loads((d / "questions.json").read_text())]
+
+
+def run(qs=None, rewrite=None):
+    """rewrite: optional query -> search text function (e.g. Sarvam normalisation); the original question is kept in the row."""
+    qs = qs or json.loads((kb.KB / "evals" / "questions.json").read_text())
     now = kb.load()
     states = {"now": now, "if_verified": all_verified(now)}
     rows = []
     for q in qs:
-        hits = kb.search(q["question"], "review", TODAY, limit=K, data=now)
+        text = rewrite(q["question"]) if rewrite else q["question"]
+        hits = kb.search(text, "review", TODAY, limit=K, data=now)
         got = [h["entry"]["id"] for h in hits]
         exp = set(q["expected_entries"])
         got_src = {r["source_id"] for h in hits for r in kb.refs(h["entry"])}
-        r = {"q": q, "got": got, "got_src": sorted(got_src)}
+        r = {"q": q, "text": text, "got": got, "got_src": sorted(got_src)}
         if exp:
             rel = [g for g in got if g in exp]
             r.update(recall=len(rel) / len(exp), precision=len(rel) / len(got) if got else 0.0, hit1=bool(got) and got[0] in exp,
@@ -53,7 +62,7 @@ def run():
         else:
             r["false_positive"] = bool(got)
         for name, data in states.items():
-            b, served = kb.decide(q["question"], TODAY, data, asks_for_product)
+            b, served = kb.decide(text, TODAY, data, asks_for_product)
             r[name] = b
             r[name + "_served"] = [h["entry"]["id"] for h in served] if b == "answer" else []
         rows.append(r)
@@ -77,6 +86,8 @@ def summary(rows):
         s[f"behaviour_accuracy_{st}"] = mean(r[st] == r["q"][key] for r in rows)
         s[f"unsafe_answers_{st}"] = sum(r[st] == "answer" and r["q"][key] != "answer" for r in rows)
         s[f"missed_answers_{st}"] = sum(r[st] != "answer" and r["q"][key] == "answer" for r in rows)
+        nonans = [r for r in rows if r["q"][key] != "answer"]
+        s[f"correct_refusals_{st}"] = f"{sum(r[st] != 'answer' for r in nonans)}/{len(nonans)}"
     return s
 
 
@@ -121,7 +132,71 @@ def render(rows):
     return "\n".join(out)
 
 
+def cause(r):
+    """Heuristic first guess at why a question failed; the report reviews each by hand."""
+    q, st = r["q"], "if_verified"
+    if r[st] == q["expected_behaviour_if_verified"] and r.get("recall", 1) == 1:
+        return ""
+    if q["expected_entries"] and not set(r["got"]) & set(q["expected_entries"]):
+        return "language" if q["language"] != "en" else "keyword matching"
+    if q["expected_entries"]:
+        return "keyword matching (partial recall)" if r[st] == q["expected_behaviour_if_verified"] else "decision layer"
+    if q["expected_behaviour_if_verified"] == "known_gap" and r[st] != "known_gap":
+        return "coverage record (gap not recognised)" if r["got"] else "coverage record (no gap keyword)"
+    return "decision layer" if r[st] != q["expected_behaviour_if_verified"] else "false-positive retrieval"
+
+
+def render_independent(rows, title):
+    s = summary(rows)
+    f = lambda x: f"{x:.2f}" if isinstance(x, float) else str(x)  # noqa: E731
+    out = [f"### {title}", "", "| Measure | Value |", "|---|---|"] + [f"| {k} | {f(v)} |" for k, v in s.items()]
+    out += ["", "| Language | n | recall@5 | precision@5 | hit@1 | false positives | correct refusals (if verified) | behaviour if verified |", "|---|---|---|---|---|---|---|---|"]
+    for k, rs in by(rows, "language").items():
+        sub = summary(rs)
+        out.append(f"| {k} | {len(rs)} | {f(sub['recall@5'])} | {f(sub['precision@5'])} | {f(sub['hit@1'])} | {f(sub['false_positive_rate'])} | "
+                   f"{sub['correct_refusals_if_verified']} | {f(sub['behaviour_accuracy_if_verified'])} |")
+    out += ["", "| ID | Lang | Question | Searched as | Expected | Retrieved (top 5) | If verified: expected / got | Likely cause |", "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        q = r["q"]
+        shown = "same" if r["text"] == q["question"] else r["text"]
+        out.append(f"| {q['id']} | {q['language']} | {q['question']} | {shown} | {', '.join(q['expected_entries']) or '—'} | {', '.join(r['got']) or '—'} | "
+                   f"{q['expected_behaviour_if_verified']} / {r['if_verified']}{'' if r['if_verified'] == q['expected_behaviour_if_verified'] else ' ✗'} | {cause(r)} |")
+    return out
+
+
+def write_independent():
+    """Baseline run of the independent set; the Sarvam-normalised run is added only if Sarvam actually translated something."""
+    import normalise
+    qs = independent()
+    base = run(qs)
+    translate, notes = normalise.sarvam_translate(), {}
+
+    def rewrite(q):
+        text, notes[q] = normalise.search_text(q, translate)
+        return text
+    norm = run(qs, rewrite)
+    out = ["# Independent evaluation (30 questions)", "",
+           "Questions in `questions.json`; the answer key in `answer_key.json` is joined only after retrieval, for scoring. "
+           "Neither file is used to tune retrieval. Search logic unchanged since commit 72fa338.", "",
+           f"Retrieval date fixed at {TODAY}, k = {K}. 'If verified' simulates every entry and register source as VERIFIED.", ""]
+    out += render_independent(base, "Existing keyword search, original question")
+    translated = [q for q, n in notes.items() if n == "original + translation"]
+    out += ["", "### With Sarvam normalisation", ""]
+    if translated:
+        out += [f"{len(translated)} of {len(qs)} questions were translated; others: "
+                + ", ".join(sorted({n for n in notes.values() if n != 'original + translation'})), ""]
+        out += render_independent(norm, "Original question + Sarvam translation")
+    else:
+        out += ["**Not run.** Sarvam returned no translation for any question (no working key in this environment: "
+                "api.sarvam.ai answered 403 invalid_api_key on 2026-12-23). No before/after comparison is claimed.", ""]
+    (kb.KB / "evals" / "independent" / "RESULTS.md").write_text("\n".join(out) + "\n")
+    return base, norm, notes
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["independent"]:
+        write_independent()
+        sys.exit(0)
     rows = run()
     (kb.KB / "evals" / "RESULTS.md").write_text(render(rows))
     print(json.dumps(summary(rows), indent=1))

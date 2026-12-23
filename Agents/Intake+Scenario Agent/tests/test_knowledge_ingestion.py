@@ -318,3 +318,51 @@ def test_evaluation_never_answers_when_it_should_not_and_results_are_current():
     assert s["unsafe_answers_now"] == 0 and s["unsafe_answers_if_verified"] == 0   # safety, not a performance claim
     assert all(r["now"] != "answer" for r in rows)
     assert (KB / "evals" / "RESULTS.md").read_text() == evaluate.render(rows)
+
+
+def test_the_71_question_baseline_is_frozen():
+    import hashlib
+    import json
+    base = json.loads((KB / "evals" / "baseline-2026-12-23" / "summary.json").read_text())
+    assert hashlib.sha256((KB / "evals" / "questions.json").read_bytes()).hexdigest() == base["questions_sha256"]
+
+
+def test_independent_set_keeps_its_answer_key_out_of_the_input():
+    import json
+    d = KB / "evals" / "independent"
+    qs, key = json.loads((d / "questions.json").read_text()), json.loads((d / "answer_key.json").read_text())
+    assert len(qs) == 30 and all(set(q) == {"id", "language", "question"} for q in qs)
+    assert [q["id"] for q in qs] == [k["id"] for k in key] and {q["language"] for q in qs} == {"en", "hi", "hinglish"}
+    assert not {q["question"] for q in qs} & {q["question"] for q in EVAL}   # separate from the 71
+    for k in key:
+        assert all(i in BY_ID for i in k["expected_entries"]) and k["why"] and k["answer_allowed_now"] is False
+
+
+def test_review_workflow_refuses_unsafe_verifications():
+    import review
+    sources, _, facts, _ = kb.load()
+    ok = {c: True for c in review.FACT_CHECKS}
+    d = lambda i, **kw: {"type": "fact", "id": i, "decision": "VERIFIED", "reviewer": "A. Reviewer", "date": "2026-12-01", "checks": ok, **kw}  # noqa: E731
+    src = lambda i: {"type": "source", "id": i, "decision": "VERIFIED", "reviewer": "A. Reviewer", "date": "2026-12-01",  # noqa: E731
+                     "checks": {c: True for c in review.SOURCE_CHECKS}}
+    dicgc = "dicgc.cover_per_depositor_per_bank"
+    cited = sorted({r["source_id"] for r in kb.refs(BY_ID[dicgc])})
+    assert review.problems([d(dicgc)] + [src(s) for s in cited], sources, facts) == []
+    assert review.problems([d(dicgc)], sources, facts)                                       # sources not verified
+    assert review.problems([d(dicgc, reviewer="Claude")] + [src(s) for s in cited], sources, facts)   # not a person
+    nps = "nps.all_citizen.entry_age_page"                                                   # conflict, other side not resolvable
+    assert any("cross-check" in p for p in review.problems([d(nps), src("pfrda-nps-all-citizen")], sources, facts))
+    assert review.problems([{**d(nps), "decision": "NEEDS_MORE_EVIDENCE"}], sources, facts)  # needs notes
+    assert (KB / "review" / "FACT_REVIEW.md").read_text() == review.sheet(sources, facts)
+    assert __import__("json").loads((KB / "review" / "decisions.json").read_text()) == []    # nothing decided on the team's behalf
+
+
+def test_normalisation_never_lets_a_translation_change_numbers_or_tax_years():
+    import normalise
+    q = "नई टैक्स व्यवस्था में 87A की छूट कितनी है? AY 2026-27"
+    assert normalise.search_text(q, lambda t: "What is the 87A rebate in the new tax regime? AY 2026-27")[1] == "original + translation"
+    assert normalise.search_text(q, lambda t: "What is the 87A rebate? AY 2025-26")[0] == q
+    assert normalise.search_text(q, lambda t: "What is the rebate in the new regime? AY 2026-27")[0] == q     # 87A dropped
+    assert normalise.search_text("salary 12 lakh hai", lambda t: "salary is 1.2 million")[0] == "salary 12 lakh hai"
+    assert normalise.search_text("₹५००० बचत", lambda t: "save ₹5000")[1] == "original + translation"
+    assert normalise.search_text("anything", lambda t: t)[1] == "unchanged"

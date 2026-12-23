@@ -19,6 +19,11 @@ Official Indian financial rules and explanations, each traced to an official doc
 | `synonyms.json` | Indian English, Hindi and Hinglish search synonyms |
 | `ANSWER_BEHAVIOUR.md` | How the future assistant answers for each retrieval outcome |
 | `evals/questions.json`, `evals/RESULTS.md` | Retrieval and answer-behaviour evaluation (`python3 tools/evaluate.py`) |
+| `evals/baseline-2026-12-23/` | Frozen results of the 71-question set (development set: do not tune against it further) |
+| `evals/independent/` | 30 held-out questions; `questions.json` is the only retrieval input, `answer_key.json` is joined for scoring (`python3 tools/evaluate.py independent`) |
+| `review/` | Human verification workflow: `FACT_REVIEW.md` sheet, `decisions.json`, `tools/review.py` |
+| `ACQUISITION_PRIORITY.md` | Which sources to collect next and why (nothing on it is collected) |
+| `tools/normalise.py` | Search-only Hindi/Hinglish normalisation via the existing Sarvam integration (evaluation only, not wired in) |
 
 ## Rules
 - **Official primary sources only:** RBI, SEBI, Income Tax Department / CBDT, EPFO, PFRDA, DICGC, National Savings Institute, Ministry of Finance. Cite a document only once it is `obtained`.

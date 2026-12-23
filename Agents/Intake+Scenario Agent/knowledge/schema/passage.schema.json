@@ -5,18 +5,85 @@
   "description": "A Markdown file in passages/<category>/ explaining one concept (what KYC is, how an EMI works...). It starts with a JSON front-matter block between lines of three dashes (JSON is valid YAML, so no extra dependency), then a plain-language body. Agents may retrieve and quote passages. Passages never supply numbers to calculations: any number a body states must also be a VERIFIED fact listed in fact_ids.",
   "type": "object",
   "additionalProperties": false,
-  "allOf": [{"$ref": "common.schema.json#/$defs/lifecycle"}],
-  "required": ["id", "category", "title", "topics", "keywords", "language", "sources", "fact_ids",
-               "status", "retrieved_on", "review_by", "applies", "verification", "supersedes", "superseded_by"],
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/lifecycle"
+    }
+  ],
+  "required": [
+    "id",
+    "category",
+    "title",
+    "topics",
+    "keywords",
+    "language",
+    "sources",
+    "fact_ids",
+    "status",
+    "retrieved_on",
+    "review_by",
+    "applies",
+    "verification",
+    "supersedes",
+    "superseded_by",
+    "corroborated_by",
+    "scope",
+    "cross_check"
+  ],
   "properties": {
-    "id": {"$ref": "common.schema.json#/$defs/id"},
-    "category": {"$ref": "common.schema.json#/$defs/category"},
-    "title": {"type": "string", "minLength": 3},
-    "topics": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "Kinds of passage, e.g. definition, banking_concept, savings_principle, loan_concept, literacy."},
-    "keywords": {"type": "array", "items": {"type": "string"}, "description": "Extra search words for this passage; general synonyms live in synonyms.json."},
-    "language": {"enum": ["en"]},
-    "sources": {"type": "array", "minItems": 1, "items": {"$ref": "common.schema.json#/$defs/source_ref"}},
-    "fact_ids": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/id"}, "description": "Facts whose values the body mentions."},
-    "status": true, "retrieved_on": true, "review_by": true, "applies": true, "verification": true, "supersedes": true, "superseded_by": true
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "category": {
+      "$ref": "common.schema.json#/$defs/category"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "Kinds of passage, e.g. definition, banking_concept, savings_principle, loan_concept, literacy."
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Extra search words for this passage; general synonyms live in synonyms.json."
+    },
+    "language": {
+      "enum": [
+        "en"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/source_ref"
+      }
+    },
+    "fact_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Facts whose values the body mentions."
+    },
+    "status": true,
+    "retrieved_on": true,
+    "review_by": true,
+    "applies": true,
+    "verification": true,
+    "supersedes": true,
+    "superseded_by": true,
+    "corroborated_by": true,
+    "scope": true,
+    "cross_check": true
   }
 }

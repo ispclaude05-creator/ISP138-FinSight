@@ -2,7 +2,7 @@
 
 Official Indian financial rules and explanations, each traced to an official document and approved by a person before use. See [ADR-0011](../../../docs/adr/ADR-0011-verified-financial-knowledge-base.md).
 
-**Status:** phases 1-2 (schema, source registry, acquisition manifest). The registry starts from the team's `FinSight_Official_Financial_Knowledge_Source_Register.xlsx` (23 rows, checked 23 Dec 2026) plus sources Claude proposed, pending team review. There are no facts or passages yet, and nothing reads this folder yet.
+**Status:** phases 1-2 (schema, source registry, acquisition manifest). The registry starts from the team's `FinSight_Official_Financial_Knowledge_Source_Register.xlsx` (23 rows, checked 23 Dec 2026) plus sources Claude proposed, pending team review. Phase 3 (controlled ingestion) has started: 7 draft facts and 4 draft passages from the collected register sources, all DRAFT and unservable until a team member verifies them. Proposed sources live in `proposed_sources.json` (PENDING_REVIEW). No agent reads this folder yet.
 
 | Path | What |
 |---|---|
@@ -22,6 +22,25 @@ Official Indian financial rules and explanations, each traced to an official doc
 - **Facts are for code; passages are for reading.** The engine and the Compliance Guard read facts. Agents retrieve passages. A number in a passage body must be a fact listed in `fact_ids`.
 - **No FinSight policy here.** Rules FinSight chose itself (such as the emergency-fund target) live in engine config and ADRs.
 - **Review-by dates:** quarterly rates expire at the end of the quarter, tax facts at the end of their financial year, everything else within a year.
+
+## Ingestion, serving and retrieval (`tools/kb.py`)
+
+- `python3 tools/kb.py check` checks every fact and passage against its archived source. Each entry must cite a collected register source
+  whose file still matches its SHA-256 and declared size. The quote must appear verbatim on the cited PDF page or web page, and every number
+  in a fact must be in its quote. Outdated sources cannot supply facts. A possibly superseded source needs a `cross_check` against the later
+  authority. Tax entries must carry their assessment year and be scoped away from the Income-tax Act, 2025 and Tax Year 2026-27. A passage
+  may state only numbers from the facts it lists, and text that reads as instructions to the model is refused.
+- An entry is **served** only when all of these hold:
+  - a named person has set it, and every source it cites, to VERIFIED;
+  - the source is current;
+  - any cross-check is `consistent`;
+  - it is not superseded or past `review_by`;
+  - it is in force on the date asked about.
+
+  Today nothing is served.
+- `python3 tools/kb.py search "query"` is keyword and metadata retrieval with Indian, Hindi and Hinglish synonyms (`synonyms.json`). In
+  review mode it shows every match and why it is blocked. A query naming something an entry is scoped away from never returns that entry.
+- Page numbers are PDF page numbers (the first page of the file is 1), which may differ from the number printed on the page.
 
 ## Reviewing an entry
 1. Open the stored file at the page and section given.

@@ -5,20 +5,102 @@
   "description": "One number, date or rule value from an official document (a tax limit, an interest rate, the deposit insurance cover...). Facts are read only by deterministic code (the engine, the Compliance Guard), and only when VERIFIED and applicable on the date asked about. The LLM never derives a value from a passage. One file per category in facts/, each an array of facts.",
   "type": "object",
   "additionalProperties": false,
-  "allOf": [{"$ref": "common.schema.json#/$defs/lifecycle"}],
-  "required": ["id", "category", "label", "rule", "value", "unit", "qualifier", "attributes", "source",
-               "status", "retrieved_on", "review_by", "applies", "verification", "supersedes", "superseded_by"],
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/lifecycle"
+    }
+  ],
+  "required": [
+    "id",
+    "category",
+    "label",
+    "rule",
+    "value",
+    "unit",
+    "qualifier",
+    "attributes",
+    "source",
+    "status",
+    "retrieved_on",
+    "review_by",
+    "applies",
+    "verification",
+    "supersedes",
+    "superseded_by",
+    "corroborated_by",
+    "scope",
+    "cross_check"
+  ],
   "properties": {
-    "id": {"$ref": "common.schema.json#/$defs/id", "description": "Stable key, e.g. \"dicgc.cover_per_depositor_per_bank\". A new value with a new period gets a new id and supersedes the old one."},
-    "category": {"$ref": "common.schema.json#/$defs/category"},
-    "label": {"type": "string", "minLength": 3, "description": "Short name shown with citations."},
-    "rule": {"type": "string", "minLength": 10, "description": "The extracted rule in one plain sentence, faithful to the quote."},
-    "value": {"type": ["number", "string", "boolean"]},
-    "unit": {"enum": ["INR", "percent_per_year", "percent", "months", "years", "days", "date", "count", "boolean", "text"]},
-    "qualifier": {"type": ["string", "null"], "description": "What the value is per or of, e.g. \"per depositor, per bank, principal and interest together\"."},
-    "attributes": {"type": "object", "description": "Other structured details from the same quote, e.g. {\"compounding\": \"yearly\"}. Primitive values only.",
-                   "additionalProperties": {"type": ["number", "string", "boolean", "null"]}},
-    "source": {"$ref": "common.schema.json#/$defs/source_ref"},
-    "status": true, "retrieved_on": true, "review_by": true, "applies": true, "verification": true, "supersedes": true, "superseded_by": true
+    "id": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Stable key, e.g. \"dicgc.cover_per_depositor_per_bank\". A new value with a new period gets a new id and supersedes the old one."
+    },
+    "category": {
+      "$ref": "common.schema.json#/$defs/category"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Short name shown with citations."
+    },
+    "rule": {
+      "type": "string",
+      "minLength": 10,
+      "description": "The extracted rule in one plain sentence, faithful to the quote."
+    },
+    "value": {
+      "type": [
+        "number",
+        "string",
+        "boolean"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "INR",
+        "percent_per_year",
+        "percent",
+        "months",
+        "years",
+        "days",
+        "date",
+        "count",
+        "boolean",
+        "text"
+      ]
+    },
+    "qualifier": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "What the value is per or of, e.g. \"per depositor, per bank, principal and interest together\"."
+    },
+    "attributes": {
+      "type": "object",
+      "description": "Other structured details from the same quote, e.g. {\"compounding\": \"yearly\"}. Primitive values only.",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source_ref"
+    },
+    "status": true,
+    "retrieved_on": true,
+    "review_by": true,
+    "applies": true,
+    "verification": true,
+    "supersedes": true,
+    "superseded_by": true,
+    "corroborated_by": true,
+    "scope": true,
+    "cross_check": true
   }
 }

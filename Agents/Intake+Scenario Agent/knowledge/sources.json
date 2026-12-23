@@ -2,7 +2,7 @@
   {
     "id": "rbi-fe-fame-page",
     "authority": "RBI",
-    "title": "FAME Booklet - RBI Financial Education page",
+    "title": "FAME — Financial Awareness Messages (Fourth Edition)",
     "doc_type": "web_page",
     "reference": null,
     "publication_date": null,
@@ -44,7 +44,8 @@
         "http_status": 200,
         "final_url": "https://rbi.org.in/FinancialEducation/fame.aspx",
         "content_type": "text/html; charset=utf-8",
-        "bytes": 40391
+        "bytes": 40391,
+        "declared_bytes": 40391
       }
     },
     "supersession_check": "RBI page confirms FAME and its themes; capture exact file and edition metadata.",
@@ -59,7 +60,9 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "FAME Booklet - RBI Financial Education page",
+    "corrections": []
   },
   {
     "id": "rbi-fame-4th-edition-2024",
@@ -70,7 +73,8 @@
     "publication_date": null,
     "categories": [
       "personal_finance",
-      "banking_kyc"
+      "banking_kyc",
+      "loans_emi"
     ],
     "priority": "P1",
     "needed_for": [
@@ -78,7 +82,8 @@
       "budgeting",
       "basic banking",
       "digital finance",
-      "consumer protection"
+      "consumer protection",
+      "responsible borrowing and credit scores (FAME Messages 1 and 3, per its table of contents)"
     ],
     "format": "pdf",
     "edition": "Fourth Edition - February 2024",
@@ -107,7 +112,8 @@
         "http_status": 200,
         "final_url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
         "content_type": "application/pdf",
-        "bytes": 6908732
+        "bytes": 6908732,
+        "declared_bytes": 6908732
       }
     },
     "supersession_check": "Check for a fifth edition at each review.",
@@ -122,12 +128,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+    "corrections": []
   },
   {
     "id": "rbi-beaware",
     "authority": "RBI",
-    "title": "BE(A)WARE - A booklet on Modus Operandi of Financial Fraudsters",
+    "title": "BE(A)WARE booklet",
     "doc_type": "guide",
     "reference": null,
     "publication_date": null,
@@ -168,7 +176,8 @@
         "http_status": 200,
         "final_url": "https://m.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
         "content_type": "application/pdf",
-        "bytes": 2836686
+        "bytes": 2836686,
+        "declared_bytes": 2836686
       }
     },
     "supersession_check": "Confirm this is the current official edition.",
@@ -183,12 +192,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "BE(A)WARE - A booklet on Modus Operandi of Financial Fraudsters",
+    "corrections": []
   },
   {
     "id": "rbi-fe-portal",
     "authority": "RBI",
-    "title": "RBI Financial Education portal (home)",
+    "title": "Financial Education portal",
     "doc_type": "portal",
     "reference": null,
     "publication_date": null,
@@ -228,7 +239,8 @@
         "http_status": 200,
         "final_url": "https://rbi.org.in/financialeducation/Home.aspx",
         "content_type": "text/html; charset=utf-8",
-        "bytes": 39963
+        "bytes": 39963,
+        "declared_bytes": 39963
       }
     },
     "supersession_check": "Use to discover current posters, booklets and language versions.",
@@ -243,12 +255,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "RBI Financial Education portal (home)",
+    "corrections": []
   },
   {
     "id": "rbi-functions-working-2024",
     "authority": "RBI",
-    "title": "RBI's Functions and Working (2024 edition)",
+    "title": "Functions and Working of RBI — 2024 edition",
     "doc_type": "publication",
     "reference": null,
     "publication_date": "2026-02-12",
@@ -287,7 +301,8 @@
         "http_status": 200,
         "final_url": "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23794",
         "content_type": "text/html; charset=utf-8",
-        "bytes": 1023216
+        "bytes": 1023216,
+        "declared_bytes": 1023216
       }
     },
     "supersession_check": "Background only; not a substitute for current operational directions.",
@@ -302,12 +317,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "RBI's Functions and Working (2024 edition)",
+    "corrections": []
   },
   {
     "id": "rbi-nsfe-2020-2025",
     "authority": "RBI",
-    "title": "National Strategy for Financial Education: 2020-2025",
+    "title": "Financial Literacy / FEPA report",
     "doc_type": "report",
     "reference": null,
     "publication_date": "2021-03-17",
@@ -347,7 +364,8 @@
         "http_status": 200,
         "final_url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?ID=1156",
         "content_type": "text/html; charset=utf-8",
-        "bytes": 213253
+        "bytes": 213253,
+        "declared_bytes": 213253
       }
     },
     "supersession_check": "Use for educational context only.",
@@ -362,12 +380,27 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "National Strategy for Financial Education: 2020-2025",
+    "corrections": [
+      {
+        "field": "title",
+        "register_value": "Financial Literacy / FEPA report",
+        "found_value": "National Strategy for Financial Education: 2020-2025",
+        "evidence": "Page heading and date on rbi.org.in (Date : 17 Mar 2021). The register calls it 'Financial Literacy / FEPA report'."
+      },
+      {
+        "field": "currency",
+        "register_value": "Older report; verify publication date",
+        "found_value": "Outdated strategy (period 2020-2025 has ended)",
+        "evidence": "Strategy period stated in its title; dated 17 Mar 2021. Not the current strategy; a successor was not checked."
+      }
+    ]
   },
   {
     "id": "itd-salaried-ay2026-27",
     "authority": "Income Tax Department",
-    "title": "Salaried Individuals for AY 2026-27",
+    "title": "Individual / salaried taxpayer guidance — AY 2026–27",
     "doc_type": "web_page",
     "reference": null,
     "publication_date": null,
@@ -382,7 +415,7 @@
     ],
     "format": "web_page",
     "edition": null,
-    "effective_period": "AY 2026-27 (FY 2025-26)",
+    "effective_period": "AY 2026-27",
     "origin": {
       "register": "FinSight_Official_Financial_Knowledge_Source_Register.xlsx",
       "row": 6,
@@ -407,7 +440,8 @@
         "http_status": 200,
         "final_url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
         "content_type": "text/html; charset=utf-8",
-        "bytes": 189549
+        "bytes": 189549,
+        "declared_bytes": 189549
       }
     },
     "supersession_check": "Check applicable Act, tax year and assessment year before ingestion.",
@@ -416,18 +450,20 @@
       "official": true,
       "basis": "www.incometax.gov.in, the Income Tax Department e-filing portal.",
       "currency": "current",
-      "findings": "Page title and text are for AY 2026-27 and cite the Income Tax Act, 1961. Server last-modified 16 Dec 2026. Rules for tax year 2026-27 onwards (possibly under the Income-tax Act, 2025) are not on this page."
+      "findings": "Page title and text are for AY 2026-27 and cite the Income Tax Act, 1961. Server last-modified 16 Dec 2026. Rules for tax year 2026-27 onwards (possibly under the Income-tax Act, 2025) are not on this page. Scope: AY 2026-27 under the Income Tax Act, 1961 only; not for the Income-tax Act, 2025 or Tax Year 2026-27."
     },
     "verification": {
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "Salaried Individuals for AY 2026-27",
+    "corrections": []
   },
   {
     "id": "itd-itr1-faq",
     "authority": "Income Tax Department",
-    "title": "File ITR-1 (Sahaj) Online - FAQs",
+    "title": "ITR-1 FAQs",
     "doc_type": "faq",
     "reference": null,
     "publication_date": null,
@@ -468,7 +504,8 @@
         "http_status": 200,
         "final_url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ",
         "content_type": "text/html; charset=utf-8",
-        "bytes": 129195
+        "bytes": 129195,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Keep tax year and assessment year labels explicit.",
@@ -477,13 +514,15 @@
       "official": true,
       "basis": "www.incometax.gov.in.",
       "currency": "current",
-      "findings": "Server last-modified 19 Dec 2026. Keep AY labels explicit when extracting."
+      "findings": "Server last-modified 19 Dec 2026. Keep AY labels explicit when extracting. Scope: AY 2026-27 under the Income Tax Act, 1961 only; not for the Income-tax Act, 2025 or Tax Year 2026-27."
     },
     "verification": {
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "File ITR-1 (Sahaj) Online - FAQs",
+    "corrections": []
   },
   {
     "id": "itd-tax-estimator-manual",
@@ -526,7 +565,8 @@
         "http_status": 200,
         "final_url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-and-tax-estimator-um",
         "content_type": "text/html; charset=utf-8",
-        "bytes": 117444
+        "bytes": 117444,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Reference only; not an independently validated FinSight calculator.",
@@ -541,7 +581,9 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "Income and Tax Estimator User Manual",
+    "corrections": []
   },
   {
     "id": "itd-itr2-faq",
@@ -585,7 +627,8 @@
         "http_status": 200,
         "final_url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/itr-2/itr-2-faqs",
         "content_type": "text/html; charset=utf-8",
-        "bytes": 122842
+        "bytes": 122842,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Include if in scope; check current-year version.",
@@ -594,13 +637,15 @@
       "official": true,
       "basis": "www.incometax.gov.in.",
       "currency": "current",
-      "findings": "Server last-modified 22 Dec 2026. For salary plus other income; in scope only if the team decides so."
+      "findings": "Server last-modified 22 Dec 2026. For salary plus other income; in scope only if the team decides so. Scope: AY 2026-27 under the Income Tax Act, 1961 only; not for the Income-tax Act, 2025 or Tax Year 2026-27."
     },
     "verification": {
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "ITR-2 FAQs",
+    "corrections": []
   },
   {
     "id": "epfo-employee-booklet",
@@ -646,7 +691,8 @@
         "http_status": 403,
         "final_url": "https://www.epfo.gov.in:443/site_docs/PDFs/MiscPDFs/Employees_Information_Booklet.pdf",
         "content_type": "text/html",
-        "bytes": 919
+        "bytes": 919,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Check for a newer employee guide.",
@@ -661,7 +707,9 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": null,
+    "corrections": []
   },
   {
     "id": "epfo-epf-scheme-1952",
@@ -704,7 +752,8 @@
         "http_status": 403,
         "final_url": "https://www.epfo.gov.in:443/site_docs/PDFs/Downloads_PDFs/EPFScheme.pdf",
         "content_type": "text/html",
-        "bytes": 919
+        "bytes": 919,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Pair with current amendments and notifications.",
@@ -719,7 +768,9 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": null,
+    "corrections": []
   },
   {
     "id": "epfo-portal",
@@ -765,7 +816,8 @@
         "http_status": 403,
         "final_url": "https://www.epfo.gov.in:443/",
         "content_type": "text/html",
-        "bytes": 919
+        "bytes": 919,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Discover current FAQs, circulars and member guidance.",
@@ -780,12 +832,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": null,
+    "corrections": []
   },
   {
     "id": "pfrda-nps-all-citizen",
     "authority": "PFRDA",
-    "title": "NPS All Citizen Model - PFRDA",
+    "title": "NPS — All Citizen Model",
     "doc_type": "web_page",
     "reference": null,
     "publication_date": null,
@@ -826,7 +880,8 @@
         "http_status": 200,
         "final_url": "https://pfrda.org.in/schemes/national-pension-system/nps-for-all-citizen-models",
         "content_type": "text/html;charset=UTF-8",
-        "bytes": 515525
+        "bytes": 515525,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Cross-check current PFRDA regulations and circulars.",
@@ -841,12 +896,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "NPS All Citizen Model - PFRDA",
+    "corrections": []
   },
   {
     "id": "pfrda-nps-all-citizen-faq",
     "authority": "PFRDA",
-    "title": "NPS - All Citizen Model (FAQs) - PFRDA",
+    "title": "NPS All Citizen Model FAQs",
     "doc_type": "faq",
     "reference": null,
     "publication_date": null,
@@ -884,7 +941,8 @@
         "http_status": 200,
         "final_url": "https://pfrda.org.in/w/faqs/nps-all-citizen-model",
         "content_type": "text/html;charset=UTF-8",
-        "bytes": 543034
+        "bytes": 543034,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Record FAQ update date if displayed.",
@@ -899,12 +957,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "NPS - All Citizen Model (FAQs) - PFRDA",
+    "corrections": []
   },
   {
     "id": "pfrda-nps-exit-faq-2026-03",
     "authority": "PFRDA",
-    "title": "FAQs - Exits & Withdrawals from NPS for All Citizen Model (Updated on March 2026)",
+    "title": "NPS Exit and Withdrawal guidance",
     "doc_type": "faq",
     "reference": null,
     "publication_date": null,
@@ -944,7 +1004,8 @@
         "http_status": 200,
         "final_url": "https://pfrda.org.in/documents/33652/676426/Exits%2Band%2BWithdrawals%2Bunder%2BNPS%2Bfor%2BAll%2BCitizen%2BModel.pdf",
         "content_type": "application/pdf",
-        "bytes": 314916
+        "bytes": 314916,
+        "declared_bytes": 314916
       }
     },
     "supersession_check": "Cross-check latest regulations; do not assume this PDF is current.",
@@ -959,12 +1020,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "FAQs - Exits & Withdrawals from NPS for All Citizen Model (Updated on March 2026)",
+    "corrections": []
   },
   {
     "id": "npstrust-portal",
     "authority": "PFRDA",
-    "title": "NATIONAL PENSION SYSTEM TRUST - Home",
+    "title": "NPS Trust",
     "doc_type": "portal",
     "reference": null,
     "publication_date": null,
@@ -1004,7 +1067,8 @@
         "http_status": 200,
         "final_url": "https://npstrust.org.in/",
         "content_type": "text/html; charset=UTF-8",
-        "bytes": 89910
+        "bytes": 89910,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Supplement PFRDA primary regulatory material.",
@@ -1019,12 +1083,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "NATIONAL PENSION SYSTEM TRUST - Home",
+    "corrections": []
   },
   {
     "id": "dicgc-faqs",
     "authority": "DICGC",
-    "title": "FAQ | DICGC",
+    "title": "FAQs",
     "doc_type": "faq",
     "reference": null,
     "publication_date": null,
@@ -1065,7 +1131,8 @@
         "http_status": 200,
         "final_url": "https://www.dicgc.org.in/FAQs",
         "content_type": "text/html; charset=UTF-8",
-        "bytes": 134092
+        "bytes": 134092,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Capture exact coverage conditions and updates.",
@@ -1080,12 +1147,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "FAQ | DICGC",
+    "corrections": []
   },
   {
     "id": "dicgc-guide",
     "authority": "DICGC",
-    "title": "A Guide to Deposit Insurance | DICGC",
+    "title": "Guide to Deposit Insurance",
     "doc_type": "web_page",
     "reference": null,
     "publication_date": null,
@@ -1125,7 +1194,8 @@
         "http_status": 200,
         "final_url": "https://www.dicgc.org.in/guide-to-deposit-insurance",
         "content_type": "text/html; charset=UTF-8",
-        "bytes": 120881
+        "bytes": 120881,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Check current statutory rules and bank/category coverage.",
@@ -1140,12 +1210,14 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "A Guide to Deposit Insurance | DICGC",
+    "corrections": []
   },
   {
     "id": "dicgc-leaflet-2025-26",
     "authority": "DICGC",
-    "title": "DICGC Information Leaflet 2025-26",
+    "title": "Information Leaflet 2025–26",
     "doc_type": "guide",
     "reference": null,
     "publication_date": null,
@@ -1183,7 +1255,8 @@
         "http_status": 200,
         "final_url": "https://www.dicgc.org.in/sites/default/files/2026-12/dicgc-informationleaflet-2025-26.pdf",
         "content_type": "application/pdf",
-        "bytes": 1927301
+        "bytes": 1927301,
+        "declared_bytes": 1927301
       }
     },
     "supersession_check": "Verify file exists and is the official leaflet before ingestion.",
@@ -1198,7 +1271,9 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": "DICGC Information Leaflet 2025-26",
+    "corrections": []
   },
   {
     "id": "nsi-ppf-scheme-2019",
@@ -1241,7 +1316,8 @@
         "http_status": 0,
         "final_url": "https://www.nsiindia.gov.in/writereaddata/SchemeRules/PublicProvidentFundSchemeRule.pdf",
         "content_type": null,
-        "bytes": null
+        "bytes": null,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Pair with later amendments and current operating rules.",
@@ -1256,7 +1332,9 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": null,
+    "corrections": []
   },
   {
     "id": "nsi-ppf-page",
@@ -1302,7 +1380,8 @@
         "http_status": 0,
         "final_url": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=55",
         "content_type": null,
-        "bytes": null
+        "bytes": null,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Check consistency with amended scheme rules.",
@@ -1317,7 +1396,9 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": null,
+    "corrections": []
   },
   {
     "id": "nsi-small-savings-rates",
@@ -1360,7 +1441,8 @@
         "http_status": 0,
         "final_url": "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=132",
         "content_type": null,
-        "bytes": null
+        "bytes": null,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Refresh quarterly and retain historical versions.",
@@ -1375,7 +1457,9 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
+    },
+    "title_on_source": null,
+    "corrections": []
   },
   {
     "id": "nsi-portal",
@@ -1420,7 +1504,8 @@
         "http_status": 0,
         "final_url": "https://www.nsiindia.gov.in/",
         "content_type": null,
-        "bytes": null
+        "bytes": null,
+        "declared_bytes": null
       }
     },
     "supersession_check": "Discover scheme-specific rules and updates.",
@@ -1435,1505 +1520,8 @@
       "status": "DRAFT",
       "verified_by": null,
       "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-cb-kyc-2025",
-    "authority": "RBI",
-    "title": "Reserve Bank of India (Commercial Banks – Know Your Customer) Directions, 2025 (Updated as on November 27, 2026)",
-    "doc_type": "master_direction",
-    "reference": null,
-    "publication_date": "2025-11-28",
-    "categories": [
-      "banking_kyc"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: what KYC is and why banks ask for it",
-      "passage: officially valid documents (OVDs) for KYC",
-      "passage: periodic updation of KYC (re-KYC)",
-      "passage: small accounts",
-      "fact: re-KYC periodicity by customer risk category"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions; the full text is on the page, and the PDF link is next to the title (rbidocs.rbi.org.in, which asks a human check before download).",
-      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
     },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Replaces the Master Direction - KYC Direction, 2016 for commercial banks.",
-    "notes": "Applies to commercial banks; small finance banks, payments banks, co-operative banks and NBFCs have parallel directions (P2). PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/169MD.PDF",
-    "format": "web_page",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "current",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-cb-responsible-business-conduct-2025",
-    "authority": "RBI",
-    "title": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025 (Updated as on October 1, 2026)",
-    "doc_type": "master_direction",
-    "reference": "RBI/2025-26/170 DOR.MCS.REC.No.89/01-01-032/2025-26",
-    "publication_date": "2025-11-28",
-    "categories": [
-      "banking_kyc",
-      "deposit_insurance_protection",
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: basic savings bank deposit account (BSBDA)",
-      "passage: minimum balance charges",
-      "passage: nomination",
-      "passage: inoperative accounts and unclaimed deposits",
-      "fact: customer liability limits for unauthorised electronic transactions (zero / limited liability, reporting days)",
-      "passage: what to do after an unauthorised transaction",
-      "passage: Key Facts Statement and annual percentage rate",
-      "passage: penal charges in loan accounts",
-      "fact: days to return property documents after repayment and compensation for delay",
-      "fact: pre-payment charges on floating-rate loans to individuals",
-      "passage: options at a floating-rate reset",
-      "passage: grievance redress at the bank"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions (Commercial Banks). Chapters: III Customer Service, IV Customer Guidance and Protection, V Financial Inclusion, VII Deposit Accounts, VIII Responsible Lending Conduct, X Repeal.",
-      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Check Chapter X for the circulars it repeals (it covers the earlier customer service, BSBDA, customer liability, inoperative accounts, KFS, penal charges, property documents, pre-payment and reset instructions).",
-    "notes": "Reference: RBI/2025-26/170 DOR.MCS.REC.No.89/01-01-032/2025-26. PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/170MD.PDF",
-    "format": "web_page",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "current",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-cb-interest-deposits-2025",
-    "authority": "RBI",
-    "title": "Reserve Bank of India (Commercial Banks – Interest Rate on Deposits) Directions, 2025 (Updated as on October 01, 2026)",
-    "doc_type": "master_direction",
-    "reference": null,
-    "publication_date": "2025-11-28",
-    "categories": [
-      "banking_kyc",
-      "savings_schemes"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: how savings account interest is calculated",
-      "passage: premature withdrawal of term deposits"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions (Commercial Banks).",
-      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13157",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/153MD.PDF",
-    "format": "web_page",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "current",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-charter-customer-rights",
-    "authority": "RBI",
-    "title": "Charter of Customer Rights",
-    "doc_type": "guide",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "banking_kyc",
-      "deposit_insurance_protection"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: the customer rights (fair treatment, transparency, suitability, privacy, grievance redress)"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Consumer Education pages; not found in the 2025 directions, so check whether it is still current.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: issued December 2014 (confirm).",
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "dicgc-act",
-    "authority": "DICGC",
-    "title": "The Deposit Insurance and Credit Guarantee Corporation Act, 1961 (copy dated February 2025)",
-    "doc_type": "act",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "deposit_insurance_protection"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: deposit insurance cover per depositor per bank",
-      "fact: time limit for interim payment when a bank is under restrictions",
-      "passage: what deposit insurance covers and does not cover"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.dicgc.org.in",
-      "where_to_find": "Information Corner > Legal Framework > DICGC Act.",
-      "url": "https://www.dicgc.org.in/sites/default/files/2025-04/dicgc-act-1961-february-2025.pdf",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check for amendments after February 2025 and the notification that sets the current cover amount.",
-    "notes": null,
-    "format": "pdf",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "unknown",
-      "findings": "Proposed by Claude, not in the team register: pending team review. Copy dated February 2025; later amendments not checked."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "dicgc-insured-banks",
-    "authority": "DICGC",
-    "title": "List of Insured Banks",
-    "doc_type": "list",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "deposit_insurance_protection"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: how to check whether a bank is insured"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.dicgc.org.in",
-      "where_to_find": "Deposit Insurance > List of Insured Banks.",
-      "url": "https://www.dicgc.org.in/insured-banks",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "A live list: record the 'as on' date.",
-    "notes": null,
-    "format": "web_page",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "current",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-ios-2021",
-    "authority": "RBI",
-    "title": "The Reserve Bank - Integrated Ombudsman Scheme, 2021 (as amended)",
-    "doc_type": "master_direction",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "deposit_insurance_protection",
-      "banking_kyc",
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: when and how to complain to the RBI Ombudsman",
-      "fact: days to wait for the bank's reply before going to the Ombudsman",
-      "fact: time limit to file with the Ombudsman"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "RBI complaint portal (cms.rbi.org.in) and Consumer Education pages; not on the Master Directions list.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. The 2025 directions refer to it, so it appears to remain in force.",
-    "notes": "Expected: 12 Nov 2021 (confirm amendments).",
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-cb-cards-2025",
-    "authority": "RBI",
-    "title": "Reserve Bank of India (Commercial Banks – Credit Cards and Debit Cards: Issuance and Conduct) Directions, 2025 (Updated as on October 1, 2026)",
-    "doc_type": "master_direction",
-    "reference": null,
-    "publication_date": "2025-11-28",
-    "categories": [
-      "loans_emi",
-      "deposit_insurance_protection"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: minimum amount due and interest on revolving credit",
-      "passage: billing cycle, statement and late payment charges",
-      "passage: closing a credit card",
-      "fact: time limit for card closure requests"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions (Commercial Banks).",
-      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Replaces the Master Direction - Credit Card and Debit Card, 2022 for commercial banks.",
-    "notes": "PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/155MD.PDF",
-    "format": "web_page",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "current",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-cb-interest-advances-2025",
-    "authority": "RBI",
-    "title": "Reserve Bank of India (Commercial Banks – Interest Rates on Advances) Directions, 2025",
-    "doc_type": "master_direction",
-    "reference": null,
-    "publication_date": "2025-11-28",
-    "categories": [
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: floating vs fixed rate loans",
-      "passage: external benchmark lending rate (EBLR) and reset",
-      "passage: interest rate disclosure"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions (Commercial Banks).",
-      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13149",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Replaces the Master Direction - Interest Rate on Advances, 2016 for commercial banks.",
-    "notes": "PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/161MD.PDF",
-    "format": "web_page",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "current",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-cb-credit-facilities-2025",
-    "authority": "RBI",
-    "title": "Reserve Bank of India (Commercial Banks – Credit Facilities) Directions, 2025 (Updated as on October 1, 2026)",
-    "doc_type": "master_direction",
-    "reference": null,
-    "publication_date": "2025-11-28",
-    "categories": [
-      "loans_emi",
-      "deposit_insurance_protection"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: digital lending (lending apps, cooling-off period, checking the regulated lender)",
-      "passage: loans to individuals: general conditions"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions (Commercial Banks).",
-      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Now holds the digital lending provisions for commercial banks.",
-    "notes": "Many lending apps partner NBFCs, which have their own parallel directions (P2). PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/154MD.PDF",
-    "format": "web_page",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "current",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "rbi-policy-repo",
-    "authority": "RBI",
-    "title": "Latest Monetary Policy Statement / Resolution of the Monetary Policy Committee",
-    "doc_type": "press_release",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: current policy repo rate and its effective date",
-      "passage: how the repo rate feeds into EBLR-linked loan rates"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Press Releases / Monetary Policy. Obtain each new statement after every MPC meeting.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Changes after every MPC meeting: the fact needs a short review_by date.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "it-act-1961",
-    "authority": "Income Tax Department",
-    "title": "The Income-tax Act, 1961 (as amended by the Finance Act, 2025)",
-    "doc_type": "act",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "income_tax_salaried"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: standard deduction for salaried, by regime (s.16)",
-      "fact: 80C limit",
-      "fact: 80CCD(1B) additional NPS deduction",
-      "fact: 80D limits",
-      "fact: 87A rebate threshold and amount, by regime",
-      "fact: new regime slab rates (s.115BAC)",
-      "passage: old vs new regime, what each allows",
-      "passage: HRA exemption s.10(13A) (rule only, no calculation)",
-      "passage: TDS on salary (s.192)"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://incometaxindia.gov.in",
-      "where_to_find": "Acts > Income-tax Act, 1961 (section-wise text).",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Applies up to FY 2025-26 (AY 2026-27). Confirm the amended text matches the Finance Act, 2025.",
-    "notes": "Rates and slabs for a year come from that year's Finance Act; record each fact with its financial year.",
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "finance-act-2025",
-    "authority": "Income Tax Department",
-    "title": "The Finance Act, 2025",
-    "doc_type": "act",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "income_tax_salaried"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: income tax rates and slabs for FY 2025-26, new and old regimes",
-      "fact: 87A rebate for FY 2025-26",
-      "fact: standard deduction for FY 2025-26"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://incometaxindia.gov.in",
-      "where_to_find": "Acts > Finance Acts.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Check for any later amendment affecting FY 2025-26.",
-    "notes": "Enacted by Parliament; use the copy published on the Income Tax Department website.",
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "it-act-2025",
-    "authority": "Income Tax Department",
-    "title": "The Income-tax Act, 2025",
-    "doc_type": "act",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "income_tax_salaried"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: the new Act and the term 'tax year'",
-      "fact: commencement date of the new Act",
-      "facts: section mapping for the deductions above"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://incometaxindia.gov.in",
-      "where_to_find": "Acts section.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm the commencement date and the transition rules from the 1961 Act.",
-    "notes": "Expected to replace the 1961 Act from 1 April 2026 (confirm). If confirmed, every tax fact needs section numbers under the right Act for its year.",
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "finance-act-2026",
-    "authority": "Income Tax Department",
-    "title": "The Finance Act, 2026",
-    "doc_type": "act",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "income_tax_salaried"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: income tax rates and slabs for tax year 2026-27",
-      "fact: rebate and standard deduction for 2026-27"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://incometaxindia.gov.in",
-      "where_to_find": "Acts > Finance Acts.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Only if enacted; until then, FY 2026-27 tax facts cannot be verified.",
-    "notes": "FinSight has no information on its contents; obtain before writing any 2026-27 tax facts.",
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "cbdt-tds-salary-circular",
-    "authority": "CBDT",
-    "title": "CBDT Circular on deduction of tax at source from salaries under section 192 for the current financial year",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "income_tax_salaried"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: how an employer deducts TDS from salary",
-      "passage: declaring the chosen regime to the employer",
-      "passage: Form 16"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://incometaxindia.gov.in",
-      "where_to_find": "Communications > Circulars (Income Tax Department website).",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "One circular per financial year; obtain the one for each year covered.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "epf-interest-rate",
-    "authority": "EPFO",
-    "title": "EPFO circular notifying the rate of interest credited to members' accounts (latest declared year)",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: EPF interest rate for each declared financial year"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.epfindia.gov.in",
-      "where_to_find": "Circulars section; search 'rate of interest'.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "One rate per financial year, declared during or after the year: record the year it applies to.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "epf-act-1952",
-    "authority": "EPFO",
-    "title": "The Employees' Provident Funds and Miscellaneous Provisions Act, 1952",
-    "doc_type": "act",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: who is covered by EPF"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.epfindia.gov.in",
-      "where_to_find": "Acts & Rules section.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm the latest amendment (including any labour code transition).",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "pfrda-exit-regs",
-    "authority": "PFRDA",
-    "title": "Pension Fund Regulatory and Development Authority (Exits and Withdrawals under the National Pension System) Regulations, 2015 [Last amended on 20th July 2026]",
-    "doc_type": "regulations",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: share that must buy an annuity at exit",
-      "fact: partial withdrawal rules",
-      "passage: how NPS exit works"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.pfrda.org.in",
-      "where_to_find": "Regulatory Framework > Regulations (consolidated version).",
-      "url": "https://www.pfrda.org.in/w/pension-fund-regulatory-and-development-authority-exits-and-withdrawals-under-the-national-pension-system-regulations-2015-last-amended-on-20th-july-2026-.",
-      "url_confirmed": true,
-      "url_checked_on": "2026-12-23",
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "PFRDA amends exit rules often (amendment regulations in 2025 and 2026): use the latest consolidated version and record its date.",
-    "notes": null,
-    "format": "web_page",
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": true,
-      "basis": "Listed on the authority's own website (checked 2026-12-23).",
-      "currency": "current",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-ppf-2019",
-    "authority": "Ministry of Finance",
-    "title": "Public Provident Fund Scheme, 2019 (Gazette notification, as amended)",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: PPF minimum and maximum yearly deposit",
-      "fact: PPF maturity period",
-      "passage: PPF extension, partial withdrawal and loans"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "Department of Economic Affairs > small savings notifications; also published in the Gazette of India.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm later amendment notifications.",
-    "notes": "Expected: notified 12 Dec 2019 (confirm G.S.R. number).",
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-small-savings-rates",
-    "authority": "Ministry of Finance",
-    "title": "Office Memorandum: rates of interest on small savings schemes for the current quarter",
-    "doc_type": "office_memorandum",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: interest rate and compounding for each scheme (PPF, SSA, SCSS, NSC, KVP, MIS, TD, RD, POSA) for the quarter"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "Department of Economic Affairs > Budget Division / small savings rates; NSI also publishes the current rates.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Rates are notified every quarter: each rate fact applies to one quarter and needs a short review_by date.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-ssa-2019",
-    "authority": "Ministry of Finance",
-    "title": "Sukanya Samriddhi Account Scheme, 2019",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: SSA deposit limits and maturity",
-      "passage: who can open an SSA"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "DEA small savings notifications / Gazette.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm amendments.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-scss-2019",
-    "authority": "Ministry of Finance",
-    "title": "Senior Citizens' Savings Scheme, 2019",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: SCSS maximum deposit and tenure",
-      "passage: who can invest in SCSS"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "DEA small savings notifications / Gazette.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm amendments (the deposit limit has changed since 2019).",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-nsc-2019",
-    "authority": "Ministry of Finance",
-    "title": "National Savings Certificates (VIII Issue) Scheme, 2019",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: NSC tenure",
-      "passage: how NSC works"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "DEA small savings notifications / Gazette.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm amendments.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-kvp-2019",
-    "authority": "Ministry of Finance",
-    "title": "Kisan Vikas Patra Scheme, 2019",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: how KVP works (maturity depends on the rate notified each quarter)"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "DEA small savings notifications / Gazette.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm amendments.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-mis-2019",
-    "authority": "Ministry of Finance",
-    "title": "National Savings (Monthly Income Account) Scheme, 2019",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "fact: MIS deposit limits (single, joint)",
-      "passage: how MIS pays monthly interest"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "DEA small savings notifications / Gazette.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm amendments (limits have changed since 2019).",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-td-2019",
-    "authority": "Ministry of Finance",
-    "title": "National Savings Time Deposit Scheme, 2019",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: post office time deposits (1, 2, 3, 5 years)"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "DEA small savings notifications / Gazette.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm amendments.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-rd-2019",
-    "authority": "Ministry of Finance",
-    "title": "National Savings Recurring Deposit Scheme, 2019",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: post office recurring deposit"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "DEA small savings notifications / Gazette.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm amendments.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "mof-posa-2019",
-    "authority": "Ministry of Finance",
-    "title": "Post Office Savings Account Scheme, 2019",
-    "doc_type": "scheme",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "savings_schemes",
-      "banking_kyc"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: post office savings account"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://dea.gov.in",
-      "where_to_find": "DEA small savings notifications / Gazette.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm amendments.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "sebi-investor-education",
-    "authority": "SEBI",
-    "title": "SEBI investor education booklet on financial planning / personal finance (latest)",
-    "doc_type": "guide",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "personal_finance"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: saving before investing, risk and return in plain words, why there are no guaranteed returns"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://investor.sebi.gov.in",
-      "where_to_find": "Investor education section of the SEBI investor website.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Use the latest edition. Product recommendations are out of scope (ADR-0005).",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "sebi-ia-list",
-    "authority": "SEBI",
-    "title": "Recognised intermediaries - list of registered Investment Advisers",
-    "doc_type": "list",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "personal_finance"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: how to check an adviser is SEBI-registered (used in the Compliance Guard escalation)"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.sebi.gov.in",
-      "where_to_find": "Intermediaries > Recognised intermediaries > Investment Advisers.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "A live list: record the page and date, not the names.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
-  },
-  {
-    "id": "sebi-ia-regulations",
-    "authority": "SEBI",
-    "title": "SEBI (Investment Advisers) Regulations, 2013 (as amended)",
-    "doc_type": "regulations",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "personal_finance"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: what investment advice is, and why FinSight only educates (supports ADR-0005)"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.sebi.gov.in",
-      "where_to_find": "Legal > Regulations.",
-      "url": null,
-      "url_confirmed": false,
-      "url_checked_on": null,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null,
-      "access_check": null
-    },
-    "supersession_check": "Confirm the latest amendment.",
-    "notes": null,
-    "format": null,
-    "edition": null,
-    "effective_period": null,
-    "origin": null,
-    "validation": {
-      "official": null,
-      "basis": null,
-      "currency": "not_checked",
-      "findings": "Proposed by Claude, not in the team register: pending team review."
-    },
-    "verification": {
-      "status": "DRAFT",
-      "verified_by": null,
-      "verified_on": null
-    }
+    "title_on_source": null,
+    "corrections": []
   }
 ]

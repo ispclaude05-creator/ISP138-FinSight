@@ -23,7 +23,9 @@
     "effective_period",
     "origin",
     "validation",
-    "verification"
+    "verification",
+    "title_on_source",
+    "corrections"
   ],
   "properties": {
     "id": {
@@ -35,7 +37,7 @@
     "title": {
       "type": "string",
       "minLength": 3,
-      "description": "Title as expected. Correct it to the exact title on the downloaded document."
+      "description": "For the initial register: the title exactly as in the team's register. Corrections go in corrections, the document's own title in title_on_source."
     },
     "doc_type": {
       "enum": [
@@ -176,7 +178,8 @@
                 "http_status",
                 "final_url",
                 "content_type",
-                "bytes"
+                "bytes",
+                "declared_bytes"
               ],
               "properties": {
                 "checked_on": {
@@ -214,6 +217,13 @@
                     "integer",
                     "null"
                   ]
+                },
+                "declared_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Content-Length the server declared (null if it declared none). A stored file must match it."
                 }
               }
             }
@@ -450,6 +460,55 @@
           }
         }
       }
+    },
+    "title_on_source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Title as shown on the fetched page or document (null until fetched)."
+    },
+    "corrections": {
+      "type": "array",
+      "description": "Differences found between the register and the source, with evidence. The register values are not overwritten.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "register_value",
+          "found_value",
+          "evidence"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "register_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "found_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review_status": {
+      "enum": [
+        "PENDING_REVIEW",
+        "APPROVED",
+        "REJECTED"
+      ],
+      "description": "Only for proposed sources (proposed_sources.json): whether the team has accepted the proposal into the register. PENDING_REVIEW sources are never collected for ingestion or retrieved."
     }
   }
 }

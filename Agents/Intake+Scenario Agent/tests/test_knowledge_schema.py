@@ -25,7 +25,8 @@ FACT = {
     "rule": "A synthetic rule used only by this test.", "value": 12345, "unit": "INR", "qualifier": None, "attributes": {},
     "source": {"source_id": "test-source", "url": "https://example.gov.in/test.pdf", "authority": "DICGC", "title": "Test document",
                "publication_date": None, "page": "1", "section": "Para 1", "quote": "A synthetic quotation for tests."},
-    "applies": {"from": "2026-01-01", "to": None, "financial_years": [], "tax_regime": None, "conditions": None},
+    "applies": {"basis": "effective_date_stated", "from": "2026-01-01", "to": None, "financial_years": [], "assessment_years": [], "tax_regime": None, "conditions": None},
+    "corroborated_by": [], "scope": {"restricted_to": None, "not_for": []}, "cross_check": None,
     "retrieved_on": "2026-12-23", "review_by": "2027-12-23", "status": "DRAFT",
     "verification": {"prepared_by": "Claude (draft)", "prepared_on": "2026-12-23", "verified_by": None, "verified_on": None, "reviewer_notes": None},
     "supersedes": [], "superseded_by": None,
@@ -70,7 +71,10 @@ def test_every_fact_needs_a_quote_page_section_and_period():
     assert errors("fact.schema.json", with_(FACT, source__url="http://insecure.example"))
     no_period = with_(FACT, applies__from=None, applies__financial_years=[])
     assert errors("fact.schema.json", no_period)
-    assert errors("fact.schema.json", with_(no_period, applies__financial_years=["2025-26"])) == []
+    assert errors("fact.schema.json", with_(no_period, applies__basis="period_stated", applies__financial_years=["2025-26"])) == []
+    assert errors("fact.schema.json", with_(no_period, applies__basis="period_stated", applies__assessment_years=["2026-27"])) == []
+    assert errors("fact.schema.json", with_(no_period, applies__basis="stated_as_current_on_retrieval")) == []
+    assert errors("fact.schema.json", with_(FACT, applies__basis="stated_as_current_on_retrieval"))   # no invented start date
     assert errors("fact.schema.json", with_(FACT, applies__financial_years=["FY25"]))
 
 
@@ -80,7 +84,7 @@ def test_superseded_must_name_its_replacement():
 
 
 def test_passage_front_matter_follows_the_same_rules():
-    p = {k: FACT[k] for k in ("id", "category", "applies", "retrieved_on", "review_by", "status", "verification", "supersedes", "superseded_by")}
+    p = {k: FACT[k] for k in ("id", "category", "applies", "corroborated_by", "scope", "cross_check", "retrieved_on", "review_by", "status", "verification", "supersedes", "superseded_by")}
     p.update(title="What a synthetic test is", topics=["definition"], keywords=[], language="en", sources=[FACT["source"]], fact_ids=[])
     assert errors("passage.schema.json", p) == []
     assert errors("passage.schema.json", with_(p, sources=[]))
@@ -143,4 +147,35 @@ def test_an_obtained_source_must_record_where_and_when():
 def test_acquisition_manifest_is_up_to_date():
     sys.path.insert(0, str(KB / "tools"))
     import manifest
-    assert (KB / "ACQUISITION.md").read_text() == manifest.render(json.loads((KB / "sources.json").read_text()))
+    assert (KB / "ACQUISITION.md").read_text() == manifest.render(*(json.loads((KB / f).read_text()) for f in ("sources.json", "proposed_sources.json")))
+
+
+def test_proposed_sources_are_pending_review_and_never_collected():
+    sources = {s["id"] for s in json.loads((KB / "sources.json").read_text())}
+    for s in json.loads((KB / "proposed_sources.json").read_text()):
+        assert errors("source.schema.json", s) == [], s["id"]
+        assert s["review_status"] == "PENDING_REVIEW" and s["origin"] is None and s["id"] not in sources
+        assert s["acquisition"]["status"] == "to_obtain" and s["acquisition"]["file"] is None
+        assert s["verification"]["status"] == "DRAFT"
+
+
+def test_register_titles_are_kept_and_corrections_recorded_separately():
+    sources = json.loads((KB / "sources.json").read_text())
+    for s in sources:
+        if s["origin"]["row"]:
+            assert s["title"] == s["origin"]["title"], s["id"]   # the team's title, unchanged
+    nsfe = next(s for s in sources if s["origin"]["row"] == 5)
+    assert nsfe["title"] == "Financial Literacy / FEPA report" and nsfe["validation"]["currency"] == "outdated"
+    assert {c["field"] for c in nsfe["corrections"]} == {"title", "currency"}
+    beaware = next(s for s in sources if s["origin"]["row"] == 2)
+    assert beaware["publication_date"] is None and beaware["edition"] is None and beaware["validation"]["currency"] == "unknown"
+
+
+def test_every_stored_fact_and_passage_matches_its_schema():
+    for p in (KB / "facts").glob("*.json"):
+        for f in json.loads(p.read_text()):
+            assert errors("fact.schema.json", f) == [], f["id"]
+    for p in (KB / "passages").glob("*/*.md"):
+        _, head, body = p.read_text().split("---\n", 2)
+        assert errors("passage.schema.json", json.loads(head)) == [], p.name
+        assert body.strip()

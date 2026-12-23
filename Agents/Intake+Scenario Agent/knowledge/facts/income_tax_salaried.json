@@ -1,0 +1,214 @@
+[
+  {
+    "id": "tax.ay2026_27.deduction_80c_80ccc_80ccd1_limit",
+    "category": "income_tax_salaried",
+    "label": "Combined deduction limit, Sections 80C, 80CCC and 80CCD(1)",
+    "rule": "Deductions under Sections 80C, 80CCC and 80CCD(1) together are limited to ₹ 1,50,000.",
+    "value": 150000,
+    "unit": "INR",
+    "qualifier": "combined, Sections 80C + 80CCC + 80CCD(1)",
+    "attributes": {},
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "2. Tax deductions specified under Chapter VIA: Section 80C, 80CCC, 80CCD (1)",
+      "quote": "Section 80C, 80CCC, 80CCD (1) Deduction towards payments made to 80C Life Insurance Premium Provident Fund Subscription to certain equity shares Tuition Fees National Savings Certificate Housing Loan Principal Other various items Combined deduction limit of ₹ 1,50,000"
+    },
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "This section of the page does not say which tax regime allows the deduction; tax_regime left null. Reviewer to confirm from the page before serving."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.deduction_80ccd1b_limit",
+    "category": "income_tax_salaried",
+    "label": "Deduction limit, Section 80CCD(1B)",
+    "rule": "The deduction under Section 80CCD(1B) for payments to the Pension Scheme of Central Government, excluding what is claimed under 80CCD(1), is limited to ₹ 50,000.",
+    "value": 50000,
+    "unit": "INR",
+    "qualifier": "over and above 80CCD(1)",
+    "attributes": {},
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "2. Tax deductions specified under Chapter VIA: Section 80CCD(1B)",
+      "quote": "Section 80CCD(1B) Deduction towards payments made to Pension Scheme of Central Government, excluding deduction claimed under 80CCD (1) Deduction limit of ₹ 50,000"
+    },
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "Regime not stated in this section; tax_regime left null."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.rebate_87a_new_regime",
+    "category": "income_tax_salaried",
+    "label": "Rebate under Section 87A, new tax regime",
+    "rule": "A resident individual under the new tax regime gets a rebate of up to ₹ 60,000 if taxable income does not exceed ₹ 12,00,000.",
+    "value": 60000,
+    "unit": "INR",
+    "qualifier": "maximum rebate; resident individuals",
+    "attributes": {
+      "taxable_income_not_exceeding": 1200000
+    },
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "Applicable Rebate u/s 87A of Income Tax Act, 1961",
+      "quote": "Resident Individuals are also eligible for a Rebate of up to 100% of income tax subject to a maximum limit depending on tax regimes as under: Tax Regime Rebate Limit Rebate condition New Tax Regime ₹ 60,000 Taxable income shall not exceed 12,00,000"
+    },
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "new",
+      "conditions": "resident individuals"
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.rebate_87a_old_regime",
+    "category": "income_tax_salaried",
+    "label": "Rebate under Section 87A, old tax regime",
+    "rule": "A resident individual under the old tax regime gets a rebate of up to ₹ 12,500 if taxable income does not exceed ₹ 5,00,000.",
+    "value": 12500,
+    "unit": "INR",
+    "qualifier": "maximum rebate; resident individuals",
+    "attributes": {
+      "taxable_income_not_exceeding": 500000
+    },
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "Applicable Rebate u/s 87A of Income Tax Act, 1961",
+      "quote": "Old Tax Regime ₹ 12,500 Taxable income shall not exceed 5,00,000"
+    },
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "old",
+      "conditions": "resident individuals"
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  }
+]

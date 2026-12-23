@@ -43,7 +43,7 @@ A hand edit or confirmed value is never overwritten by statement data. When a ne
 
 | Suite | Result |
 |---|---|
-| `tests/test_chat.py` (A–F, plus the AI rephrase guard) | 31 passed |
+| `tests/test_chat.py` (A–F, plus the AI rephrase guard) | 30 passed |
 | `tests/` total | 131 passed |
 | Intake (`01 Intake Agent`, includes the new `test_facts.py`) | 78 passed |
 | Scenario | 36 passed |

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' ><rect width='32' height='32' rx='8' fill='%232563EB'/><circle cx='14' cy='14' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/><path d='M19.6 19.6 25 25' stroke='%23fff' stroke-width='3' stroke-linecap='round'/><path d='M10 16.5l2.6-2.6 2 1.6 3.2-3.6' fill='none' stroke='%23C7DDFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.dash{max-width:1424px;width:calc(100% - 56px);margin:26px auto 0;display:grid;gap:20px}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hello h1{font:800 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.03em;margin:0}
+.hello p{margin:6px 0 0;color:var(--mut)}
+.hello .row a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14px;padding:11px 16px;border-radius:12px}
+.hello .new{background:#fff;border:1px solid var(--line2);color:var(--ink)}
+.hello .fut{background:var(--blue);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{background:#fff;border:1px solid var(--line2);border-radius:20px;padding:20px 22px;box-shadow:var(--shadow)}
+.tile small{display:block;color:var(--mut);font-size:13px;font-weight:600}
+.tile strong{display:block;font:800 30px/1.15 var(--display);letter-spacing:-.02em;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--mut)}
+.tile.dark{background:var(--navy);border-color:var(--navy);color:#fff}.tile.dark small,.tile.dark span{color:var(--pale)}.tile.dark strong{color:var(--amber)}
+.tile .up{color:var(--ok);font-weight:700}.tile .dn{color:var(--bad);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px}
+.two.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.card .cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card .cardhead a{font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font:11px Figtree,sans-serif;fill:var(--mut)}
+.chart .grid line{stroke:var(--line2)}
+.chart rect.b{transition:opacity .2s}.chart:has(rect.b:hover) rect.b:not(:hover){opacity:.45}
+details.tbl{margin-top:10px;font-size:13px}details.tbl summary{cursor:pointer;color:var(--mut);font-weight:600}
+details.tbl table{margin-top:8px}
+.donut{display:grid;justify-items:center;margin:14px 0 8px}
+.donut svg{width:180px;height:180px}
+.donut path{stroke:#fff;stroke-width:2;transition:opacity .2s}.donut:has(path:hover) path:not(:hover){opacity:.45}
+.donut text.big{font:800 22px var(--display);fill:var(--ink)}.donut text.sm{font:12px Figtree,sans-serif;fill:var(--mut)}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13.5px}
+.keys li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center}
+.keys i{width:12px;height:12px;border-radius:3px}.keys b{font-variant-numeric:tabular-nums}
+.txns{list-style:none;margin:12px 0 0;padding:0;border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.txns li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line2)}
+.txns li:first-child{border-top:0}
+.txns .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--n50);color:var(--blue);font-weight:800}
+.txns .ic.in{background:var(--okbg);color:var(--ok)}
+.txns b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txns small{color:var(--mut);font-size:12px}
+.txns strong{font-variant-numeric:tabular-nums;font-size:14px}.txns strong.in{color:var(--ok)}
+.goalrow{padding:12px 0;border-top:1px solid var(--line2)}.goalrow:first-of-type{border-top:0}
+.goalrow .t{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14px}
+.goalrow small{color:var(--mut);font-size:12.5px;display:flex;justify-content:space-between;margin-top:6px}
+.track{height:8px;border-radius:999px;background:var(--n50);margin-top:8px;overflow:hidden}.track i{display:block;height:100%;border-radius:999px;background:var(--gold)}
+.cats{display:grid;gap:12px;margin-top:12px}
+.cats div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13.5px}
+.cats b{font-weight:600}.cats strong{font-variant-numeric:tabular-nums}
+.cats .track{grid-column:1/-1;margin:0;height:7px}.cats .track i{background:var(--blue)}
+.safe p{color:var(--mut);margin:6px 0 16px}
+.safe a{display:inline-flex;text-decoration:none;font-weight:700;font-size:14px;padding:11px 16px;border-radius:12px;background:var(--blue);color:#fff}
+.empty{text-align:center;padding:48px 24px}.empty h2::after{margin:8px auto 0}
+.empty a{display:inline-flex;margin-top:16px;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px;background:var(--blue);color:#fff}
+@media (max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.two.even{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.dash{width:calc(100% - 28px);margin-top:16px}.tiles{grid-template-columns:1fr}}
+</style>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="side" data-page="dashboard"></aside>
+<div class="main">
+<main class="dash" id="dash" aria-live="polite">
+  <div class="hello"><div><h1 id="hi">Hello</h1><p id="period">Your money, at a glance.</p></div>
+    <div class="row"><a class="new" href="/upload">↑ New statement</a><a class="fut" href="/future">Check your financial future</a></div></div>
+</main>
+<footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from your confirmed statement and our calculation engine, not from AI.</footer>
+</div>
+</div>
+<script src="/account.js"></script>
+<script>
+const $ = s => document.querySelector(s), esc = FS.esc;
+const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
+const short = n => n >= 1e5 ? `₹${+(n / 1e5).toFixed(1)}L` : n >= 1e3 ? `₹${Math.round(n / 1e3)}k` : `₹${Math.round(n)}`;
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ymLabel = ym => { const [y, m] = String(ym).split("-"); return m ? `${MON[+m - 1]} ${y}` : ym; };
+const day = d => { const [y, m, dd] = String(d).split("-"); return dd ? `${+dd} ${MON[+m - 1]} ${y}` : d; };
+const CAT = {food_delivery: "Food delivery", groceries: "Groceries", dining: "Eating out", shopping: "Shopping", transport: "Travel", fuel: "Fuel",
+  bills_utilities: "Bills & utilities", subscriptions: "Subscriptions", health: "Health", education: "Education", cash_withdrawal: "Cash withdrawals", bank_charges: "Bank charges", other: "Other"};
+const INCOME = new Set(["salary", "other_income"]);
+const SLOT = ["#0A4174", "#D1A47D", "#4E8EA2", "#7BBDE8"], REST = "#C9CED6";   // donut: fixed colour per slot, the rest grey
+
+function tiles(p) {
+  const inc = (p.income.salary_monthly || 0) + (p.income.other_income_monthly || 0), f = p.fixed;
+  const fixed = (f.rent_monthly || 0) + (f.emi_monthly_total || 0) + (f.family_monthly_total || 0) + (f.credit_card_bill_monthly || 0);
+  const sip = p.sip?.status === "active" ? p.sip.monthly || 0 : 0, spend = p.spending.monthly_total || 0, left = inc - fixed - spend - sip;
+  const bal = p.balances.closing_actual ?? p.balances.closing;
+  return `<div class="tiles">
+    <div class="tile dark"><small>Bank balance</small><strong>${rupee(bal)}</strong><span>On ${esc(day(p.period.last_day || p.period.end))}, the end of your statement</span></div>
+    <div class="tile"><small>Monthly income</small><strong>${rupee(inc)}</strong><span>${p.income.salary_employer ? "Salary from " + esc(p.income.salary_employer) : "Salary and other income"}</span></div>
+    <div class="tile"><small>Monthly expenses</small><strong>${rupee(fixed + spend)}</strong><span>${rupee(fixed)} fixed · ${rupee(spend)} day-to-day</span></div>
+    <div class="tile"><small>${left < 0 ? "Short each month" : "Left over"}</small><strong class="${left < 0 ? "neg" : ""}">${rupee(left)}</strong><span class="${left < 0 ? "dn" : "up"}">${inc ? Math.round(left / inc * 100) : 0}% of income</span>${sip ? `<span> · after ${rupee(sip)} SIP</span>` : ""}</div></div>`;
+}
+
+function months(p, lines) {   // money in and out per calendar month, from this tab's statement lines
+  const m = {};
+  for (const l of lines) { const k = String(l.date).slice(0, 7); m[k] ||= {in: 0, out: 0};
+    if (l.amount > 0 && INCOME.has(l.category)) m[k].in += l.amount; else if (l.amount < 0) m[k].out -= l.amount; }
+  const rows = Object.keys(m).sort().map(k => [ymLabel(k), m[k].in, m[k].out]);
+  if (rows.length) return rows;
+  const inc = (p.income.salary_monthly || 0) + (p.income.other_income_monthly || 0), f = p.fixed;
+  return [["Monthly average", inc, (f.rent_monthly || 0) + (f.emi_monthly_total || 0) + (f.family_monthly_total || 0) + (f.credit_card_bill_monthly || 0) + (p.spending.monthly_total || 0) + (p.sip?.status === "active" ? p.sip.monthly || 0 : 0)]];
+}
+
+function barChart(rows) {
+  const W = 640, H = 250, L = 52, B = 28, T = 10, top = Math.max(...rows.flatMap(r => [r[1], r[2]]), 1);
+  const step = 10 ** Math.floor(Math.log10(top / 4)), tick = [1, 2, 2.5, 5, 10].map(x => x * step).find(x => x * 4 >= top), max = tick * 4;
+  const y = v => T + (H - T - B) * (1 - v / max), gw = (W - L - 10) / rows.length, bw = Math.min(34, gw / 3);
+  const bar = (x, v, c, lab) => { const h = H - B - y(v); return `<rect class="b" x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(h, 0)}" rx="4" fill="${c}"><title>${lab}: ${rupee(v)}</title></rect>`; };
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Money in and out, month by month"><g class="grid">${[0, 1, 2, 3, 4].map(i => `<line x1="${L}" x2="${W - 10}" y1="${y(i * tick)}" y2="${y(i * tick)}"/><text x="${L - 8}" y="${y(i * tick) + 4}" text-anchor="end">${short(i * tick)}</text>`).join("")}</g>
+    ${rows.map(([lab, i, o], k) => { const cx = L + gw * k + gw / 2; return bar(cx - bw - 1, i, "#0A4174", `${lab} income`) + bar(cx + 1, o, "#D1A47D", `${lab} expenses`) + `<text x="${cx}" y="${H - 8}" text-anchor="middle">${esc(lab)}</text>`; }).join("")}</svg>`;
+}
+
+function donut(p) {
+  const all = Object.entries(p.spending.by_category || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const total = all.reduce((t, [, v]) => t + v, 0); if (!total) return '<p class="hint">No day-to-day spending on this statement.</p>';
+  const parts = all.slice(0, 4).map(([k, v], i) => [CAT[k] || k, v, SLOT[i]]);
+  const rest = all.slice(4).reduce((t, [, v]) => t + v, 0); if (rest) parts.push(["Everything else", rest, REST]);
+  let a = -Math.PI / 2; const R = 86, r = 56, pt = (t, rad) => `${(90 + rad * Math.cos(t)).toFixed(2)} ${(90 + rad * Math.sin(t)).toFixed(2)}`;
+  const arcs = parts.map(([l, v, c]) => { const d = Math.min(v / total, .9999) * 2 * Math.PI, a0 = a, big = d > Math.PI ? 1 : 0; a += d;
+    return `<path d="M${pt(a0, R)}A${R} ${R} 0 ${big} 1 ${pt(a, R)}L${pt(a, r)}A${r} ${r} 0 ${big} 0 ${pt(a0, r)}Z" fill="${c}"><title>${l}: ${rupee(v)} (${Math.round(v / total * 100)}%)</title></path>`; }).join("");
+  return `<div class="donut"><svg viewBox="0 0 180 180" role="img" aria-label="Day-to-day spending by category">${arcs}<text class="big" x="90" y="92" text-anchor="middle">${short(total)}</text><text class="sm" x="90" y="112" text-anchor="middle">per month</text></svg></div>
+    <ul class="keys">${parts.map(([l, v, c]) => `<li><i style="background:${c}"></i><span>${l}</span><b>${rupee(v)} · ${Math.round(v / total * 100)}%</b></li>`).join("")}</ul>
+    <details class="tbl"><summary>Show as a table</summary><div class="tablewrap"><table><thead><tr><th>Category</th><th>Per month</th></tr></thead><tbody>${all.map(([k, v]) => `<tr><td>${CAT[k] || k}</td><td>${rupee(v)}</td></tr>`).join("")}</tbody></table></div></details>`;
+}
+
+function recent(lines) {
+  if (!lines.length) return '<p class="hint" style="margin-top:10px">Transactions show here right after you upload a statement in this tab. FinSight never stores them, so they are gone when you close it.</p>';
+  return `<ul class="txns">${[...lines].sort((a, b) => String(b.date).localeCompare(a.date)).slice(0, 6).map(l => { const inn = l.amount > 0;
+    return `<li><span class="ic${inn ? " in" : ""}" aria-hidden="true">${inn ? "↙" : "↗"}</span><span><b>${esc(l.description)}</b><small>${esc(day(l.date))} · ${esc(l.label || "")}</small></span><strong class="${inn ? "in" : ""}">${inn ? "+" : "−"}${rupee(Math.abs(l.amount)).replace("−", "")}</strong></li>`; }).join("")}</ul>`;
+}
+
+function goals(p) {
+  const gs = p.goals || []; if (!gs.length) return '<p class="hint">No goals yet. <a href="/profile#goals">Add a goal</a>.</p>';
+  const bal = Math.max(p.balances.closing_actual ?? p.balances.closing ?? 0, 0), ef = p.emergency_fund?.amount ?? bal;
+  return gs.map(g => { const isEf = /^emergency fund/i.test(g.name), have = isEf ? Math.min(ef, g.target_amount) : null;
+    return `<div class="goalrow"><div class="t"><span>${esc(g.name)}</span></div>${isEf ? `<div class="track"><i style="width:${Math.round(have / g.target_amount * 100)}%"></i></div>` : ""}
+      <small><span>${isEf ? `${rupee(have)} of <b>${rupee(g.target_amount)}</b>` : `Target <b>${rupee(g.target_amount)}</b>`}</span><span>by ${esc(ymLabel(g.target_date))}</span></small></div>`; }).join("");
+}
+
+function cats(p) {
+  const f = p.fixed, rows = [["Rent", f.rent_monthly], ["EMIs & loans", f.emi_monthly_total], ["Money sent home", f.family_monthly_total], ["Credit card bill", f.credit_card_bill_monthly],
+    ["SIP", p.sip?.status === "active" ? p.sip.monthly : 0], ...Object.entries(p.spending.by_category || {}).map(([k, v]) => [CAT[k] || k, v])].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const top = rows[0]?.[1] || 1;
+  return `<div class="cats">${rows.map(([l, v]) => `<div><b>${l}</b><strong>${rupee(v)}</strong><span class="track"><i style="width:${Math.max(2, v / top * 100)}%"></i></span></div>`).join("")}</div>`;
+}
+
+(async () => {
+  const {user, data} = await FS.requireUser();
+  const name = data.name || user.email.split("@")[0], h = new Date().getHours();
+  $("#hi").textContent = `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}, ${name}`;
+  const snap = await FS.snapshot().catch(() => null);
+  if (!snap) {
+    $("#dash").insertAdjacentHTML("beforeend", `<section class="card empty"><h2>Upload your first statement</h2><p class="hint">Your dashboard fills in once FinSight has read a bank statement and you have checked it.</p><a href="/upload">Get Analysis →</a></section>`);
+    return;
+  }
+  const p = snap.profile, lines = snap.source === "upload" ? JSON.parse(sessionStorage.getItem("fs_upload_lines") || "[]") : [];
+  const pr = p.period || {};
+  $("#period").textContent = `Here's your money for ${pr.start === pr.end ? ymLabel(pr.start) : `${ymLabel(pr.start)} – ${ymLabel(pr.end)}`}${snap.source === "saved" && snap.at ? `, from the statement you saved on ${new Date(snap.at).toLocaleDateString("en-IN")}` : ""}.`;
+  const rows = months(p, lines);
+  $("#dash").insertAdjacentHTML("beforeend", tiles(p) + `
+    <div class="two">
+      <section class="card"><div class="cardhead"><h2>Monthly financial summary</h2><a href="/future">Your month, explained →</a></div>
+        <p class="hint">Money in and out${rows[0][0] === "Monthly average" ? ", as a monthly average" : ", month by month"}.</p>
+        <div class="legend"><span><i style="background:#0A4174"></i>Income</span><span><i style="background:#D1A47D"></i>Expenses</span></div>
+        <div class="chart">${barChart(rows)}</div>
+        <details class="tbl"><summary>Show as a table</summary><div class="tablewrap"><table><thead><tr><th>Month</th><th>Income</th><th>Expenses</th></tr></thead><tbody>${rows.map(([l, i, o]) => `<tr><td>${esc(l)}</td><td>${rupee(i)}</td><td>${rupee(o)}</td></tr>`).join("")}</tbody></table></div></details></section>
+      <section class="card"><h2>Spending breakdown</h2><p class="hint">Day-to-day spending, monthly average.</p>${donut(p)}</section>
+    </div>
+    <div class="two">
+      <section class="card"><div class="cardhead"><h2>Recent transactions</h2><a href="/upload">See every line →</a></div>${recent(lines)}</section>
+      <section class="card"><div class="cardhead"><h2>Financial goals</h2><a href="/profile#goals">All goals →</a></div>${goals(p)}</section>
+    </div>
+    <div class="two even">
+      <section class="card"><h2>Where your money goes</h2><p class="hint">Every outgoing, as a monthly average.</p>${cats(p)}</section>
+      <section class="card safe"><h2>Safe to spend</h2><p>How much you can spend day-to-day each month and still fund every goal on time. Our calculation engine works it out from your numbers.</p><a href="/future">Work it out →</a></section>
+    </div>`);
+})();
+</script>
+</body>
+</html>

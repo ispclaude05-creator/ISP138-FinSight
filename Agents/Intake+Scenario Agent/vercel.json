@@ -23,27 +23,31 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/api/page?name=about"
+      "destination": "/api/page?name=home"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/api/page?name=dashboard"
     },
     {
       "source": "/upload",
       "destination": "/api/page?name=intake"
     },
     {
+      "source": "/future",
+      "destination": "/api/page?name=future"
+    },
+    {
       "source": "/scenario",
-      "destination": "/api/page?name=scenario"
+      "destination": "/api/page?name=future"
     },
     {
       "source": "/analysis",
-      "destination": "/api/page?name=analysis"
+      "destination": "/api/page?name=future"
     },
     {
       "source": "/safety",
       "destination": "/api/page?name=safety"
-    },
-    {
-      "source": "/about",
-      "destination": "/api/page?name=about"
     },
     {
       "source": "/login",

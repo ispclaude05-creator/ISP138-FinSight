@@ -14,10 +14,10 @@ engine result ─► Explainer draft ─► Compliance Guard ─┬─ approve  
 - `explainer/pipeline.py`: `explain_checked(profile, question, engine)`, the loop above. Product questions
   ("which fund should I buy?") are escalated before anything is drafted. If Claude is unavailable you get the
   Scenario agent's fixed template with the engine's numbers.
-- `public/index.html`: the **Get Analysis** page (`/analysis`): your month at a glance, where the money goes, goal
-  status, and the checked explanation.
+- Its page is Step 1 of **Check your financial future** (`/future`, in `02 Scenario Agent/public/index.html`): your
+  month at a glance, where the money goes, goal status, and the checked explanation, followed by the what-if chat.
 
-The combined site's `/api/ask` uses this pipeline for every Scenario answer, so What-Ifs and Get Analysis both go
+The combined site's `/api/ask` uses this pipeline for every Scenario answer, so both steps of Check your financial future go
 through the guard. Tests (no API key needed, a scripted stand-in plays Claude):
 
 ```bash

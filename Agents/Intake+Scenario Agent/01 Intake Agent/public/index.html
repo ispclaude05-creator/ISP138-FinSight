@@ -520,13 +520,15 @@ $("#confirm").onclick = async () => {
     const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l),
       ...(acct?.goals?.length ? {goals: acct.goals} : {}), language: FS.lang(), ...(ef !== null ? {emergency_savings: ef} : {})});
     sessionStorage.setItem("fs_upload_profile", JSON.stringify(out.profile));
+    // this tab only, for the dashboard's recent transactions and month-by-month chart; never saved to the account
+    sessionStorage.setItem("fs_upload_lines", JSON.stringify(finalLines().map(l => ({date: l.date, description: l.description, amount: l.amount, category: l.category, label: labelOf(l) || l.category}))));
     if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement
     draft = null; pdfB64 = "";
-    location.href = "/scenario";
+    location.href = "/dashboard";
   } catch (e) { fail(e.message, "#err2"); }
 };
 $("#cancel").onclick = () => {
-  draft = null; added = []; amounts = {}; names = {}; custom = []; setEditing(false); pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile");
+  draft = null; added = []; amounts = {}; names = {}; custom = []; setEditing(false); pdfB64 = ""; file = null; profile = null; sessionStorage.removeItem("fs_upload_profile"); sessionStorage.removeItem("fs_upload_lines");
   $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Drop your bank statement (PDF)";
   $("#step2").hidden = true; $("#empty").hidden = false; status("Statement deleted from this page. Nothing was stored."); window.scrollTo({top: 0});
 };

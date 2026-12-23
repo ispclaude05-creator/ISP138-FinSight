@@ -200,7 +200,7 @@ function drawSnap() {
     ["Day-to-day spending", p.spending?.monthly_total], [`SIP (${p.sip?.status || "none"})`, p.sip?.monthly], ["Bank balance at the end", p.balances?.closing]];
   $("#snap").innerHTML = rows.filter(([, v]) => v).map(([l, v]) => `<div class="snapline"><span>${l}</span><strong>${rupee(v)}</strong></div>`).join("")
     + ((p.flags || []).includes("balance_mismatch") ? '<p class="note warn" style="margin-top:10px">⚠ This statement looked like it was missing a page, so these numbers may be incomplete.</p>' : "");
-  $("#snapBtns").innerHTML = '<a class="btn go" href="/analysis">Get analysis</a><a class="btn" href="/scenario">Check your financial future</a><a class="btn" href="/upload">Upload a newer statement</a>';
+  $("#snapBtns").innerHTML = '<a class="btn go" href="/dashboard">Dashboard</a><a class="btn" href="/future">Check your financial future</a><a class="btn" href="/upload">Upload a newer statement</a>';
 }
 
 async function save(patch, err, ok) {

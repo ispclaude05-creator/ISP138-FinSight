@@ -139,7 +139,7 @@ const tests = {
   async "works on the setup and what-if pages too"(ctx) {
     const s = await page(ctx, "e@test.local", "/setup");
     assert.equal(await s.$$eval(".gpick", g => g.length), 1);
-    const w = await page(ctx, "e@test.local", "/scenario");
+    const w = await page(ctx, "e@test.local", "/future");
     await search(w, "trav"); await w.click(".gp-opt:text-is('Travel / international vacation')");
     assert.ok((await rows(w)).map(r => r[0]).includes("Travel / international vacation"));
   },

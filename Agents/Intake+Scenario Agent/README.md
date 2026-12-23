@@ -7,10 +7,10 @@ Every answer is written by the Explainer agent and approved by the Compliance Gu
 | Route | Page | Folder |
 |---|---|---|
 | `/login`, `/setup`, `/profile` | Log in / sign up, account setup, My Profile | `00 Account/` |
-| `/` | About Us (home page), with a "Let's start" button to Get your analysis | `00 Account/` |
-| `/upload` | Get your analysis (Intake agent) | `01 Intake Agent/` |
-| `/scenario` | Check your financial future: chat with the Scenario agent | `02 Scenario Agent/` |
-| `/analysis` | Get Analysis (Explainer agent) | `03 Explainer Agent/` |
+| `/` | Welcome page for visitors who are not logged in (logged-in visitors go to the dashboard) | `00 Account/` |
+| `/dashboard` | Dashboard: balance, income, spending, goals and recent transactions | `00 Account/` |
+| `/upload` | Get Analysis: upload and check a statement (Intake agent) | `01 Intake Agent/` |
+| `/future` | Check your financial future: your month explained, then what-ifs (Scenario + Explainer agents) | `02 Scenario Agent/` |
 | `/safety` | Get Expert Financial Inputs (Compliance Guard) | `04 Compliance Guard/` |
 
 ```bash

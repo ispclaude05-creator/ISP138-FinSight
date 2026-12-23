@@ -2,7 +2,7 @@
    - sign up / log in with Supabase Auth when the server has SUPABASE_URL + SUPABASE_ANON_KEY (see /api/config),
      otherwise a clearly labelled demo mode that keeps everything in this browser only;
    - the saved profile (about you, goals, latest confirmed snapshot) in the `profiles` table, one row per user;
-   - the top bar with the page tabs, drawn in place of <aside class="side" data-page="...">. */
+   - the top bar and the left hamburger menu, drawn in place of <aside class="side" data-page="...">. */
 (() => {
 const SB_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -22,10 +22,10 @@ async function user() {
 }
 const mode = async () => (await sb()) ? "cloud" : "demo";
 
-async function signInWithGoogle(next = "/upload") {
+async function signInWithGoogle(next = "/dashboard") {
   const c = await sb();
   if (!c) { LS.set("fs_demo_session", {email: "demo@finsight.local"}); location.href = "/setup"; return; }   // demo mode: a browser-only account
-  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/upload";
+  const safeNext = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   // Always return OAuth to the public production site, even if sign-in was started from localhost.
   const redirectTo = `https://finsight-intake-scenario.vercel.app/login?next=${encodeURIComponent(safeNext)}`;
   const {error} = await c.auth.signInWithOAuth({provider: "google", options: {redirectTo}});
@@ -35,7 +35,7 @@ async function signInWithGoogle(next = "/upload") {
 async function signOut() {
   const c = await sb();
   if (c) await c.auth.signOut();
-  LS.del("fs_demo_session"); sessionStorage.removeItem("fs_upload_profile");
+  LS.del("fs_demo_session"); sessionStorage.removeItem("fs_upload_profile"); sessionStorage.removeItem("fs_upload_lines");
 }
 
 const demoKey = u => "fs_demo_data:" + u.email;
@@ -329,9 +329,9 @@ function setMotion(on) { localStorage.setItem("fs_motion", on ? "on" : "off"); d
 // ---------- app shell: top bar with page tabs, profile menu, hero decoration, motion ----------
 const I = (p, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICON = {
-  about: '<circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.7M8 5.1h0"/>',
+  dashboard: '<rect x="2.5" y="2.5" width="4.5" height="5.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="3.5" rx="1"/><rect x="2.5" y="10" width="4.5" height="3.5" rx="1"/><rect x="9" y="8" width="4.5" height="5.5" rx="1"/>',
   intake: '<path d="M8 10.5V3M4.8 6.2 8 3l3.2 3.2M3 13h10"/>',
-  scenario: '<path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/>',
+  future: '<path d="M3 4.5h4M10 4.5h3M3 11.5h7M13 11.5h0"/><circle cx="8.5" cy="4.5" r="1.5"/><circle cx="11.5" cy="11.5" r="1.5"/>',
   analysis: '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5v-2M8 10.5v-5M10.5 10.5V7.5"/>',
   safety: '<path d="M8 2.2 12.8 4v3.8c0 2.9-2 4.9-4.8 5.9-2.8-1-4.8-3-4.8-5.9V4z"/><path d="m6.2 8 1.3 1.3L10 6.8"/>',
   profile: '<circle cx="8" cy="5.8" r="2.6"/><path d="M3 13.5c.9-2.4 2.8-3.7 5-3.7s4.1 1.3 5 3.7"/>',
@@ -342,11 +342,10 @@ const ICON = {
   out: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11 13.5 8l-3-3M13.5 8H6"/>',
 };
 const NAV = [
-  ["about", "/", "About Us"],
-  ["intake", "/upload", "Get your analysis"],
-  ["scenario", "/scenario", "Check your financial future"],
-  ["analysis", "/analysis", "Get Analysis"],
-  ["safety", "/safety", "Get Expert Financial Inputs"],
+  ["dashboard", "/dashboard", "Dashboard", "Your money at a glance"],
+  ["intake", "/upload", "Get Analysis", "Upload and check your statement"],
+  ["future", "/future", "Check your financial future", "Your month, and what-ifs"],
+  ["safety", "/safety", "Get Expert Financial Inputs", "What we will and won't say"],
 ];
 let logoN = 0;
 const LOGO = (s = 36, id = "lg" + logoN++) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#001D39"/><stop offset="1" stop-color="#0A4174"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#E5B66F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -355,14 +354,34 @@ const CARET = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" strok
 function drawShell(side) {
   const page = side.dataset.page, main = document.querySelector(".main");
   document.documentElement.classList.toggle("calm", !motionOn());
-  document.body.insertAdjacentHTML("afterbegin", '<div class="flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
-  side.remove();
+  document.body.insertAdjacentHTML("afterbegin", '<div class="flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scrim" id="scrim"></div>');
+  if (["home", "login", "setup"].includes(page)) {   // signed-out and first-run pages: logo, language and log in only, no menu
+    side.remove();
+    main.insertAdjacentHTML("afterbegin", `<div class="topbar"><a class="brand" href="/">${LOGO(32)}<span><b>FinSight</b><small>Financial Planning</small></span></a>
+      <span class="sp"></span><div class="seg langsw" role="group" aria-label="Language" data-noi18n><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div>
+      <div class="me" id="me"></div></div>`);
+    drawMe(document.getElementById("me")); return;
+  }
+  side.id = "drawer"; side.setAttribute("aria-label", "FinSight menu");
+  side.innerHTML = `<div class="head"><a class="brand" href="/">${LOGO()}<span><b>FinSight</b><small>Financial Planning</small></span></a>
+      <button type="button" class="close" aria-label="Close menu">×</button></div>
+    <nav class="nav" aria-label="FinSight"><p class="navlabel">Menu</p>${NAV.map(([k, href, label, sub]) =>
+      `<a href="${href}"${k === page ? ' aria-current="page"' : ""}><span class="ic">${I(ICON[k], 17)}</span><span><b>${label}</b><small>${sub}</small></span></a>`).join("")}</nav>
+    <div class="promise"><b>${I(ICON.privacy)} Privacy promise</b>Your statement is read once and never stored. FinSight never moves money.</div>`;
   main.insertAdjacentHTML("afterbegin", `<div class="topbar">
+    <button type="button" class="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><span></span></button>
     <a class="brand" href="/">${LOGO(32)}<span><b>FinSight</b><small>Financial Planning</small></span></a>
-    <nav class="nav" aria-label="FinSight">${NAV.map(([k, href, label]) =>
-      `<a href="${href}"${k === page ? ' aria-current="page"' : ""}>${I(ICON[k])}<span>${label}</span></a>`).join("")}</nav>
     <span class="sp"></span><div class="seg langsw" role="group" aria-label="Language" data-noi18n><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div>
     <div class="me" id="me"></div></div>`);
+
+  const burger = main.querySelector(".burger"), scrim = document.getElementById("scrim");
+  const open = on => {
+    side.classList.toggle("open", on); scrim.classList.toggle("on", on); burger.setAttribute("aria-expanded", on);
+    if (on) side.querySelector(".nav a").focus(); else burger.focus();
+  };
+  burger.onclick = () => open(true);
+  scrim.onclick = side.querySelector(".close").onclick = () => open(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && side.classList.contains("open")) open(false); });
 
   // hero: 3D orb + pointer parallax
   const hero = document.querySelector("header.top");

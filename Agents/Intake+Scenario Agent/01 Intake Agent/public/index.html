@@ -524,7 +524,7 @@ $("#confirm").onclick = async () => {
     sessionStorage.setItem("fs_upload_lines", JSON.stringify(finalLines().map(l => ({date: l.date, description: l.description, amount: l.amount, category: l.category, label: labelOf(l) || l.category, basis: l.basis, one_off: !!l.one_off}))));
     if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement
     draft = null; pdfB64 = "";
-    location.href = "/dashboard";
+    location.href = "/future#whatif";   // straight to the chat; the dashboard is reached from the home page or the menu
   } catch (e) { fail(e.message, "#err2"); }
 };
 $("#cancel").onclick = () => {

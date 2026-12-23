@@ -61,14 +61,15 @@ dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
 dialog.addEventListener("close", () => $("video", dialog)?.pause());
 
 /* ---------- reveal, and pause loops that are off screen ---------- */
-const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), {rootMargin: "0px 0px -12% 0px"});
+// root: document, because browsers ignore rootMargin inside a cross-origin frame without it
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), {root: document, rootMargin: "0px 0px -12% 0px"});
 $$(".rv, .photo").forEach(el => seen.observe(el));
 const loops = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("off", !e.isIntersecting)));
 [$(".hero"), $(".agents")].forEach(el => loops.observe(el));
 const links = $$("nav a", nav), spy = new IntersectionObserver(es => es.forEach(e => {
   const a = links.find(l => l.hash === "#" + e.target.id);
   if (a) e.isIntersecting ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
-}), {rootMargin: "-45% 0px -50% 0px"});
+}), {root: document, rootMargin: "-45% 0px -50% 0px"});
 $$("#top, #problem, #about, #product, #how, #team").forEach(el => spy.observe(el));
 
 /* ---------- scroll-linked: the problem connects, the laptop opens ---------- */

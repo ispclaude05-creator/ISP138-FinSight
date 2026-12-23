@@ -1,11 +1,11 @@
 [
   {
-    "id": "rbi-md-kyc",
+    "id": "rbi-cb-kyc-2025",
     "authority": "RBI",
-    "title": "Master Direction - Know Your Customer (KYC) Direction, 2016 (latest updated version)",
+    "title": "Reserve Bank of India (Commercial Banks – Know Your Customer) Directions, 2025 (Updated as on November 27, 2026)",
     "doc_type": "master_direction",
     "reference": null,
-    "publication_date": null,
+    "publication_date": "2025-11-28",
     "categories": [
       "banking_kyc"
     ],
@@ -13,84 +13,97 @@
     "needed_for": [
       "passage: what KYC is and why banks ask for it",
       "passage: officially valid documents (OVDs) for KYC",
-      "passage: periodic KYC updation (re-KYC)",
+      "passage: periodic updation of KYC (re-KYC)",
       "passage: small accounts",
       "fact: re-KYC periodicity by customer risk category"
     ],
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions; download the latest updated PDF, not the 2016 original.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Notifications > Master Directions; the full text is on the page, and the PDF link is next to the title (rbidocs.rbi.org.in, which asks a human check before download).",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected original date 25 Feb 2016, updated many times since (confirm the 'updated as on' date)."
+    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Replaces the Master Direction - KYC Direction, 2016 for commercial banks.",
+    "notes": "Applies to commercial banks; small finance banks, payments banks, co-operative banks and NBFCs have parallel directions (P2). PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/169MD.PDF"
   },
   {
-    "id": "rbi-bsbda",
+    "id": "rbi-cb-responsible-business-conduct-2025",
     "authority": "RBI",
-    "title": "Basic Savings Bank Deposit Account (BSBDA) - circular or Master Direction provisions currently in force",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "banking_kyc"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: what a BSBDA (zero-balance account) is",
-      "fact: BSBDA has no minimum balance requirement",
-      "passage: free services in a BSBDA"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications search: 'Basic Savings Bank Deposit Account'.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: circular of June 2019 (confirm number and date)."
-  },
-  {
-    "id": "rbi-mc-customer-service",
-    "authority": "RBI",
-    "title": "Master Circular - Customer Service in Banks (latest)",
-    "doc_type": "master_circular",
-    "reference": null,
-    "publication_date": null,
+    "title": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025 (Updated as on October 1, 2026)",
+    "doc_type": "master_direction",
+    "reference": "RBI/2025-26/170 DOR.MCS.REC.No.89/01-01-032/2025-26",
+    "publication_date": "2025-11-28",
     "categories": [
       "banking_kyc",
-      "deposit_insurance_protection"
+      "deposit_insurance_protection",
+      "loans_emi"
     ],
     "priority": "P1",
     "needed_for": [
-      "passage: minimum balance charges and notice",
-      "passage: account closure and inoperative accounts",
-      "passage: nomination"
+      "passage: basic savings bank deposit account (BSBDA)",
+      "passage: minimum balance charges",
+      "passage: nomination",
+      "passage: inoperative accounts and unclaimed deposits",
+      "fact: customer liability limits for unauthorised electronic transactions (zero / limited liability, reporting days)",
+      "passage: what to do after an unauthorised transaction",
+      "passage: Key Facts Statement and annual percentage rate",
+      "passage: penal charges in loan accounts",
+      "fact: days to return property documents after repayment and compensation for delay",
+      "fact: pre-payment charges on floating-rate loans to individuals",
+      "passage: options at a floating-rate reset",
+      "passage: grievance redress at the bank"
     ],
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Circulars.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Notifications > Master Directions (Commercial Banks). Chapters: III Customer Service, IV Customer Guidance and Protection, V Financial Inclusion, VII Deposit Accounts, VIII Responsible Lending Conduct, X Repeal.",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
+      "file": null,
+      "sha256": null,
+      "retrieved_on": null,
+      "retrieved_by": null
+    },
+    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Check Chapter X for the circulars it repeals (it covers the earlier customer service, BSBDA, customer liability, inoperative accounts, KFS, penal charges, property documents, pre-payment and reset instructions).",
+    "notes": "Reference: RBI/2025-26/170 DOR.MCS.REC.No.89/01-01-032/2025-26. PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/170MD.PDF"
+  },
+  {
+    "id": "rbi-cb-interest-deposits-2025",
+    "authority": "RBI",
+    "title": "Reserve Bank of India (Commercial Banks – Interest Rate on Deposits) Directions, 2025 (Updated as on October 01, 2026)",
+    "doc_type": "master_direction",
+    "reference": null,
+    "publication_date": "2025-11-28",
+    "categories": [
+      "banking_kyc",
+      "savings_schemes"
+    ],
+    "priority": "P2",
+    "needed_for": [
+      "passage: how savings account interest is calculated",
+      "passage: premature withdrawal of term deposits"
+    ],
+    "acquisition": {
+      "status": "to_obtain",
+      "official_site": "https://www.rbi.org.in",
+      "where_to_find": "Notifications > Master Directions (Commercial Banks).",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13157",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
     "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": null
+    "notes": "PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/153MD.PDF"
   },
   {
     "id": "rbi-charter-customer-rights",
@@ -103,16 +116,17 @@
       "banking_kyc",
       "deposit_insurance_protection"
     ],
-    "priority": "P1",
+    "priority": "P2",
     "needed_for": [
-      "passage: the five customer rights (fair treatment, transparency, suitability, privacy, grievance redress)"
+      "passage: the customer rights (fair treatment, transparency, suitability, privacy, grievance redress)"
     ],
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Search 'Charter of Customer Rights' (Notifications / Consumer Education).",
+      "where_to_find": "Consumer Education pages; not found in the 2025 directions, so check whether it is still current.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -122,38 +136,9 @@
     "notes": "Expected: issued December 2014 (confirm)."
   },
   {
-    "id": "rbi-inoperative-accounts",
-    "authority": "RBI",
-    "title": "Directions on inoperative accounts and unclaimed deposits in banks (latest)",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "banking_kyc"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: when an account becomes inoperative and how to reactivate it",
-      "passage: unclaimed deposits and finding them"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications search: 'inoperative accounts unclaimed deposits'.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": null
-  },
-  {
     "id": "dicgc-act",
     "authority": "DICGC",
-    "title": "The Deposit Insurance and Credit Guarantee Corporation Act, 1961 (as amended, including the 2021 amendment)",
+    "title": "The Deposit Insurance and Credit Guarantee Corporation Act, 1961 (copy dated February 2025)",
     "doc_type": "act",
     "reference": null,
     "publication_date": null,
@@ -169,22 +154,23 @@
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.dicgc.org.in",
-      "where_to_find": "Legal / Acts section of the DICGC website.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Information Corner > Legal Framework > DICGC Act.",
+      "url": "https://www.dicgc.org.in/sites/default/files/2025-04/dicgc-act-1961-february-2025.pdf",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "Check the latest amendment and the notification that sets the current cover amount.",
+    "supersession_check": "Check for amendments after February 2025 and the notification that sets the current cover amount.",
     "notes": null
   },
   {
     "id": "dicgc-guide",
     "authority": "DICGC",
-    "title": "A Guide to Deposit Insurance / Deposit insurance FAQs (latest)",
-    "doc_type": "guide",
+    "title": "A Guide to Deposit Insurance",
+    "doc_type": "web_page",
     "reference": null,
     "publication_date": null,
     "categories": [
@@ -192,28 +178,29 @@
     ],
     "priority": "P1",
     "needed_for": [
-      "fact: cover per depositor per bank and its effective date",
+      "fact: cover per depositor per bank (principal and interest) and its effective date",
       "passage: which deposits and banks are covered",
       "passage: 'same right and capacity' rule for joint and separate accounts"
     ],
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.dicgc.org.in",
-      "where_to_find": "Deposit Insurance > Guide / FAQs.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Deposit Insurance > A Guide to Deposit Insurance (web page: save as PDF with the date).",
+      "url": "https://www.dicgc.org.in/guide-to-deposit-insurance",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "Check the edition date; confirm the cover amount matches the Act/notification.",
-    "notes": "Expected: cover of Rs 5 lakh effective 4 Feb 2020 (confirm from the document)."
+    "supersession_check": "Web page: re-check at each review.",
+    "notes": "The page states that the DICGC insures principal and interest up to a maximum of Rs 5 lakh (to be quoted exactly at ingestion). FAQs: https://www.dicgc.org.in/FAQs"
   },
   {
     "id": "dicgc-insured-banks",
     "authority": "DICGC",
-    "title": "List of insured banks (latest)",
+    "title": "List of Insured Banks",
     "doc_type": "list",
     "reference": null,
     "publication_date": null,
@@ -227,48 +214,17 @@
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.dicgc.org.in",
-      "where_to_find": "Insured banks list on the DICGC website.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Deposit Insurance > List of Insured Banks.",
+      "url": "https://www.dicgc.org.in/insured-banks",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "Lists change; record the 'as on' date.",
+    "supersession_check": "A live list: record the 'as on' date.",
     "notes": null
-  },
-  {
-    "id": "rbi-customer-liability",
-    "authority": "RBI",
-    "title": "Customer Protection - Limiting Liability of Customers in Unauthorised Electronic Banking Transactions",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "deposit_insurance_protection",
-      "banking_kyc"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: zero liability when reported within the stated days",
-      "fact: maximum customer liability by account type",
-      "fact: days for the bank to credit (shadow reverse) the amount",
-      "passage: what to do after an unauthorised transaction"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications search: 'Limiting Liability of Customers'.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: 6 July 2017 for commercial banks (confirm)."
   },
   {
     "id": "rbi-ios-2021",
@@ -291,15 +247,16 @@
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Consumer Education / Complaints, or the RBI complaint portal (cms.rbi.org.in).",
+      "where_to_find": "RBI complaint portal (cms.rbi.org.in) and Consumer Education pages; not on the Master Directions list.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
+    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. The 2025 directions refer to it, so it appears to remain in force.",
     "notes": "Expected: 12 Nov 2021 (confirm amendments)."
   },
   {
@@ -323,6 +280,7 @@
       "where_to_find": "Financial Education / Consumer Education publications.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -332,12 +290,12 @@
     "notes": null
   },
   {
-    "id": "rbi-md-cards",
+    "id": "rbi-cb-cards-2025",
     "authority": "RBI",
-    "title": "Master Direction - Credit Card and Debit Card - Issuance and Conduct Directions, 2022 (latest updated)",
+    "title": "Reserve Bank of India (Commercial Banks – Credit Cards and Debit Cards: Issuance and Conduct) Directions, 2025 (Updated as on October 1, 2026)",
     "doc_type": "master_direction",
     "reference": null,
-    "publication_date": null,
+    "publication_date": "2025-11-28",
     "categories": [
       "loans_emi",
       "deposit_insurance_protection"
@@ -352,24 +310,25 @@
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Notifications > Master Directions (Commercial Banks).",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected original date 21 Apr 2022 (confirm updates)."
+    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Replaces the Master Direction - Credit Card and Debit Card, 2022 for commercial banks.",
+    "notes": "PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/155MD.PDF"
   },
   {
-    "id": "rbi-md-interest-advances",
+    "id": "rbi-cb-interest-advances-2025",
     "authority": "RBI",
-    "title": "Master Direction - Reserve Bank of India (Interest Rate on Advances) Directions, 2016 (latest updated)",
+    "title": "Reserve Bank of India (Commercial Banks – Interest Rates on Advances) Directions, 2025",
     "doc_type": "master_direction",
     "reference": null,
-    "publication_date": null,
+    "publication_date": "2025-11-28",
     "categories": [
       "loans_emi"
     ],
@@ -382,191 +341,48 @@
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Notifications > Master Directions (Commercial Banks).",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13149",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected original date 3 Mar 2016 (confirm updates)."
+    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Replaces the Master Direction - Interest Rate on Advances, 2016 for commercial banks.",
+    "notes": "PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/161MD.PDF"
   },
   {
-    "id": "rbi-floating-reset",
+    "id": "rbi-cb-credit-facilities-2025",
     "authority": "RBI",
-    "title": "Reset of Floating Interest Rate on Equated Monthly Instalments (EMI) based Personal Loans",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: options at a rate reset (higher EMI, longer tenor, switch to fixed, prepay)",
-      "passage: what the lender must tell borrowers"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications search: 'Reset of Floating Interest Rate'.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: 18 Aug 2023 (confirm)."
-  },
-  {
-    "id": "rbi-penal-charges",
-    "authority": "RBI",
-    "title": "Fair Lending Practice - Penal Charges in Loan Accounts",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: penal charges vs penal interest",
-      "fact: penal charges may not be capitalised (no interest on them)"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications search: 'Penal Charges in Loan Accounts'.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: 18 Aug 2023 (confirm)."
-  },
-  {
-    "id": "rbi-property-docs",
-    "authority": "RBI",
-    "title": "Responsible Lending Conduct - Release of Movable / Immovable Property Documents on Repayment / Settlement of Personal Loans",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: days to return property documents after full repayment",
-      "fact: compensation per day of delay"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications search: 'Release of Movable / Immovable Property Documents'.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: 13 Sep 2023 (confirm)."
-  },
-  {
-    "id": "rbi-prepayment-charges",
-    "authority": "RBI",
-    "title": "Reserve Bank of India (Pre-payment Charges on Loans) Directions, 2025",
+    "title": "Reserve Bank of India (Commercial Banks – Credit Facilities) Directions, 2025 (Updated as on October 1, 2026)",
     "doc_type": "master_direction",
     "reference": null,
-    "publication_date": null,
-    "categories": [
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "fact: prepayment charges on floating-rate loans to individuals",
-      "fact: date from which the directions apply"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions / Directions.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: July 2025, applying to loans sanctioned or renewed from 1 Jan 2026 (confirm)."
-  },
-  {
-    "id": "rbi-digital-lending",
-    "authority": "RBI",
-    "title": "Reserve Bank of India (Digital Lending) Directions, 2025",
-    "doc_type": "master_direction",
-    "reference": null,
-    "publication_date": null,
+    "publication_date": "2025-11-28",
     "categories": [
       "loans_emi",
       "deposit_insurance_protection"
     ],
     "priority": "P1",
     "needed_for": [
-      "passage: key fact statement (KFS) and annual percentage rate (APR)",
-      "passage: cooling-off period",
-      "passage: checking a lending app is linked to a regulated lender"
+      "passage: digital lending (lending apps, cooling-off period, checking the regulated lender)",
+      "passage: loans to individuals: general conditions"
     ],
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions / Directions.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Notifications > Master Directions (Commercial Banks).",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: May 2025, replacing the 2022 guidelines (confirm)."
-  },
-  {
-    "id": "rbi-kfs",
-    "authority": "RBI",
-    "title": "Key Facts Statement (KFS) for Loans and Advances",
-    "doc_type": "circular",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "loans_emi"
-    ],
-    "priority": "P1",
-    "needed_for": [
-      "passage: what a KFS shows (APR, total cost, EMI schedule)"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications search: 'Key Facts Statement'.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
-    "notes": "Expected: April 2024 (confirm; may now sit inside a consolidated direction)."
+    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded. Now holds the digital lending provisions for commercial banks.",
+    "notes": "Many lending apps partner NBFCs, which have their own parallel directions (P2). PDF: https://rbidocs.rbi.org.in/rdocs/notification/PDFs/154MD.PDF"
   },
   {
     "id": "rbi-policy-repo",
@@ -589,42 +405,13 @@
       "where_to_find": "Press Releases / Monetary Policy. Obtain each new statement after every MPC meeting.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
     "supersession_check": "Changes after every MPC meeting: the fact needs a short review_by date.",
-    "notes": null
-  },
-  {
-    "id": "rbi-md-interest-deposits",
-    "authority": "RBI",
-    "title": "Master Direction - Reserve Bank of India (Interest Rate on Deposits) Directions, 2016 (latest updated)",
-    "doc_type": "master_direction",
-    "reference": null,
-    "publication_date": null,
-    "categories": [
-      "banking_kyc",
-      "savings_schemes"
-    ],
-    "priority": "P2",
-    "needed_for": [
-      "passage: how savings account interest is calculated (daily balance)",
-      "passage: premature withdrawal of term deposits"
-    ],
-    "acquisition": {
-      "status": "to_obtain",
-      "official_site": "https://www.rbi.org.in",
-      "where_to_find": "Notifications > Master Directions.",
-      "url": null,
-      "url_confirmed": false,
-      "file": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "retrieved_by": null
-    },
-    "supersession_check": "Check whether RBI has amended, consolidated or repealed this document (RBI has been consolidating its directions into new Master Directions); if replaced, obtain the replacement and record this one as superseded.",
     "notes": null
   },
   {
@@ -655,6 +442,7 @@
       "where_to_find": "Acts > Income-tax Act, 1961 (section-wise text).",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -685,6 +473,7 @@
       "where_to_find": "Acts > Finance Acts.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -715,6 +504,7 @@
       "where_to_find": "Acts section.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -744,6 +534,7 @@
       "where_to_find": "Acts > Finance Acts.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -774,6 +565,7 @@
       "where_to_find": "Communications > Circulars (Income Tax Department website).",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -802,6 +594,7 @@
       "where_to_find": "Tax Information & Services pages on the e-filing portal.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -832,6 +625,7 @@
       "where_to_find": "Acts & Rules section of the EPFO website.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -860,6 +654,7 @@
       "where_to_find": "Circulars section; search 'rate of interest'.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -888,6 +683,7 @@
       "where_to_find": "Acts & Rules section.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -899,7 +695,7 @@
   {
     "id": "pfrda-exit-regs",
     "authority": "PFRDA",
-    "title": "PFRDA (Exits and Withdrawals under the National Pension System) Regulations, 2015 (as amended, latest)",
+    "title": "Pension Fund Regulatory and Development Authority (Exits and Withdrawals under the National Pension System) Regulations, 2015 [Last amended on 20th July 2026]",
     "doc_type": "regulations",
     "reference": null,
     "publication_date": null,
@@ -915,15 +711,16 @@
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.pfrda.org.in",
-      "where_to_find": "Regulations section of the PFRDA website.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Regulatory Framework > Regulations (consolidated version).",
+      "url": "https://www.pfrda.org.in/w/pension-fund-regulatory-and-development-authority-exits-and-withdrawals-under-the-national-pension-system-regulations-2015-last-amended-on-20th-july-2026-.",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
       "retrieved_by": null
     },
-    "supersession_check": "PFRDA amends exit rules often: use the latest consolidated version and record each amendment date.",
+    "supersession_check": "PFRDA amends exit rules often (amendment regulations in 2025 and 2026): use the latest consolidated version and record its date.",
     "notes": null
   },
   {
@@ -945,9 +742,10 @@
     "acquisition": {
       "status": "to_obtain",
       "official_site": "https://www.pfrda.org.in",
-      "where_to_find": "NPS section / subscriber FAQs on the PFRDA website.",
-      "url": null,
-      "url_confirmed": false,
+      "where_to_find": "Schemes > National Pension System > About NPS; subscriber FAQs at https://www.pfrda.org.in/faqs.",
+      "url": "https://www.pfrda.org.in/schemes/national-pension-system/about-nps",
+      "url_confirmed": true,
+      "url_checked_on": "2026-12-23",
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -978,6 +776,7 @@
       "where_to_find": "Department of Economic Affairs > small savings notifications; also published in the Gazette of India.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1006,6 +805,7 @@
       "where_to_find": "Department of Economic Affairs > Budget Division / small savings rates; NSI also publishes the current rates.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1035,6 +835,7 @@
       "where_to_find": "DEA small savings notifications / Gazette.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1064,6 +865,7 @@
       "where_to_find": "DEA small savings notifications / Gazette.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1093,6 +895,7 @@
       "where_to_find": "DEA small savings notifications / Gazette.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1121,6 +924,7 @@
       "where_to_find": "DEA small savings notifications / Gazette.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1150,6 +954,7 @@
       "where_to_find": "DEA small savings notifications / Gazette.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1178,6 +983,7 @@
       "where_to_find": "DEA small savings notifications / Gazette.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1206,6 +1012,7 @@
       "where_to_find": "DEA small savings notifications / Gazette.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1235,6 +1042,7 @@
       "where_to_find": "DEA small savings notifications / Gazette.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1263,6 +1071,7 @@
       "where_to_find": "Schemes section of the NSI website.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1294,6 +1103,7 @@
       "where_to_find": "Financial Education section of the RBI website.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1322,6 +1132,7 @@
       "where_to_find": "Investor education section of the SEBI investor website.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1350,6 +1161,7 @@
       "where_to_find": "Intermediaries > Recognised intermediaries > Investment Advisers.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,
@@ -1378,6 +1190,7 @@
       "where_to_find": "Legal > Regulations.",
       "url": null,
       "url_confirmed": false,
+      "url_checked_on": null,
       "file": null,
       "sha256": null,
       "retrieved_on": null,

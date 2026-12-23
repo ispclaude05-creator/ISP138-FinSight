@@ -92,8 +92,13 @@ def test_the_source_registry_is_valid_and_nothing_is_claimed_obtained_or_confirm
     for s in sources:
         assert errors("source.schema.json", s) == [], s["id"]
         a = s["acquisition"]
-        # nothing has been downloaded from this environment: no URL, date or file may be claimed yet
-        assert (a["status"], a["url"], a["url_confirmed"], a["file"], s["publication_date"]) == ("to_obtain", None, False, None, None), s["id"]
+        # no file is stored yet; a URL is recorded only when it was read from the authority's own site, with the date
+        assert (a["status"], a["file"], a["sha256"], a["retrieved_on"]) == ("to_obtain", None, None, None), s["id"]
+        assert bool(a["url"]) == a["url_confirmed"] == bool(a["url_checked_on"]), s["id"]
+        if a["url"]:
+            assert a["url"].startswith(a["official_site"]) or a["url"].startswith("https://www.rbi.org.in/"), s["id"]
+        if s["publication_date"]:   # only dates read off the official page
+            assert a["url_confirmed"], s["id"]
     assert len({s["id"] for s in sources}) == len(sources)
     cats = {c for s in sources for c in s["categories"]}
     assert cats == set(SCHEMAS["common.schema.json"]["$defs"]["category"]["enum"])   # every V1 category has sources
@@ -102,10 +107,14 @@ def test_the_source_registry_is_valid_and_nothing_is_claimed_obtained_or_confirm
 
 def test_an_obtained_source_must_record_where_and_when():
     s = copy.deepcopy(json.loads((KB / "sources.json").read_text())[0])
-    s["acquisition"]["status"] = "obtained"
+    s["acquisition"].update(status="obtained", url=None, url_confirmed=False, url_checked_on=None)
     assert errors("source.schema.json", s)
-    s["acquisition"].update(url="https://www.rbi.org.in/x.pdf", url_confirmed=True, file="rbi-md-kyc.pdf", sha256="0" * 64,
-                            retrieved_on="2026-12-30", retrieved_by="A Person")
+    s["acquisition"].update(url="https://www.rbi.org.in/x.pdf", url_confirmed=True, url_checked_on="2026-12-30", file="rbi-cb-kyc-2025.pdf",
+                            sha256="0" * 64, retrieved_on="2026-12-30", retrieved_by="A Person")
+    assert errors("source.schema.json", s) == []
+    s["acquisition"]["url_checked_on"] = None   # a confirmed URL needs the date it was checked
+    assert errors("source.schema.json", s)
+    s["acquisition"]["url_checked_on"] = "2026-12-30"
     assert errors("source.schema.json", s) == []
 
 

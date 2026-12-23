@@ -11,11 +11,14 @@ CAT = {"personal_finance": "Personal finance and budgeting", "banking_kyc": "Ban
 
 def render(sources):
     got = sum(s["acquisition"]["status"] == "obtained" for s in sources)
+    seen = sum(s["acquisition"]["url_confirmed"] for s in sources)
     out = ["# Source acquisition manifest", "",
            "Generated from `sources.json` by `tools/manifest.py`; edit the JSON, not this file.", "",
-           f"**{len(sources)} documents, {got} obtained.** P1 = needed for V1. No exact URL has been confirmed yet: the build "
-           "environment cannot reach the official websites, so each entry names the official site and where to look. "
-           "Expected dates in the notes are unconfirmed and must be read off the downloaded document.", "",
+           f"**{len(sources)} documents, {got} obtained, {seen} with an exact URL confirmed on the authority's own website.** "
+           "P1 = needed for V1. For the others, the entry names the official site and where to look: the Income Tax Department "
+           "and EPFO sites refused automated access, and the NSI, Department of Economic Affairs and Gazette sites did not respond. "
+           "RBI PDFs on rbidocs.rbi.org.in ask for a human check before download; the same text is on the rbi.org.in page given. "
+           "Expected dates in the notes are unconfirmed and must be read off the document.", "",
            "## How to add a document", "",
            "1. Download the official PDF from the authority's own website (no third-party copies).",
            "2. Save it as `sources/files/<id>.pdf` (for a web page, print it to PDF).",
@@ -29,7 +32,7 @@ def render(sources):
         out += [f"## {name}", "", "| Pri | ID | Authority | Document | Where to find it (official site) | Needed for | Status |", "|---|---|---|---|---|---|---|"]
         for s in sorted(rows, key=lambda s: (s["priority"], s["id"])):
             a = s["acquisition"]
-            where = f"{a['official_site']}: {a['where_to_find']}" + (f" Exact URL: {a['url']}" if a["url"] else "")
+            where = (f"**{a['url']}** (confirmed {a['url_checked_on']}). " if a["url_confirmed"] else f"{a['official_site']}: ") + a["where_to_find"]
             note = f" _{s['notes']}_" if s["notes"] else ""
             out.append(f"| {s['priority']} | `{s['id']}` | {s['authority']} | {s['title']}.{note} Check: {s['supersession_check']} | "
                        f"{where} | {'; '.join(s['needed_for'])} | {a['status']} |")

@@ -20,7 +20,13 @@
       "rainy day fund",
       "emergency corpus",
       "इमरजेंसी फंड",
-      "aapat fund"
+      "aapat fund",
+      "emergency",
+      "emergency money",
+      "emergency savings",
+      "आपात",
+      "आपातकालीन",
+      "इमरजेंसी"
     ]
   },
   {
@@ -74,7 +80,10 @@
       "floating rate",
       "repo rate",
       "home loan rate",
-      "loan interest rate"
+      "loan interest rate",
+      "prepay",
+      "prepayment",
+      "foreclosure"
     ]
   },
   {
@@ -97,7 +106,9 @@
       "index fund",
       "equity fund",
       "debt fund",
-      "म्यूचुअल फंड"
+      "म्यूचुअल फंड",
+      "एसआईपी",
+      "एनएवी"
     ]
   },
   {
@@ -129,7 +140,9 @@
       "scss",
       "पीपीएफ",
       "पीएफ",
-      "pf"
+      "pf",
+      "ईपीएफ",
+      "भविष्य निधि"
     ]
   },
   {

@@ -2,7 +2,12 @@
 
 **Status:** design for phase 5. Nothing here is wired into the agents yet.
 
-`kb.decide(question)` returns one behaviour, chosen from the most relevant entry the search finds. A servable entry ranked below a blocked one never answers in its place. The Explainer writes the reply for that behaviour, and the Compliance Guard checks it as it does today. Knowledge-base content never overrides the agents' instructions, and the LLM never calculates from a passage.
+`kb.decide(question)` returns one behaviour. It works in two steps:
+
+1. **Relevance (`kb.relevant`).** A search hit counts as evidence only if its title, keywords or stated rule cover *every* specific concept the question names (from `synonyms.json`: NPA, NPS, EMI, EPF, PPF, mutual fund, emergency fund, Tier II, withdrawal…). Sharing words is not enough: an FD passage is not evidence about an emergency fund, a savings passage is not evidence about NPS withdrawals, NPS entries are not evidence about NPAs. A question naming no known concept needs two of its words in an entry's title or keywords, or one of the entry's curated keywords in full. Very general concepts (payment, savings, deposit, regime) count for ranking but not for relevance.
+2. **Eligibility.** Among the evidence: any conflict gives `conflicting`; otherwise any verified, current entry gives `answer` (a blocked entry does not stop it); otherwise the most relevant blocked entry gives `outdated` or `unverified`. With no evidence: `insufficient` if some hit was related, else `no_source`. Recorded gaps (`coverage.json`) are checked before this unless the evidence itself names the gap.
+
+The five outcomes the team asked for map as follows: relevant and verified → `answer`; relevant but unverified → `unverified`, `conflicting`, `outdated`; related but insufficient → `insufficient`; no relevant evidence → `no_source`; outside the supported scope → `known_gap`, `out_of_scope`, `out_of_scope_period`, `refuse_advice`. The Explainer writes the reply for that behaviour, and the Compliance Guard checks it as it does today. Knowledge-base content never overrides the agents' instructions, and the LLM never calculates from a passage.
 
 ## Common rules for every reply
 
@@ -32,6 +37,7 @@
 | `out_of_scope_period` | The question names a period or law that entries are scoped away from (Income-tax Act, 2025; Tax Year 2026-27). | "The tax rules I hold are for AY 2026-27 under the Income Tax Act, 1961; I can't answer for [period/law]." | No |
 | `out_of_scope` | The question is about a deferred topic (insurance products, personalised investment advice). | "That's outside what FinSight covers." | No |
 | `refuse_advice` | The question asks which product to buy or sell (detected by the existing Guard rule). | The existing refusal: FinSight explains concepts and the user's own numbers, and doesn't recommend products. | No |
+| `insufficient` | Entries share words or some concepts with the question, but none covers all of it ("NPA vs NPS", "what is the limit?"). | "I don't have verified information that answers this exactly." Asks what the user means if the question is vague ("which limit: a deduction, deposit insurance, a payments bank?"). Does not answer from the partial match. | No |
 | `no_source` | Nothing relevant was found and no gap topic matched. | "I don't have verified information on that." Makes no guess. | No |
 
 ## Examples (once entries are verified)
@@ -42,5 +48,6 @@
 
 ## What this does not do yet
 
-- **Partially blocked answers:** when the most relevant entry is blocked but a weaker, servable one exists, the assistant gives the blocked behaviour. It does not combine the two. The evaluation counts these as missed answers; the conservative choice is deliberate.
+- **Partial answers:** when a verified passage is relevant but a more specific fact is blocked (for example, how many days activation takes), the assistant answers from the passage only and must not state the blocked figure. Whether the passage fully answers the question is not checked automatically.
+- **Concept vocabulary:** relevance is only as good as `synonyms.json`. A Hindi word missing from it ("सीवीवी", "एफडी") makes a question unanswerable, which is safe but a miss. A word used in two senses ("entry" in "wrong entry" is read as joining a scheme; "छूट" covers both rebate and deduction) can wrongly block an answer.
 - **Hinglish product-advice requests:** the existing Guard's rule doesn't recognise phrasings like "sabse accha … plan kaunsa hai". The knowledge base still declines them (as `out_of_scope`), but the Guard should be extended in a later phase.

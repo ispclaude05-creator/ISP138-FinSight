@@ -177,9 +177,14 @@ SYN = json.loads((KB / "synonyms.json").read_text())
 _TERM = {w: k for k, ws in SYN.items() for w in [k, *ws]}
 
 
+_DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+# Section letters written in Devanagari after the number ("80सी", "87ए") read as the Latin section ("80c", "87a").
+_DEV_SECTION = {"सी": "c", "डी": "d", "ए": "a", "बी": "b", "सीसीडी": "ccd", "सीसीसी": "ccc", "टीटीए": "tta", "टीटीबी": "ttb"}
+
+
 def terms(text):
     """Lower-case words plus the canonical term of any synonym phrase (English, Hindi or Hinglish)."""
-    t = text.lower()
+    t = re.sub(r"(\d+)\s*([\u0900-\u097f]+)", lambda m: m[1] + _DEV_SECTION.get(m[2], " " + m[2]), text.lower().translate(_DEV_DIGITS))
     found = set(re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", t))
     found |= {_TERM[w] for w in _TERM if (w in found if " " not in w else w in t)}
     return found - STOP
@@ -261,34 +266,72 @@ def known_gap(query):
     return None
 
 
+CONCEPTS = set(SYN)
+# Too general to decide relevance on their own ("payment", "savings", "account"); still used for ranking.
+GENERIC = {"claim", "saving", "deposit", "regime"}
+
+
+def _head(e):
+    return " ".join([e.get("label", ""), e.get("title", ""), *e.get("keywords", []), *e.get("topics", [])])
+
+
+def relevant(query, hits):
+    """(query concepts, hits that are evidence for the query). Sharing words is not enough: an entry is evidence only if its
+    title, keywords or stated rule cover every specific concept the question names (NPA is not NPS, an emergency fund is
+    not an FD). A question naming no known concept needs at least two of its words in the entry's title or keywords."""
+    qt = terms(query)
+    qc = (qt & CONCEPTS) - GENERIC
+    out = []
+    for h in hits:
+        e = h["entry"]
+        if qc:
+            ok = qc <= terms(_head(e) + " " + (e.get("rule") or ""))
+        else:   # two shared title/keyword words, or one of the entry's curated keywords ("AnyDesk") in full
+            ok = len(qt & terms(_head(e))) >= 2 or any(kt and kt <= qt for kt in map(terms, e.get("keywords", [])))
+        if ok:
+            out.append(h)
+    return qc, out
+
+
 def decide(query, today=None, data=None, asks_for_product=None):
-    """What the assistant may do with a question (see ANSWER_BEHAVIOUR.md). Returns (behaviour, hits):
-    refuse_advice | out_of_scope_period | answer | outdated | conflicting | unverified | known_gap | out_of_scope | no_source.
-    The most relevant hit decides: a servable entry ranked below a blocked one never answers in its place.
-    Only "answer" lets the assistant state knowledge-base content as current; its hits are the servable entries."""
+    """What the assistant may do with a question (see ANSWER_BEHAVIOUR.md). Returns (behaviour, evidence):
+      refuse_advice | out_of_scope_period | known_gap | out_of_scope  - outside what the knowledge base supports
+      answer                                                           - relevant and verified evidence
+      conflicting | outdated | unverified                              - relevant evidence that may not be stated as current
+      insufficient                                                     - related entries, none covering the question: clarify
+      no_source                                                        - nothing relevant
+    Evidence is only entries relevant() accepts; a keyword match alone never answers, and a blocked entry never stops a
+    relevant verified one from answering (nor does a verified but unrelated one answer in a blocked one's place)."""
     if asks_for_product and asks_for_product(query):
         return "refuse_advice", []
     data = data or load()
     if any(x.lower() in query.lower() for e in data[2] + data[3] for x in e["scope"]["not_for"]):
         return "out_of_scope_period", []
-    hits = search(query, "review", today, data=data)
+    hits = search(query, "review", today, limit=20, data=data)
+    qc, ev = relevant(query, hits)
     gap = known_gap(query)
-    if gap and (not hits or not gap_named_in(gap, query, hits[0]["entry"])):
+    if gap and not any(gap_named_in(gap, query, h["entry"]) for h in ev):
         return ("out_of_scope" if gap["status"] == "out_of_scope" else "known_gap"), []
-    if not hits:
-        return "no_source", []
-    why = " ".join(hits[0]["blockers"])
-    if not why:
-        return "answer", [h for h in hits if not h["blockers"]]
-    return ("outdated" if "currency is outdated" in why else "conflicting" if "is conflicts" in why else "unverified"), hits
+    if not ev:
+        named = terms(query) & CONCEPTS
+        partly = [h for h in hits if not named or named & terms(_head(h["entry"]) + " " + (h["entry"].get("rule") or ""))]
+        return ("insufficient" if partly else "no_source"), []
+    if any("is conflicts" in " ".join(h["blockers"]) for h in ev):
+        return "conflicting", ev
+    ok = [h for h in ev if not h["blockers"]]
+    if ok:
+        return "answer", ok
+    return ("outdated" if "currency is outdated" in " ".join(ev[0]["blockers"]) else "unverified"), ev
 
 
 def gap_named_in(gap, query, e):
     """True if every gap keyword the query uses also appears in the entry, i.e. the entry is about that thing."""
     q = query.lower()
     text = json.dumps({k: e.get(k) for k in ("label", "title", "keywords", "rule", "body")}, ensure_ascii=False).lower()
-    used = [k for k in gap["keywords"] if k in q]
-    return all(k in text for k in used)
+    words = set(re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", text))
+    has = lambda k, t, w: (k in t) if " " in k else (k in w)  # noqa: E731  whole words: "pf" is not in "pfrda"
+    used = [k for k in gap["keywords"] if has(k, q, set(re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", q)))]
+    return all(has(k, text, words) for k in used)
 
 
 if __name__ == "__main__":

@@ -35,10 +35,11 @@
     "credit report",
     "credit history",
     "credit information",
-    "क्रेडिट स्कोर"
+    "क्रेडिट स्कोर",
+    "क्रेडिट रिपोर्ट",
+    "सिबिल"
   ],
   "loan": [
-    "emi",
     "karz",
     "karza",
     "कर्ज",
@@ -46,7 +47,8 @@
     "borrow",
     "borrowing",
     "udhaar",
-    "उधार"
+    "उधार",
+    "ऋण"
   ],
   "tax": [
     "income tax",
@@ -54,9 +56,9 @@
     "aaykar",
     "आयकर",
     "टैक्स",
-    "return",
     "टैक्स व्यवस्था",
-    "कर"
+    "कर",
+    "income tax return"
   ],
   "deduction": [
     "80c",
@@ -75,14 +77,22 @@
     "pension",
     "पेंशन",
     "tier i",
-    "tier 1"
+    "tier 1",
+    "एनपीएस"
   ],
   "withdrawal": [
     "exit",
     "nikasi",
     "निकासी",
     "withdraw",
-    "paisa nikalna"
+    "paisa nikalna",
+    "withdrawals",
+    "partial withdrawal",
+    "निकाल",
+    "निकालना",
+    "nikal",
+    "nikalna",
+    "nikaal"
   ],
   "fraud": [
     "scam",
@@ -129,5 +139,84 @@
   "regime": [
     "व्यवस्था",
     "regime"
+  ],
+  "emi": [
+    "equated monthly instalment",
+    "instalment",
+    "installment",
+    "kist",
+    "किस्त",
+    "ईएमआई"
+  ],
+  "npa": [
+    "non-performing asset",
+    "non performing asset",
+    "non-performing assets",
+    "bad loans",
+    "एनपीए"
+  ],
+  "inoperative": [
+    "inactive",
+    "dormant",
+    "निष्क्रिय",
+    "band khata",
+    "बंद खाता"
+  ],
+  "upi": [
+    "यूपीआई",
+    "bhim",
+    "upi pin"
+  ],
+  "complaint": [
+    "complain",
+    "shikayat",
+    "शिकायत",
+    "ombudsman",
+    "grievance"
+  ],
+  "inflation": [
+    "mehngai",
+    "महंगाई",
+    "price rise"
+  ],
+  "tier 2": [
+    "tier ii",
+    "tier-ii",
+    "tier2",
+    "टियर 2",
+    "टियर ii"
+  ],
+  "epf": [
+    "pf",
+    "provident fund",
+    "employees provident fund",
+    "epfo",
+    "uan",
+    "ईपीएफ",
+    "पीएफ",
+    "भविष्य निधि"
+  ],
+  "ppf": [
+    "public provident fund",
+    "पीपीएफ"
+  ],
+  "mutual fund": [
+    "mutual funds",
+    "sip",
+    "nav",
+    "elss",
+    "म्यूचुअल फंड",
+    "एसआईपी",
+    "एनएवी"
+  ],
+  "emergency fund": [
+    "emergency",
+    "emergency funds",
+    "emergency savings",
+    "emergency money",
+    "rainy day fund",
+    "आपात",
+    "आपातकालीन",
+    "इमरजेंसी"
   ]
 }

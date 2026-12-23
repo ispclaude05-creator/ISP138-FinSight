@@ -20,6 +20,10 @@ Official Indian financial rules and explanations, each traced to an official doc
 | `ANSWER_BEHAVIOUR.md` | How the future assistant answers for each retrieval outcome |
 | `evals/questions.json`, `evals/RESULTS.md` | Retrieval and answer-behaviour evaluation (`python3 tools/evaluate.py`) |
 | `evals/baseline-2026-12-23/` | Frozen results of the 71-question set (development set: do not tune against it further) |
+| `evals/FROZEN.json` | SHA-256 of the frozen evaluation inputs and results; a test fails if any changes |
+| `evals/dev/` | 46-question development set used to build the relevance layer (tuned on; results before/after) |
+| `evals/heldout/` | Specification and templates for a human-authored held-out set (`python3 tools/evaluate.py heldout`) |
+| `evals/COMPARISON.md` | Before/after the relevance layer on all three sets, by language |
 | `evals/independent/` | 30 held-out questions; `questions.json` is the only retrieval input, `answer_key.json` is joined for scoring (`python3 tools/evaluate.py independent`) |
 | `review/` | Human verification workflow: `FACT_REVIEW.md` sheet, `decisions.json`, `tools/review.py` |
 | `ACQUISITION_PRIORITY.md` | Which sources to collect next and why (nothing on it is collected) |

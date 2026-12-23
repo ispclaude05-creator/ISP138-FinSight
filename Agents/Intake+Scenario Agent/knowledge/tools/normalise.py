@@ -4,7 +4,9 @@ The translation is used for one thing: finding knowledge-base entries. The user'
 context) stays unchanged and is what the engine, the Explainer, the Compliance Guard and the citations use, so a
 translation error can never change an amount, date, tax year, condition or citation in an answer. On top of that, a
 translation that changes any number, tax year or section reference is discarded and the search uses the original alone.
-Not wired into any agent (ADR-0011): evaluated through tools/evaluate.py only."""
+Whether to call Sarvam is decided from the question's text (wants_sarvam), so an English profile does not stop Hinglish.
+Without Sarvam, kb.terms() and synonyms.json handle Hindi and Hinglish offline. Not wired into any agent (ADR-0011).
+shortcut: untested against live Sarvam (key rejected, 403); run `python3 tools/evaluate.py independent` once a key works."""
 import re
 import sys
 from pathlib import Path
@@ -24,13 +26,23 @@ def sarvam_translate():
     return to_english
 
 
+# Common Roman-script Hindi function words: their presence marks Hinglish whatever the profile language says.
+HINGLISH = set("kya hai hain hota hoti kaise kab kitna kitni kahan kyun mera meri mujhe ka ki ke ko se me mein pe par toh aur nahi "
+               "sakte sakta karu kare karna chahiye milega milta".split())
+
+
+def wants_sarvam(question):
+    """Decided from the text, not the profile: Devanagari, or Roman Hinglish (two or more Hindi function words)."""
+    return bool(re.search(r"[\u0900-\u097f]", question)) or len(HINGLISH & set(re.findall(r"[a-z]+", question.lower()))) >= 2
+
+
 def _squash(s):
     return re.sub(r"[\s.]", "", s.lower())
 
 
 def search_text(question, translate):
     """(text to search with, note). The original question is always part of the search text and is never modified."""
-    t = (translate(question) or "").strip() if translate else ""
+    t = (translate(question) or "").strip() if translate and wants_sarvam(question) else ""
     if not t or t == question.strip():
         return question, "unchanged"   # no key, Sarvam failed, or nothing to translate: to_english cannot tell these apart
     if numbers(question.translate(DEVANAGARI_DIGITS)) != numbers(t):

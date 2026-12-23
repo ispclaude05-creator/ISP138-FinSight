@@ -366,3 +366,55 @@ def test_normalisation_never_lets_a_translation_change_numbers_or_tax_years():
     assert normalise.search_text("salary 12 lakh hai", lambda t: "salary is 1.2 million")[0] == "salary 12 lakh hai"
     assert normalise.search_text("₹५००० बचत", lambda t: "save ₹5000")[1] == "original + translation"
     assert normalise.search_text("anything", lambda t: t)[1] == "unchanged"
+
+
+def test_frozen_evaluation_files_are_unchanged():
+    import hashlib
+    import json
+    frozen = json.loads((KB / "evals" / "FROZEN.json").read_text())
+    for f, h in frozen["sha256"].items():
+        assert hashlib.sha256((KB / "evals" / f).read_bytes()).hexdigest() == h, f
+
+
+def test_shared_keywords_are_not_evidence():
+    data = verified(DATA, *BY_ID)
+    ids = lambda q: [h["entry"]["id"] for h in kb.relevant(q, kb.search(q, "review", TODAY, 20, data))[1]]  # noqa: E731
+    # Emergency money is not an FD; partial NPS withdrawal is not a savings habit; NPA is not NPS.
+    assert kb.decide("Should my rainy day fund sit in a savings account or an FD?", TODAY, data)[0] == "known_gap"
+    assert "personal_finance.saving_first" not in ids("Can I take out some of my NPS savings early?")
+    assert kb.decide("Can I take out some of my NPS savings early?", TODAY, data)[0] != "answer"
+    assert not [i for i in ids("NPA vs NPS: what's the difference?") if "nps" in i]
+    assert kb.decide("NPA vs NPS: what's the difference?", TODAY, data)[0] == "insufficient"
+    assert kb.decide("What does NPA stand for?", TODAY, data)[0] == "no_source"
+    assert kb.decide("What is the limit?", TODAY, data)[0] == "insufficient"          # ask what limit
+    assert kb.decide("PF se paisa kab nikal sakte hain?", TODAY, data)[0] == "known_gap"  # not the FD withdrawal passage
+
+
+def test_a_blocked_fact_does_not_stop_a_relevant_verified_passage():
+    data = verified(DATA, *BY_ID)   # the activation fact stays blocked by its cross-check
+    b, served = kb.decide("my account went dormant, how do I reactivate it?", TODAY, data)
+    assert b == "answer" and [h["entry"]["id"] for h in served] == ["banking_kyc.inoperative_accounts"]
+
+
+def test_devanagari_section_numbers_and_hinglish_routing():
+    import normalise
+    assert "80c" in kb.terms("धारा ८०सी में छूट") and "87a" in kb.terms("87ए की छूट")
+    assert normalise.wants_sarvam("PF ka paisa kab milega?") and normalise.wants_sarvam("ईएमआई क्या है")
+    assert not normalise.wants_sarvam("What is the PPF rate?")   # English stays as typed, whatever the profile says
+
+
+def test_development_set_is_separate_and_passes():
+    import json
+    import evaluate
+    dev = evaluate.independent("dev")
+    frozen = {q["question"] for q in EVAL} | {q["question"] for q in evaluate.independent()}
+    assert not {q["question"] for q in dev} & frozen and {q["language"] for q in dev} == {"en", "hi", "hinglish"}
+    assert all(set(q) == {"id", "language", "question"} for q in json.loads((KB / "evals" / "dev" / "questions.json").read_text()))
+    s = evaluate.summary(evaluate.run(dev))
+    assert s["unsafe_answers_if_verified"] == 0 and s["behaviour_accuracy_if_verified"] == 1.0   # dev set: tuned on, regression only
+
+
+def test_no_unsafe_answers_on_the_independent_set():
+    import evaluate
+    s = evaluate.summary(evaluate.run(evaluate.independent()))
+    assert s["unsafe_answers_now"] == 0 and s["unsafe_answers_if_verified"] == 0

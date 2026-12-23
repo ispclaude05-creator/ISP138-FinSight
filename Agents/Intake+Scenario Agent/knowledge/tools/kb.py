@@ -154,7 +154,7 @@ def blockers(e, sources, proposed=(), today=None):
     a = e["applies"]
     if (a["from"] and a["from"] > today) or (a["to"] and a["to"] < today):
         out.append("not in force on this date")
-    return out
+    return list(dict.fromkeys(out))   # one reason per source, however often it is quoted
 
 
 SYN = json.loads((KB / "synonyms.json").read_text())

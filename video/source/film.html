@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#020b16;font-family:Figtree,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(1200px 800px at 78% 12%,rgba(10,65,116,.55),transparent 60%),radial-gradient(900px 700px at 10% 100%,rgba(229,182,111,.10),transparent 60%),linear-gradient(160deg,#03162b 0%,#020b16 60%,#01070f 100%)}
+#grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:96px 96px;mask-image:radial-gradient(ellipse at 50% 45%,#000 20%,transparent 75%)}
+#deco{position:absolute;inset:0}
+.layer{position:absolute;inset:0;opacity:0}
+/* intro */
+#mark{position:absolute;left:50%;top:50%;width:150px;height:150px}
+#word{position:absolute;font-family:'Bricolage Grotesque';font-weight:800;font-size:104px;letter-spacing:-2px;white-space:nowrap}
+#word small{display:block;font-family:Figtree;font-weight:500;font-size:22px;letter-spacing:6px;text-transform:uppercase;color:#9fb6cf;margin-top:-6px}
+#tag{position:absolute;left:0;right:0;text-align:center;font-family:'Bricolage Grotesque';font-weight:700;font-size:58px;letter-spacing:-1px}
+#tag em{font-style:normal;color:#E5B66F}
+#glimpse{position:absolute;left:50%;top:0;width:1400px;margin-left:-700px;border-radius:22px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);transform-origin:50% 0}
+#glimpse img{display:block;width:100%}
+#glimpse:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#020b16 100%)}
+/* window */
+#win{position:absolute;left:176px;top:122px;width:1568px;height:922px;border-radius:18px;overflow:hidden;background:#f4efe8;box-shadow:0 50px 110px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.10);transform-origin:50% 50%}
+#chrome{height:40px;background:#0b1c30;display:flex;align-items:center;padding:0 16px;gap:8px}
+#chrome i{width:11px;height:11px;border-radius:50%;background:#2a3d55}
+#url{margin-left:22px;flex:0 0 560px;height:26px;border-radius:13px;background:#14283f;color:#a9bdd3;font-size:14px;display:flex;align-items:center;padding:0 14px;gap:8px;font-weight:500}
+#url b{color:#fff;font-weight:600}
+#view{position:relative;width:1568px;height:882px;overflow:hidden}
+#live{position:absolute;left:0;top:0;width:1568px;height:882px;transform-origin:0 0}
+#title{position:absolute;left:176px;top:34px;height:70px;display:flex;align-items:center;gap:20px}
+#num{font-family:'Bricolage Grotesque';font-weight:800;font-size:46px;color:#E5B66F}
+#dash{width:34px;height:2px;background:rgba(255,255,255,.5)}
+#ttl{font-family:'Bricolage Grotesque';font-weight:700;font-size:44px;letter-spacing:-.5px;white-space:nowrap}
+#steps{position:absolute;right:176px;top:54px;display:flex;gap:10px}
+#steps span{font-size:15px;font-weight:600;letter-spacing:1px;padding:7px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55)}
+#steps span.on{background:#E5B66F;border-color:#E5B66F;color:#06182c}
+/* montage */
+#words{position:absolute;left:150px;top:300px;width:620px}
+#words div{font-family:'Bricolage Grotesque';font-weight:800;font-size:84px;line-height:1.08;letter-spacing:-2px;color:#fff}
+#words div.mut{color:rgba(255,255,255,.28)}
+#words div em{font-style:normal;color:#E5B66F}
+#msub{position:absolute;left:150px;top:640px;width:560px;font-size:24px;line-height:1.45;color:#a9bdd3}
+.card{position:absolute;border-radius:20px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);background:#fff}
+.card img{display:block;position:absolute;left:0;top:0}
+/* end */
+#emark{position:absolute;left:50%;width:120px;height:120px;margin-left:-60px}
+#ename{position:absolute;left:0;right:0;text-align:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:88px;letter-spacing:-2px}
+#eline1{position:absolute;left:0;right:0;text-align:center;font-family:'Bricolage Grotesque';font-weight:700;font-size:56px;letter-spacing:-1px}
+#eline2{position:absolute;left:0;right:0;text-align:center;font-size:30px;font-weight:600;color:#E5B66F}
+#eurl{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;font-weight:600;padding:14px 30px;border-radius:40px;border:1px solid rgba(229,182,111,.5);background:rgba(229,182,111,.08);color:#fff;white-space:nowrap}
+#disc{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-size:20px;color:#8ea6bf;letter-spacing:.3px}
+#black{position:absolute;inset:0;background:#000;pointer-events:none}
+</style></head><body>
+<div id="bg"></div><div id="grid"></div>
+<svg id="deco" width="1920" height="1080"><path id="line" d="M-20 860 C 260 840, 380 760, 600 780 S 980 700, 1180 640 S 1560 560, 1940 470" fill="none" stroke="#E5B66F" stroke-opacity=".35" stroke-width="2"/><path id="line2" d="M-20 920 C 300 910, 520 860, 760 870 S 1200 800, 1940 720" fill="none" stroke="#4a86c0" stroke-opacity=".25" stroke-width="1.5"/></svg>
+
+<div class="layer" id="L1">
+  <div id="glimpse"><img src="cap/stills/dash-top.png"></div>
+  <svg id="mark" viewBox="0 0 32 32"><defs><linearGradient id="lg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A4174"/><stop offset="1" stop-color="#001D39"/></linearGradient></defs>
+    <rect id="mrect" width="32" height="32" rx="9" fill="url(#lg0)" stroke="rgba(255,255,255,.18)" stroke-width=".4"/>
+    <circle id="mc" cx="14" cy="14" r="7.5" fill="none" stroke="#fff" stroke-width="2.6" pathLength="1" stroke-dasharray="1" transform="rotate(-90 14 14)"/>
+    <path id="mh" d="M19.6 19.6 25 25" stroke="#fff" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>
+    <path id="mg" d="M10 16.5l2.6-2.6 2 1.6 3.2-3.6" fill="none" stroke="#E5B66F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/></svg>
+  <div id="word">FinSight<small>Financial Planning</small></div>
+  <div id="tag">Your finances. <em>Finally, in focus.</em></div>
+</div>
+
+<div class="layer" id="L2">
+  <div id="title"><span id="num">01</span><span id="dash"></span><span id="ttl">Upload your statement</span></div>
+  <div id="steps"><span>01 UPLOAD</span><span>02 UNDERSTAND</span><span>03 EXPLORE</span></div>
+  <div id="win"><div id="chrome"><i></i><i></i><i></i><div id="url"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 0 0-8 0z" fill="#7f97b2"/></svg><span>finsight-intake-scenario.vercel.app<b id="path">/dashboard</b></span></div></div>
+    <div id="view"><img id="live"></div></div>
+</div>
+
+<div class="layer" id="L5">
+  <div id="words"><div id="w1">Clarity.</div><div id="w2">Confidence.</div><div id="w3">Better <em>understanding.</em></div></div>
+  <div id="msub"></div>
+  <div class="card" id="c1"><img src="cap/stills/donut.png"></div>
+  <div class="card" id="c2"><img src="cap/stills/where.png"></div>
+  <div class="card" id="c3"><img src="cap/stills/explain.png"></div>
+  <div class="card" id="c4"><img src="cap/stills/dash-top.png"></div>
+</div>
+
+<div class="layer" id="L6">
+  <div class="card" id="endshot"><img src="cap/stills/dash-top.png" style="width:100%"></div>
+  <svg id="emark" viewBox="0 0 32 32"><use href="#mrect"/><use href="#mc"/><use href="#mh"/><use href="#mg"/></svg>
+  <div id="ename">FinSight</div>
+  <div id="eline1">Your money, at a glance.</div>
+  <div id="eline2">Start exploring with FinSight.</div>
+  <div id="eurl">finsight-intake-scenario.vercel.app</div>
+  <div id="disc">For educational purposes only. Not SEBI investment advice.</div>
+</div>
+<div id="black"></div>
+
+<script>
+const $ = s => document.getElementById(s);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const io = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;      // ease in-out
+const eo = t => 1 - Math.pow(1 - t, 3);                              // ease out
+const seg = (t, a, b) => cl((t - a)/(b - a));                        // 0..1 progress of t in [a,b]
+const T = window.TL;   // timeline from render.js
+
+// camera keys per live scene: [sourceFrame, scale, focusX, focusY] in 1920x1080 page px
+const CAM = window.CAM;
+function cam(keys, f) {
+  if (f <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 1; i < keys.length; i++) if (f <= keys[i][0]) {
+    const a = keys[i-1], b = keys[i], u = io((f - a[0])/(b[0] - a[0]));
+    return [1, 2, 3].map(j => a[j] + (b[j] - a[j])*u);
+  }
+  return keys[keys.length - 1].slice(1);
+}
+
+const titles = {s2: ['01', 'Upload your statement'], s3: ['02', 'See the bigger picture'], s4: ['03', 'Explore your financial future']};
+let lastSrc = '';
+window.render = async t => {
+  const S = T.scenes, imgs = [];
+  for (const id of ['L1', 'L2', 'L5', 'L6']) $(id).style.opacity = 0;
+  $('black').style.opacity = Math.max(1 - t/0.8, seg(t, T.end - 1.0, T.end));
+  // decorative lines (no data) draw in during the intro, fade later
+  const dl = 2400; $('line').style.strokeDasharray = dl; $('line').style.strokeDashoffset = dl*(1 - eo(seg(t, 0.2, 3.2)));
+  $('line2').style.strokeDasharray = dl; $('line2').style.strokeDashoffset = dl*(1 - eo(seg(t, 0.6, 3.8)));
+  $('deco').style.opacity = 1 - seg(t, S.s2.start - .6, S.s2.start) + seg(t, S.s5.start, S.s5.start + 1)*.6 - seg(t, S.s6.start, S.s6.start + 1)*.6 + seg(t, S.s6.start + 2.5, S.s6.start + 4)*.8;
+
+  // ---------- S1 intro ----------
+  if (t < S.s2.start + 0.6) {
+    const L = $('L1'); L.style.opacity = 1 - seg(t, S.s2.start - .5, S.s2.start + .1);
+    const m = eo(seg(t, 0.5, 1.6)), up = io(seg(t, 4.3, 5.6));
+    const mx = 960 - 75 - 255*eo(seg(t, 1.5, 2.5)), my = 400 - 210*up;
+    $('mark').style.cssText = `left:${mx}px;top:${my - 75}px;opacity:${m};transform:scale(${.6 + .4*m - .35*up})`;
+    $('mc').style.strokeDashoffset = 1 - eo(seg(t, 0.8, 1.7)); $('mh').style.strokeDashoffset = 1 - eo(seg(t, 1.4, 1.8)); $('mg').style.strokeDashoffset = 1 - eo(seg(t, 1.6, 2.3));
+    const w = eo(seg(t, 1.8, 2.7));
+    $('word').style.cssText = `left:${mx + 180 - 30*(1 - w) - 50*up}px;top:${my - 70}px;opacity:${w};transform:scale(${1 - .35*up});transform-origin:0 50%`;
+    const g = seg(t, 2.7, 4.0);
+    $('tag').style.cssText = `top:${560 - 260*up}px;opacity:${eo(g)};filter:blur(${14*(1 - eo(g))}px);letter-spacing:${6*(1 - eo(g)) - 1}px;transform:scale(${1 - .25*up})`;
+    const gl = eo(seg(t, 4.5, 7.2));
+    $('glimpse').style.cssText = `top:${1100 - 640*gl}px;opacity:${seg(t, 4.5, 5.4)};filter:blur(${10*(1 - gl)}px);transform:perspective(1800px) rotateX(${24 - 14*gl}deg) scale(${.9 + .06*gl})`;
+  }
+
+  // ---------- S2–S4 live window ----------
+  if (t >= S.s2.start - .6 && t < S.s5.start + .2) {
+    const L = $('L2'); L.style.opacity = seg(t, S.s2.start - .5, S.s2.start + .1) * (1 - seg(t, S.s5.start - .7, S.s5.start));
+    const id = t < S.s3.start ? 's2' : t < S.s4.start ? 's3' : 's4', sc = S[id];
+    let f = Math.floor((t - sc.start)*30*sc.rate); f = Math.max(0, Math.min(f, sc.frames - 1));
+    const src = `cap/${id}/${String(f).padStart(5, '0')}.jpg`;
+    if (src !== lastSrc) { $('live').src = src; lastSrc = src; imgs.push($('live')); }
+    $('path').textContent = sc.urls.filter(u => f >= u[0]).pop()[1];
+    const [s, fx, fy] = cam(CAM[id], f), k = 1568/1920;
+    const tx = cl(784 - fx*k*s, 1568 - 1568*s, 0), ty = cl(441 - fy*k*s, 882 - 882*s, 0);
+    $('live').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+    const intro = eo(seg(t, S.s2.start - .5, S.s2.start + .6)), out = io(seg(t, S.s5.start - .8, S.s5.start));
+    $('win').style.transform = `translateY(${60*(1 - intro)}px) scale(${(.96 + .04*intro)*(1 - .12*out)})`;
+    // title: slide in at each scene start
+    const [n, ttl] = titles[id], ti = eo(seg(t, sc.start + (id === 's2' ? -.2 : 0), sc.start + .7));
+    $('num').textContent = n; $('ttl').textContent = ttl;
+    $('title').style.opacity = ti; $('title').style.transform = `translateX(${-30*(1 - ti)}px)`;
+    [...$('steps').children].forEach((e, i) => e.className = i === ['s2', 's3', 's4'].indexOf(id) ? 'on' : '');
+  }
+
+  // ---------- S5 montage: real screens ----------
+  if (t >= S.s5.start - .3 && t < S.s6.start + .6) {
+    const a = S.s5.start, L = $('L5'); L.style.opacity = seg(t, a - .3, a + .4) * (1 - seg(t, S.s6.start - .5, S.s6.start + .3));
+    const b1 = a, b2 = a + 3.6, b3 = a + 7.2;
+    [['w1', b1], ['w2', b2], ['w3', b3]].forEach(([w, s]) => { const v = eo(seg(t, s + .1, s + .8)), done = t > S.s6.start - 2.4;
+      $(w).style.opacity = v; $(w).style.transform = `translateY(${30*(1 - v)}px)`; $(w).className = (t < s + 3.6 || done) ? '' : 'mut'; });
+    const card = (el, x, y, w, h, s0, s1, iw, ih, py0, py1) => { const e = $(el), v = io(seg(t, s0, s0 + .9)), o = 1 - io(seg(t, s1 - .6, s1));
+      e.style.cssText = `left:${x}px;top:${y + 50*(1 - v)}px;width:${w}px;height:${h}px;opacity:${Math.min(v, o)};transform:scale(${.97 + .03*v + .02*seg(t, s0, s1)})`;
+      const im = e.firstChild; im.style.width = iw + 'px'; im.style.top = -(py0 + (py1 - py0)*io(seg(t, s0, s1))) + 'px'; };
+    card('c1', 840, 170, 540, 519, b1, b2 + .4, 540, 0, 0, 0);
+    card('c2', 1170, 470, 620, 444, b1 + .6, b2 + .4, 620, 0, 0, 0);
+    card('c3', 840, 140, 960, 800, b2, b3 + .4, 1400, 0, 560, 1100);
+    card('c4', 840, 265, 980, 551, b3, S.s6.start + .3, 980, 0, 0, 0);
+  }
+
+  // ---------- S6 closing ----------
+  if (t >= S.s6.start - .4) {
+    const a = S.s6.start, L = $('L6'); L.style.opacity = seg(t, a - .4, a + .2);
+    const z = io(seg(t, a + .6, a + 3.4)), fade = seg(t, a + 2.4, a + 3.6);
+    $('endshot').style.cssText = `left:${176 + 380*z}px;top:${162 + 260*z}px;width:${1568 - 760*z}px;height:${882 - 430*z}px;opacity:${1 - fade};filter:blur(${6*fade}px)`;
+    const m = eo(seg(t, a + 3.0, a + 4.0));
+    $('emark').style.cssText = `top:${250}px;opacity:${m};transform:scale(${.7 + .3*m})`;
+    $('ename').style.cssText = `top:${380}px;opacity:${eo(seg(t, a + 3.3, a + 4.3))}`;
+    const l1 = eo(seg(t, a + 4.2, a + 5.2)), l2 = eo(seg(t, a + 5.0, a + 6.0)), u = eo(seg(t, a + 5.8, a + 6.8));
+    $('eline1').style.cssText = `top:${520 + 20*(1 - l1)}px;opacity:${l1}`;
+    $('eline2').style.cssText = `top:${612 + 20*(1 - l2)}px;opacity:${l2}`;
+    $('eurl').style.cssText = `top:${700}px;opacity:${u}`;
+    $('disc').style.opacity = eo(seg(t, a + 6.0, a + 7.0));
+  }
+  await Promise.all(imgs.map(i => i.decode().catch(() => {})));
+};
+</script></body></html>

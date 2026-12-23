@@ -17,8 +17,8 @@ async function uploaded(ctx, email, goals) {   // upload on Get your analysis, c
   await pg.addInitScript(login(email, goals));
   await pg.goto(BASE + "/upload"); await pg.setInputFiles("#file", PDF);
   await pg.waitForSelector("#confirm:not([disabled])", {timeout: 60000});
-  await pg.click("#confirm"); await pg.waitForURL("**/dashboard", {timeout: 30000});
-  await pg.goto(BASE + "/scenario"); await settled(pg);
+  await pg.click("#confirm"); await pg.waitForURL("**/future#whatif", {timeout: 30000});   // confirming opens the chat, not the dashboard
+  await settled(pg);
   return pg;
 }
 const settled = async pg => { await pg.waitForSelector(".msg.bot"); await pg.waitForFunction(() => !document.querySelector(".typing"), null, {timeout: 30000}); await pg.waitForTimeout(150); };

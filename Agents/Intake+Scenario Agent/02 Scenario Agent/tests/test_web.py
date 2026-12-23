@@ -2,7 +2,7 @@
 import json
 
 from scenario.profile import load_profile
-from scenario.web import handle
+from scenario.web import MAX_BODY, handle
 
 
 def call(body):
@@ -17,7 +17,7 @@ def test_rejects_bad_input():
     bad = json.loads(json.dumps(p)); bad["goals"][0]["target_date"] = "soon"
     assert call({"action": "run", "profile": bad, "question": "x", "question_type": "safe_to_spend"})[0] == 400
     assert call({"action": "run", "profile": p, "question": "x", "question_type": "rm -rf"})[0] == 400
-    assert handle(b"{" * 70_000)[0] == 413
+    assert handle(b"{" * (MAX_BODY + 1))[0] == 413   # the limit rose from 64 KB for the chat's transactions
     assert handle(b"not json")[0] == 400
 
 

@@ -280,7 +280,8 @@ def template_answer(result, lang):
                  f"- किराया और EMI: {rs(bd['rent_and_emis'])}; सभी तय भुगतानों के बाद बचता है: {rs(bd['left_after_obligations'])}",
                  f"- अभी हर महीने बचत: {rs(bd['surplus'])}"]
         if ch["is_what_if"]:
-            when = f" ({ch['starts_in_months']} महीने बाद से)" if ch["starts_in_months"] else ""
+            when = (f" ({ch['starts_in_months']} महीने बाद से)" if ch["starts_in_months"] else
+                    f" ({ch['for_months']} महीनों के लिए)" if ch.get("for_months") else "")
             lines.append(f"- इस बदलाव के साथ{when}: {rs(ch['surplus_after'])} (अंतर: {rs(ch['difference'])})")
         else:
             why = {"obligations_exceed_income": " (तय भुगतान आमदनी से ज़्यादा हैं)",
@@ -295,7 +296,8 @@ def template_answer(result, lang):
                  f"- Rent and EMIs: {rs(bd['rent_and_emis'])}; left after all fixed payments: {rs(bd['left_after_obligations'])}",
                  f"- Left over each month now: {rs(bd['surplus'])}"]
         if ch["is_what_if"]:
-            when = f" (from month {ch['starts_in_months']})" if ch["starts_in_months"] else ""
+            when = (f" (from month {ch['starts_in_months']})" if ch["starts_in_months"] else
+                    f" (for {ch['for_months']} months)" if ch.get("for_months") else "")
             lines.append(f"- With this change{when}: {rs(ch['surplus_after'])} a month (difference: {rs(ch['difference'])})")
         else:
             why = {"obligations_exceed_income": " (fixed payments already take more than your income)",

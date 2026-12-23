@@ -70,6 +70,19 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
 .snapcard summary{list-style:none;cursor:pointer}
 .snapcard summary::-webkit-details-marker{display:none}
 .snapcard .goal{grid-template-columns:1fr 1fr auto}.snapcard .goal label:first-child{grid-column:1/-1}
+.fst{display:block;font-size:11.5px;font-weight:600;margin:3px 0 0;letter-spacing:.01em}
+.fst::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
+.st-stmt{color:#9A6A3E}.st-ok{color:var(--ocean)}.st-edit{color:var(--blue)}.st-prof{color:var(--steel)}.st-miss{color:#8A94A3}
+.snapcard summary{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.snapcard summary h2::after{content:"";display:inline-block;width:7px;height:7px;border:solid var(--steel);border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:10px;vertical-align:3px;transition:transform .2s}
+.snapcard[open] summary h2::after{transform:rotate(-135deg);vertical-align:-1px}
+@media (min-width:1101px){.snapcard summary{pointer-events:none}.snapcard summary h2::after{display:none}}
+input.flash,select.flash,.goal.flash{animation:flash 1.6s var(--ease)}
+@keyframes flash{0%,40%{background:var(--n50);border-color:var(--sky)}}
+.snapcard .pill{margin:0;background:#FBF3E8;color:#8A5A2B;border:1px solid #EBD3B8}
+.snapcard .pill.done{background:var(--okbg);color:var(--ok);border-color:transparent}
+.plain p{margin:0 0 6px}.plain p:last-child{margin:0}.plain ul{margin:4px 0 8px;padding-left:18px}
+.upd-note{margin:10px 0 0;font-size:13px;color:var(--ocean);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .src{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:0 0 14px}
 @media (max-width:760px){.whatifh{padding:8px 14px 0}}
 @media (max-width:1100px){.content.chatlayout{grid-template-columns:1fr}.chat{height:min(760px,calc(100svh - 80px));min-height:480px}}
@@ -141,18 +154,18 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
   </div>
   </section>
 </section>
-<div class="whatifh" id="whatif"><span class="stepno">STEP 2</span><h2>What happens if something changes?</h2></div>
+<div class="whatifh" id="whatif"><span class="stepno">STEP 2</span><h2>Ask FinSight about your money</h2></div>
 <main class="content chatlayout">
 <div class="col">
   <section class="card chat" aria-label="Chat with FinSight">
-    <div class="chathead"><span id="botLogo"></span><span><b>FinSight what-if assistant</b><small><i class="live" id="live"></i><span id="liveText">Ready</span></small></span>
+    <div class="chathead"><span id="botLogo"></span><span><b>FinSight assistant</b><small><i class="live" id="live"></i><span id="liveText">Ready</span></small></span>
       <span class="sp"></span><button type="button" class="link" id="clearChat">New chat</button></div>
     <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="composer">
-      <div class="chips" id="examples" aria-label="Example questions"></div>
+      <div class="chips" id="examples" aria-label="Suggested questions"></div>
       <form class="inputrow" id="ask" novalidate>
         <label for="q" hidden>Your question</label>
-        <textarea id="q" rows="1" maxlength="500" placeholder="Ask a what-if… e.g. What if I take an ₹80 lakh home loan next year?"></textarea>
+        <textarea id="q" rows="1" maxlength="500" placeholder="Ask anything about your money… e.g. How much did I spend on food last month?"></textarea>
         <button type="submit" class="go send" id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
       </form>
       <div class="row" id="codeWrap" hidden style="margin-top:10px"><label style="flex:1">Access code<input id="code" type="password" autocomplete="off"></label><button type="button" class="go" id="codeGo">Save</button></div>
@@ -166,9 +179,9 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
 </div>
 
 <form class="col" id="f" novalidate>
-  <section class="card snapcard" aria-labelledby="h1s">
-    <div class="cardhead"><h2 id="h1s">Numbers I'm using</h2></div>
-    <p class="hint">Monthly amounts in ₹. Change anything here and your next question uses it.</p>
+  <details class="card snapcard" id="numbers" open>
+    <summary class="cardhead"><h2 id="h1s">Numbers I'm using</h2><span class="pill" id="toConfirm"></span></summary>
+    <p class="hint">Monthly amounts in ₹. They fill in from your statement and from what you tell me in the chat. Change anything here and your next question uses it.</p>
     <label style="margin-bottom:16px">Whose numbers<select id="sample"><option value="">Type my own numbers</option></select></label>
     <fieldset><legend>Money in</legend><div class="grid">
       <label>Take-home salary<input inputmode="decimal" name="income.salary_monthly" required></label>
@@ -193,7 +206,7 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
       <p class="note" id="goalMsg" role="status" hidden></p>
     </fieldset>
     <p class="note warn" id="flagNote" hidden style="margin-top:14px">⚠ This statement looks like it is missing a page, so its numbers may be incomplete. FinSight will say so in the answer.</p>
-  </section>
+  </details>
 </form>
 </main>
 <footer class="foot">FinSight · For education only, not SEBI investment advice. Numbers come from our calculation engine, not from AI.</footer>
@@ -202,24 +215,13 @@ details.more .tablewrap{border:0;border-top:1px solid var(--line2);border-radius
 <script src="/account.js"></script>
 <script>
 const $ = s => document.querySelector(s), esc = FS.esc;
-const TYPES = {
-  family_increase: {label: "Send more money to family", p: ["amount"], need: ["amount"], amount: "Extra per month (₹)"},
-  home_loan: {label: "Take a home loan", p: ["amount", "rate_pct", "years", "start_in_months"], need: ["amount"], amount: "Loan amount (₹)"},
-  job_switch: {label: "Switch jobs / move city", p: ["hike_pct", "city"], need: ["hike_pct", "city"]},
-  restart_sip: {label: "Restart my SIP", p: ["amount"], need: [], amount: "SIP per month (₹, blank = last amount)"},
-  pause_sip_for_ef: {label: "Pause my SIP to build an emergency fund", p: [], need: []},
-  safe_to_spend: {label: "How much I can safely spend", p: [], need: []},
-};
 const CHG = {income: "Income", rent: "Rent", emis: "EMIs", family: "Family", credit_card_bill: "Card bill", spending: "Spending", sip: "SIP"};
-const PLABEL = {hike_pct: "Salary hike (%)", city: "New city", rate_pct: "Interest rate (% a year)", years: "Loan length (years)", start_in_months: "Starts in (months)"};
-const EXAMPLES = [["Pause SIP", "Should I pause my SIP to build an emergency fund first?", "क्या मुझे पहले इमरजेंसी फंड बनाने के लिए अपनी SIP रोक देनी चाहिए?"],
-  ["New job", "What if I switch jobs for a 30% hike but move to Bengaluru?", "अगर मैं 30% बढ़ोतरी पर नौकरी बदलूँ और बेंगलुरु चला जाऊँ तो?"],
-  ["Home loan", "What if I take a Rs 80 lakh home loan next year?", "अगर मैं अगले साल ₹80 लाख का होम लोन लूँ तो?"],
-  ["Support family more", "Can I afford to send Rs 5,000 more home every month?", "क्या मैं हर महीने घर ₹5,000 और भेज सकता हूँ?"],
-  ["Restart SIP", "Can I restart my SIP and still save for the flat?", "क्या मैं अपनी SIP फिर शुरू करके फ्लैट के लिए भी बचा सकता हूँ?"],
-  ["Safe to spend", "How much can I safely spend this month and still reach my goals?", "इस महीने मैं कितना खर्च करूँ कि मेरे लक्ष्य भी पूरे हों?"]];
+const EXAMPLES = [["My spending", "How much did I spend on food last month?", "पिछले महीने मैंने खाने पर कितना खर्च किया?"],
+  ["Am I on track?", "Am I spending too much?", "क्या मैं बहुत ज़्यादा खर्च कर रहा हूँ?"],
+  ["A goal", "I want to buy a car in two years. Can I afford it?", "मैं दो साल में कार खरीदना चाहता हूँ। क्या यह संभव है?"],
+  ["A decision", "What if my salary increases by ₹10,000?", "अगर मेरी सैलरी ₹10,000 बढ़ जाए तो?"]];
 const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
-let samples = [], lang = FS.lang(), flags = [], periodEnd = lastMonth(), defaults = null, editor, who = "", carried = {};
+let samples = [], lang = FS.lang(), flags = [], periodEnd = lastMonth(), editor, who = "", carried = {};
 let goalMeta = {}, stated = {};   // goalMeta: confirmed per-goal extras (saved so far...); stated: told in this chat only
 
 function lastMonth() { const d = new Date(); d.setDate(0); return d.toISOString().slice(0, 7); }
@@ -369,185 +371,126 @@ function drawHistory() {
 async function ask(q, shown = q) {
   if (!q) return;
   remember(q, shown); me(shown); $("#q").value = ""; grow();
-  const t = typing();
+  await turn(q);
+}
+
+// ---------- one chat turn: the server routes it (transactions, engine, goals, facts) ----------
+let ctx = {};   // the conversation state the server hands back each turn (what it asked, the last topic)
+const txLines = () => samples.find(x => x.case_id === "upload")?.from_upload ? JSON.parse(sessionStorage.getItem("fs_upload_lines") || "[]") : [];
+async function turn(message) {
+  const t = typing(); live("Thinking…");
   try {
-    const out = await api({action: "understand", profile: profile(), question: q});
-    t.remove(); defaults = out.defaults || defaults;
-    live("Ready");
-    if (out.question_type === "goal_plan") goalSetup(out, q);
-    else if (out.question_type) setup(out.question_type, out.params || {}, q, out.reader);
-    else notUnderstood(q, out);
-  } catch (e) { t.remove(); bot(`<p>${esc(e.message)}</p>`); }
+    const out = await api({action: "chat", profile: profile(), lines: txLines(), meta: Object.fromEntries(Object.entries(meta).map(([k, m]) => [k, {status: m.status}])), context: ctx, message});
+    t.remove(); live("Ready"); ctx = out.context || {};
+    show(out);
+  } catch (e) { t.remove(); live("Ready"); bot(`<p>${esc(e.message)}</p>`); }
 }
-
-// Not understood: say what it seems to be about and offer only the actions that fit it.
-const TOPIC = {goal: "a savings goal", loan: "a loan", income: "your income", sip: "your SIP", family: "money for your family", spending: "your spending"};
-function notUnderstood(q, out = {}) {
-  const goals = editor.read();
-  if (out.topic === "unsupported")
-    return bot(`<p>FinSight can't calculate that: it works out your own month, goals and what-ifs, not tax, insurance or individual investments. Try asking how much to save for a goal, or what a change in income or EMIs would do.</p>`);
-  const acts = out.suggest?.length ? out.suggest : Object.keys(TYPES);
-  const goalChips = acts.includes("goal_plan") ? goals.map(g => `<button type="button" class="chip" data-goal="${esc(g.name)}">How much to save each month for ${esc(g.name)}</button>`).join("")
-    + `<button type="button" class="chip" data-goal="" data-mode="feasibility">Can I afford all my goals?</button>` : "";
-  const other = acts.filter(k => k !== "goal_plan").map(k => `<button type="button" class="chip" data-t="${k}">${esc(TYPES[k].label)}</button>`).join("");
-  const lead = out.topic ? `This sounds like a question about ${TOPIC[out.topic]}, but I couldn't tell exactly what to work out. Which of these do you mean?`
-    : "I couldn't tell what to work out from that. Which of these is closest? Or ask it another way.";
-  const b = bot(`<p>${lead}</p><div class="qchips">${goalChips}${other}</div>`);
-  b.querySelector(".qchips").onclick = e => {
-    const c = e.target.closest(".chip"); if (!c) return; me(c.textContent);
-    if (c.dataset.t) return setup(c.dataset.t, {}, q, "picked");
-    goalSetup({params: {goal: c.dataset.goal || null, mode: c.dataset.mode || "required"}, goal: goals.find(g => g.name === c.dataset.goal)}, q);
-  };
-}
-
-// ---------- goal planning ----------
-const MODES = {required: "How much to save each month", projection: "How much I'll have by a date", extra: "Saving more each month",
-  missed: "Missing some months", feasibility: "Can I afford all my goals?"};
-const GFIELDS = {required: ["target_amount", "deadline", "saved"], projection: ["deadline", "saved", "contribution"],
-  extra: ["saved", "contribution", "extra_contribution"], missed: ["deadline", "saved", "contribution", "missed_months"], feasibility: []};
-const GLABEL = {target_amount: "Target amount (₹)", deadline: "Deadline", saved: "Already saved for this goal (₹)",
-  contribution: "Saving for it now, per month (₹)", extra_contribution: "Extra per month (₹)", missed_months: "Months missed"};
-const mname = ym => ym ? new Date(ym + "-01T00:00").toLocaleString("en-IN", {month: "long", year: "numeric"}) : "";
-
-function goalSetup(out, q) {
-  const goals = editor.read(), p0 = out.params || {};
-  if (out.choose_goal?.length > 1 || (!p0.goal && !p0.target_amount && p0.mode !== "feasibility" && goals.length > 1)) {   // ask, never guess
-    const names = out.choose_goal?.length ? out.choose_goal : goals.map(g => g.name);
-    const b = bot(`<p>Which goal do you mean?</p><div class="qchips">${names.map(n => `<button type="button" class="chip" data-g="${esc(n)}">${esc(n)}</button>`).join("")}</div>`);
-    b.querySelector(".qchips").onclick = e => { const c = e.target.closest("[data-g]"); if (!c) return; me(c.textContent);
-      goalSetup({...out, choose_goal: null, params: {...p0, goal: c.dataset.g}, goal: goals.find(g => g.name === c.dataset.g)}, q); };
-    return;
+function show(out) {
+  const res = {engine: out.engine, answer: out.reply, ...(out.check || {})};
+  const b = out.engine?.question_type === "goal_plan" ? goalResult(res) : out.engine ? result(res) : bot(`<div class="${out.kind === "ledger" || out.kind === "overview" ? "answer" : "plain"}" lang="en">${FS.md(out.reply)}</div>${out.check ? FS.guardTrace(res) : ""}`);
+  if (out.updates?.length) applyUpdates(out.updates, b);
+  if (out.goal_update?.action === "add") addGoal(out.goal_update.goal, b);
+  if (out.suggestions?.length) {
+    b.insertAdjacentHTML("beforeend", `<div class="qchips">${out.suggestions.map(x => `<button type="button" class="chip sug">${esc(x)}</button>`).join("")}</div>`);
+    b.querySelectorAll(".sug").forEach(c => c.onclick = () => ask(c.textContent));
   }
-  let params = {...p0};
-  if (!params.goal && goals.length === 1 && !params.target_amount && params.mode !== "feasibility") params.goal = goals[0].name;
-  const b = bot(`<p class="lead"></p><form class="setup" novalidate>
-      <div class="grid"><label>Goal<select class="gsel">${goals.map(g => `<option${g.name === params.goal ? " selected" : ""}>${esc(g.name)}</option>`).join("")}<option value=""${params.goal ? "" : " selected"}>A new target</option></select></label>
-      <label>What to work out<select class="msel">${Object.entries(MODES).map(([k, l]) => `<option value="${k}"${k === (params.mode || "required") ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
-      <div class="grid ps"></div>
-      <p class="note err" role="alert" hidden></p>
-      <div class="row"><button type="submit" class="go run">Calculate</button><button type="button" class="link nope">Not what I meant</button></div></form>`);
-  const form = b.querySelector("form"), gsel = form.querySelector(".gsel"), msel = form.querySelector(".msel");
-  const draw = () => {
-    const mode = msel.value, g = goals.find(x => x.name === gsel.value), meta = g ? goalMeta[g.name] || {} : {};
-    gsel.closest("label").hidden = mode === "feasibility";
-    const known = {target_amount: g?.target_amount, deadline: g?.target_date,
-      saved: stated[g?.name] ?? meta.saved_amount ?? (g && /^emergency fund/i.test(g.name) ? "" : undefined), contribution: meta.monthly_contribution};
-    const val = k => params[k] ?? known[k] ?? "";
-    const need = k => k === "saved" ? g ? known.saved === undefined : true : ["extra_contribution", "missed_months", "contribution"].includes(k) || (k === "deadline" && !g) || (k === "target_amount" && !g);
-    form.querySelector(".ps").innerHTML = GFIELDS[mode].map(k => `<label class="${need(k) ? "req" : ""}">${GLABEL[k]}<input data-k="${k}" ${k === "deadline" ? 'type="month"' : 'inputmode="decimal"'} value="${esc(val(k))}" placeholder="${need(k) ? "needed" : k === "saved" && g ? "this statement's balance" : ""}"></label>`).join("");
-    const prop = params.deadline && g && params.deadline !== g.target_date
-      ? ` ${mname(params.deadline)} is ${params.deadline < g.target_date ? "earlier" : "later"} than your saved deadline (${mname(g.target_date)}), so I'll treat it as a <strong>proposed</strong> date. Your saved goal stays as it is.` : "";
-    const ask = need("saved") && GFIELDS[mode].includes("saved") ? " How much have you already saved for it? Put 0 if nothing yet." : "";
-    b.querySelector(".lead").innerHTML = mode === "feasibility" ? "Got it: <strong>checking whether your income can fund all your goals</strong>. Ready when you are."
-      : `Got it: <strong>${esc(MODES[mode].toLowerCase())}</strong> for ${g ? `<strong>${esc(g.name)}</strong>` : "a new target"}.${prop}${ask}`;
-  };
-  draw();
-  gsel.onchange = () => { params = {mode: msel.value}; draw(); };
-  msel.onchange = () => { params.mode = msel.value; draw(); };
-  form.querySelector(".nope").onclick = () => { form.classList.add("locked"); bot("<p>No problem. Ask it another way.</p>"); $("#q").focus(); };
-  form.onsubmit = async e => {
-    e.preventDefault();
-    const err = form.querySelector(".err"), mode = msel.value, g = goals.find(x => x.name === gsel.value);
-    const p = {...params, mode, goal: mode === "feasibility" ? null : g?.name || null};
-    for (const i of form.querySelectorAll("[data-k]")) {
-      const v = i.value.trim().replace(/[,₹\s]/g, "");
-      p[i.dataset.k] = v === "" ? null : i.dataset.k === "deadline" ? v : Number(v);
-      if (v !== "" && i.dataset.k !== "deadline" && !(Number(v) >= 0)) { err.textContent = `${GLABEL[i.dataset.k]} must be a number.`; err.hidden = false; return i.focus(); }
-    }
-    if (g && p.target_amount === g.target_amount) p.target_amount = null;   // unchanged: use the saved goal
-    if (g && p.deadline === g.target_date) p.deadline = null;
-    if (g && p.saved != null && String(p.saved) === String(goalMeta[g.name]?.saved_amount)) p.saved = null;
-    err.hidden = true; form.classList.add("locked");
-    const w = typing();
-    try {
-      const out2 = await api({action: "run", profile: profile(), question: q, question_type: "goal_plan", params: p});
-      w.remove();
-      const e2 = out2.engine;
-      if (e2.error) {
-        form.classList.remove("locked");
-        err.textContent = e2.missing?.includes("saved") ? "How much have you already saved for this goal? Put 0 if nothing yet."
-          : `I need ${e2.missing.map(k => (GLABEL[k] || k).toLowerCase()).join(" and ")} to calculate this.`;
-        err.hidden = false; return;
-      }
-      if (g && p.saved != null) stated[g.name] = p.saved;   // remembered for this chat only
-      FS.logGuard(q, out2.guard, out2.fallback); goalResult(out2, q, p);
-    } catch (e3) { w.remove(); form.classList.remove("locked"); err.textContent = e3.message; err.hidden = false; }
-  };
 }
 
-function goalResult(out, q, p) {
+// ---------- goal answers ----------
+const mname = ym => ym ? new Date(ym + "-01T00:00").toLocaleString("en-IN", {month: "long", year: "numeric"}) : "";
+function goalResult(out) {
   const g = out.engine.extra.goal_plan;
   const acts = [];
-  if (g.goal && g.proposed?.includes("deadline")) acts.push(["deadline", `Make ${mname(g.deadline)} my goal's deadline`]);
-  if (g.goal && g.proposed?.includes("target_amount")) acts.push(["target", `Make ${rupee(g.target_amount)} my goal's target`]);
-  if (g.goal && g.saved_source === "stated_now") acts.push(["saved", `Save ${rupee(g.saved)} as already saved for ${g.goal}`]);
+  if (!g.new_goal) {   // a saved goal: changes only when the user presses the button
+    if (g.goal && g.proposed?.includes("deadline")) acts.push(["deadline", `Make ${mname(g.deadline)} my goal's deadline`]);
+    if (g.goal && g.proposed?.includes("target_amount")) acts.push(["target", `Make ${rupee(g.target_amount)} my goal's target`]);
+    if (g.goal && g.saved_source === "stated_now") acts.push(["saved", `Save ${rupee(g.saved)} as already saved for ${g.goal}`]);
+  }
   const b = bot(`${g.hypothetical ? '<span class="pill">Hypothetical: your saved goal is unchanged</span>' : ""}
     <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>${FS.guardTrace(out)}
-    <div class="qchips">${acts.map(([k, l]) => `<button type="button" class="chip upd" data-u="${k}">${esc(l)}</button>`).join("")}
-    <button type="button" class="chip again">Change the numbers</button><button type="button" class="chip other">Ask something else</button></div>`, true);
-  b.querySelector(".again").onclick = () => goalSetup({params: p}, q);
-  b.querySelector(".other").onclick = () => $("#q").focus();
+    ${acts.length ? `<div class="qchips">${acts.map(([k, l]) => `<button type="button" class="chip upd" data-u="${k}">${esc(l)}</button>`).join("")}</div>` : ""}`, true);
   b.querySelectorAll(".upd").forEach(x => x.onclick = () => updateGoal(g, x.dataset.u, x));
+  return b;
 }
-
-// Changes the saved goal only when the user presses the button for it.
 async function updateGoal(g, what, btn) {
   const patch = what === "deadline" ? {target_date: g.deadline} : what === "target" ? {target_amount: g.target_amount} : {saved_amount: g.saved};
-  const rows = editor.read().map(x => x.name === g.goal ? {...x, ...(patch.saved_amount === undefined ? patch : {})} : x);
-  editor.set(rows);
+  editor.set(editor.read().map(x => x.name === g.goal ? {...x, ...(patch.saved_amount === undefined ? patch : {})} : x));
   if (patch.saved_amount !== undefined) goalMeta[g.goal] = {...goalMeta[g.goal], saved_amount: patch.saved_amount};
-  const up = samples.find(x => x.case_id === "upload");
-  if (up) {   // the confirmed snapshot this page started from
-    up.goals = (up.goals || []).map(x => x.name === g.goal ? {...x, ...patch} : x);
-    sessionStorage.setItem("fs_upload_profile", JSON.stringify(up));
-    const acct = await FS.load().catch(() => null);
-    if (acct) await FS.save({snapshot: up, snapshot_at: new Date().toISOString()}).catch(() => {});
-  }
-  btn.disabled = true;
+  btn.disabled = true; persist();
   bot(`<p>Updated <strong>${esc(g.goal)}</strong>: ${what === "deadline" ? `deadline is now ${esc(mname(g.deadline))}` : what === "target" ? `target is now ${rupee(g.target_amount)}` : `${rupee(g.saved)} recorded as already saved`}.</p>`);
 }
-
-function setup(type, params, q, reader) {
-  const via = reader === "claude" ? '<span class="via">✦ Read by Claude</span>' : "";
-  const b = bot(`${via}<p class="lead"></p><form class="setup" novalidate>
-      <label>Change<select class="qt">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}"${k === type ? " selected" : ""}>${t.label}</option>`).join("")}</select></label>
-      <div class="grid ps"></div>
-      <p class="note err" role="alert" hidden></p>
-      <div class="row"><button type="submit" class="go run">Calculate</button><button type="button" class="link nope">Not what I meant</button></div></form>`);
-  const form = b.querySelector("form"), sel = form.querySelector(".qt");
-  const draw = t => {
-    const T = TYPES[t];
-    b.querySelector(".lead").innerHTML = `Got it: <strong>${esc(T.label.toLowerCase())}</strong>. ${T.p.length ? "Check the details, then calculate. Blank fields use FinSight's standard assumptions." : "Nothing else needed. Ready when you are."}`;
-    form.querySelector(".ps").innerHTML = T.p.map(k => {
-      const lbl = k === "amount" ? T.amount : PLABEL[k], v = params[k] ?? "", ph = defaults?.[k] != null ? `default ${defaults[k]}` : T.need.includes(k) ? "needed" : "";
-      return `<label class="${T.need.includes(k) ? "req" : ""}">${esc(lbl)}<input data-k="${k}" ${k === "city" ? 'list="cities"' : 'inputmode="decimal"'} value="${esc(v)}" placeholder="${esc(ph)}"></label>`;
-    }).join("") + (T.p.includes("city") ? `<datalist id="cities">${(defaults?.cities || ["bengaluru"]).map(c => `<option value="${esc(c)}">`).join("")}</datalist>` : "");
-  };
-  draw(type);
-  sel.onchange = () => { params = {}; draw(sel.value); };
-  form.querySelector(".nope").onclick = () => { form.classList.add("locked"); bot("<p>No problem. Ask it another way, or tap one of the examples below.</p>"); $("#q").focus(); };
-  form.onsubmit = async e => {
-    e.preventDefault();
-    const t = sel.value, p = {}, err = form.querySelector(".err");
-    form.querySelectorAll("[data-k]").forEach(i => p[i.dataset.k] = i.value.trim().replace(/[,₹\s]/g, "") || null);
-    const missing = TYPES[t].need.filter(k => !p[k]);
-    if (missing.length) { err.textContent = `I need ${missing.map(k => (k === "amount" ? TYPES[t].amount : PLABEL[k]).toLowerCase()).join(" and ")} to calculate this.`; err.hidden = false; form.querySelector(`[data-k="${missing[0]}"]`).focus(); return; }
-    err.hidden = true; form.classList.add("locked");
-    const w = typing();
-    try {
-      const out = await api({action: "run", profile: profile(), question: q, question_type: t, params: p});
-      w.remove(); FS.logGuard(q, out.guard, out.fallback); result(out, t, p, q);
-    } catch (e2) { w.remove(); form.classList.remove("locked"); err.textContent = e2.message; err.hidden = false; }
-  };
-  form.querySelector("input, select").focus({preventScroll: true});
+function addGoal(g, b) {   // the user said yes to adding it
+  const rows = editor.read();
+  editor.set([...rows.filter(x => x.name), {name: g.name, target_amount: g.target_amount, target_date: g.target_date, kind: "custom", category: "Custom"}]);
+  goalMeta[g.name] = {saved_amount: g.saved_amount};
+  persist(); flash(document.querySelector("#goals .goal:last-child"));
+  undoChip(b, () => { editor.set(rows); delete goalMeta[g.name]; persist(); }, `Added goal: ${g.name}`);
 }
 
-function result(out, type, params, q) {
-  const e = out.engine;
-  if (e.error) {
-    const b = bot(`<div class="answer" lang="${lang}">${FS.md(out.answer || "I need a little more information to calculate this.")}</div>`);
-    return setup(type, params, q, "picked");
+// ---------- the numbers panel: every value says where it came from ----------
+const FIELDS = {"income.salary_monthly": "Take-home salary", "income.other_income_monthly": "Other income", "fixed.rent_monthly": "Rent",
+  "fixed.emi_monthly_total": "Loan EMIs", "fixed.family_monthly_total": "Sent to family", "fixed.credit_card_bill_monthly": "Credit-card bill",
+  "spending.monthly_total": "Day-to-day spending", "balances.closing": "Bank balance today", "sip.status": "SIP status", "sip.monthly": "SIP amount",
+  "investments.mf_total_value": "Mutual funds value"};
+const STATUS = {statement: ["From statement · to confirm", "st-stmt"], confirmed: ["Confirmed by you", "st-ok"], edited: ["Edited by you", "st-edit"],
+  profile: ["From your profile", "st-prof"], missing: ["Not found yet", "st-miss"]};
+let meta = {};   // field -> {source, status, value, at, period}
+const fieldEl = f => document.querySelector(`#f [name="${f}"]`);
+const valOf = f => { const el = fieldEl(f); return el.tagName === "SELECT" ? el.value : num(el.value); };
+function badge(f) {
+  const el = fieldEl(f); let s = el.parentElement.querySelector(".fst");
+  if (!s) { s = document.createElement("small"); s.className = "fst"; s.id = "st-" + f.replace(".", "-"); el.before(s); el.setAttribute("aria-describedby", s.id); }
+  const [txt, cls] = STATUS[meta[f]?.status] || STATUS.missing;
+  s.textContent = txt; s.className = "fst " + cls;
+  const n = Object.values(meta).filter(m => m.status === "statement").length;
+  $("#toConfirm").textContent = n ? `${n} to confirm` : "All confirmed"; $("#toConfirm").classList.toggle("done", !n);
+}
+function initMeta(p, saved, snapAt) {   // saved: the account's field_meta; user values beat older statement values
+  meta = {}; const conflicts = [];
+  for (const f of Object.keys(FIELDS)) {
+    const [a, k] = f.split("."), v = p[a]?.[k], m = saved?.[f];
+    if (m && ["confirmed", "edited"].includes(m.status) && m.value !== undefined) {
+      if (snapAt && m.at && snapAt > m.at && v !== undefined && String(v) !== String(m.value)) conflicts.push({f, statement: v, mine: m.value});
+      (p[a] ??= {})[k] = m.value; meta[f] = m; continue;
+    }
+    meta[f] = {source: "statement", status: v && v !== "none" ? "statement" : "missing", value: v, period: p.period ? `${p.period.start || ""} to ${p.period.end || ""}` : null};
   }
+  return conflicts;
+}
+function setField(f, value, m) {
+  const el = fieldEl(f); el.value = value ?? ""; meta[f] = {...m, value}; badge(f); flash(el);
+}
+function flash(el) { if (!el) return; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+function applyUpdates(ups, b) {   // from the chat: confirmed by what the user said
+  const before = ups.map(u => [u.field, valOf(u.field), meta[u.field]]);
+  const at = new Date().toISOString();
+  for (const u of ups) setField(u.field, u.value, {source: u.source, status: u.status, at});
+  persist();
+  undoChip(b, () => { for (const [f, v, m] of before) setField(f, v, m); persist(); }, "Updated: " + ups.filter(u => u.field !== "sip.status" || u.value === "none").map(u => u.label).join(", "));
+}
+function undoChip(b, undo, what) {
+  b.insertAdjacentHTML("beforeend", `<p class="upd-note"><span>✓ ${esc(what)} in Numbers I'm using.</span> <button type="button" class="link undo">Undo</button></p>`);
+  const btn = b.querySelector(".upd-note:last-of-type .undo");
+  btn.onclick = () => { undo(); btn.closest(".upd-note").innerHTML = "<span>Change undone.</span>"; };
+}
+// Saved as the user's confirmed snapshot: this tab, and the account when signed in. Never the statement itself.
+let saveT;
+function persist() {
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    const p = profile();
+    let up = samples.find(x => x.case_id === "upload");
+    if (!up) { up = {...p, case_id: "upload", period: {end: periodEnd}, reconciles: true}; samples.push(up); }
+    for (const f of Object.keys(FIELDS)) { const [a, k] = f.split("."); (up[a] ??= {})[k] = p[a][k]; }
+    up.goals = p.goals.filter(g => g.name && g.target_amount && g.target_date);
+    if (up.from_upload) sessionStorage.setItem("fs_upload_profile", JSON.stringify(up));
+    const acct = await FS.load().catch(() => null);
+    if (acct) await FS.save({snapshot: up, field_meta: meta, ...(up.goals.length ? {goals: up.goals} : {})}).catch(() => {});
+  }, 400);
+}
+
+function result(out) {
+  const e = out.engine;
   const b0 = e.baseline.monthly, s = e.scenario.monthly, later = e.scenario.monthly_from_month, after = (later || {monthly: s}).monthly.surplus, x = e.extra || {};
   const k = [["Emergency fund cover", `${e.scenario.emergency_fund.cover_months} months`]];
   if (x.new_emi != null) k.push(["New EMI", rupee(x.new_emi)], ["EMIs ÷ income after", `${x.emi_to_income_pct_after}%`]);
@@ -570,16 +513,14 @@ function result(out, type, params, q) {
       rows.map(([l, key]) => `<tr><th scope="row">${l}</th>${cols.map(c => `<td class="${c[1][key] < 0 ? "neg" : ""}">${rupee(c[1][key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
     <details class="more"><summary>Your goals</summary><div class="tablewrap"><table><thead><tr><th scope="col">Goal</th><th scope="col">Target</th><th scope="col">By</th><th scope="col">Now</th><th scope="col">After</th></tr></thead><tbody>${
       e.scenario.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td><td><span class="badge ${before[g.goal].status}">${status(before[g.goal])}</span></td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("")}</tbody></table></div></details>
-    <div class="qchips"><button type="button" class="chip again">Change the numbers</button><button type="button" class="chip other">Ask something else</button></div>`, true);
+    ${FS.guardTrace(out)}`, true);
   requestAnimationFrame(() => requestAnimationFrame(() => msgs.scrollTop += b.parentElement.getBoundingClientRect().top - msgs.getBoundingClientRect().top - 12));   // show the result from its top
-  b.querySelector(".again").onclick = () => setup(type, params, q, "picked");
-  b.querySelector(".other").onclick = () => $("#q").focus();
+  return b;
 }
 
-function greet() {
-  msgs.innerHTML = "";
-  bot(`<p><strong>Hi${who ? ` ${esc(who)}` : ""}!</strong> Ask me what happens if something changes: a new job, a home loan, sending more home, pausing or restarting your SIP, or how much you can safely spend.</p>
-    <p class="hint" style="margin:6px 0 0">I'll show you what I understood first. Nothing is calculated until you say so, and every number comes from FinSight's engine.</p>`);
+function greet() {   // a new conversation: the server writes the welcome and the first follow-up question
+  msgs.innerHTML = ""; ctx = {};
+  turn("");
 }
 
 // ---------- wiring ----------
@@ -600,22 +541,40 @@ $("#examples").onclick = e => {
   q.value = picked.shown; grow(); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
 };
 $("#clearChat").onclick = greet;
-$("#hist").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { const x = pastChats()[b.dataset.i]; greet(); ask(x.q, x.shown); } };
+$("#hist").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { const x = pastChats()[b.dataset.i]; ask(x.q, x.shown); } };
 $("#histClear").onclick = () => { localStorage.removeItem(HIST_KEY); drawHistory(); };
 drawHistory();
 $("#botLogo").innerHTML = FS.LOGO(38);
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 editor = FS.goalIdeas($("#ideas"), $("#goals"), [], m => { $("#goalMsg").textContent = m; $("#goalMsg").hidden = false; });
 $("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; carried = {}; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
-greet();
-FS.load().then(d => { if (d?.name) { who = d.name; greet(); } }).catch(() => {});
-FS.snapshot().catch(() => null).then(mine => {   // the numbers come from the statement uploaded on Get Analysis
-  if (!mine) return editor.set([{name: "", target_amount: "", target_date: ""}]);
-  const up = {...mine.profile, case_id: "upload"};
-  // all statement flags travel; the server keeps only the ones it knows
-  samples = [up];
-  $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
-  $("#sample").value = "upload"; loadSample(up);
+document.querySelectorAll("#f [name]").forEach(el => el.addEventListener("change", () => {   // a hand edit wins over the statement
+  if (!FIELDS[el.name]) return;
+  meta[el.name] = {source: "manual", status: "edited", value: valOf(el.name), at: new Date().toISOString()}; badge(el.name); persist();
+}));
+$("#goals").addEventListener("change", () => persist());
+if (matchMedia("(max-width:1100px)").matches) $("#numbers").open = false;   // phones: the panel folds under the chat
+Promise.all([FS.snapshot().catch(() => null), FS.load().catch(() => null)]).then(([mine, acct]) => {
+  // the numbers come from the statement uploaded on Get your analysis, or the snapshot saved to the account
+  if (mine) {
+    const up = {...mine.profile, case_id: "upload", from_upload: mine.source === "upload"};
+    const conflicts = initMeta(up, acct?.field_meta, mine.source === "upload" ? new Date().toISOString() : acct?.snapshot_at);
+    samples = [up];
+    $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
+    $("#sample").value = "upload"; loadSample(up);
+    for (const f of Object.keys(FIELDS)) badge(f);
+    greet();
+    for (const c of conflicts) {   // a newer statement disagrees with what the user told us: ask, don't overwrite
+      const b = bot(`<p>Your latest statement shows <b>${esc(FIELDS[c.f].toLowerCase())}</b> as ${typeof c.statement === "number" ? rupee(c.statement) : esc(c.statement)}, but you told me ${typeof c.mine === "number" ? rupee(c.mine) : esc(c.mine)}. I'm still using yours. Which should I use?</p>
+        <div class="qchips"><button type="button" class="chip keep">Keep mine</button><button type="button" class="chip use">Use the statement's</button></div>`);
+      b.querySelector(".keep").onclick = e => { e.target.parentElement.innerHTML = "<span>Keeping your number.</span>"; };
+      b.querySelector(".use").onclick = e => { setField(c.f, c.statement, {source: "statement", status: "statement", at: new Date().toISOString()}); persist(); e.target.parentElement.innerHTML = "<span>Switched to the statement's number.</span>"; };
+    }
+  } else {
+    editor.set(acct?.goals?.length ? acct.goals : [{name: "", target_amount: "", target_date: ""}]);
+    initMeta({}, acct?.field_meta); for (const f of Object.keys(FIELDS)) badge(f);
+    greet();
+  }
 });
 </script>
 <script>

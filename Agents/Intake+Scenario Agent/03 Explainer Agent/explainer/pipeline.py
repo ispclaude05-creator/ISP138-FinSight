@@ -20,28 +20,30 @@ from . import config as C
 GUARD_STATE = {"approve": "passed", "reject": "rejected", "escalate": "escalated"}
 
 
-def _template(out, engine, profile, question, lang, extra=""):
-    """The deterministic engine wording. Still checked by the guard's deterministic rules (numbers, language,
-    products, advice) so a fallback is never shown unchecked."""
-    text = template_answer(engine, lang) + extra
-    out.update(answer=text, source="engine_template")
-    out["template_check"] = rules.check(template_answer(engine, lang), engine, profile, question, lang) if "error" not in engine else []
+def _template(out, engine, profile, question, lang, text=None, extra=""):
+    """The deterministic engine wording (or the chat's own fixed wording, text). Still checked by the guard's
+    deterministic rules (numbers, language, products, advice) so a fallback is never shown unchecked."""
+    base = template_answer(engine, lang) if text is None else text
+    out.update(answer=base + extra, source="engine_template")
+    out["template_check"] = rules.check(base, engine, profile, question, lang) if "error" not in engine else []
     return out
 
 
-def explain_checked(profile, question, engine, client=None):
+def explain_checked(profile, question, engine, client=None, template=None):
+    """engine: an engine result, or for the chat any data dict the answer is built from (transactions summed in
+    code, the monthly budget). template: the fixed wording for that data; None means the engine's own."""
     lang = profile["language"]
     out = {"answer": None, "source": "ai", "regenerated": False, "fallback": None,
            "guard": {"verdict": None, "reasons": [], "drafts": 0},
            "status": {"explainer": "not_run", "guard": "not_run"}, "diagnostics": {}}
     if "error" in engine:  # missing inputs: fixed wording, nothing to check
         out["guard"] = {"verdict": "skipped", "reasons": ["missing inputs"], "drafts": 0}
-        return _template(out, engine, profile, question, lang)
+        return _template(out, engine, profile, question, lang, template)
     if asks_for_product(question):  # no draft can answer this: refer to a SEBI-registered adviser
         out.update(fallback="escalated", guard={"verdict": "escalate", "reasons": ["the question asks which product to choose"],
                                                  "drafts": 0, "checked_by": "rules"})
         out["status"]["guard"] = "escalated"
-        return _template(out, engine, profile, question, lang, "\n\n" + GC.ESCALATION[lang])
+        return _template(out, engine, profile, question, lang, template, "\n\n" + GC.ESCALATION[lang])
     try:
         cl = client or agent.client()
         messages = [agent.first_message(profile, question, engine)]
@@ -54,24 +56,24 @@ def explain_checked(profile, question, engine, client=None):
                 out["status"]["guard"] = "error"
                 out["diagnostics"]["guard_error"] = verdict.get("error") or "unavailable"
                 out["fallback"] = "guard_error"
-                return _template(out, engine, profile, question, lang)
+                return _template(out, engine, profile, question, lang, template)
             out["status"]["guard"] = GUARD_STATE[verdict["verdict"]]
             if verdict["verdict"] == "approve":
                 out["answer"] = text
                 return out
             if verdict["verdict"] == "escalate":
                 out["fallback"] = "escalated"
-                return _template(out, engine, profile, question, lang, "\n\n" + GC.ESCALATION[lang])
+                return _template(out, engine, profile, question, lang, template, "\n\n" + GC.ESCALATION[lang])
             out["regenerated"] = True
             messages += [{"role": "assistant", "content": content}, {"role": "user", "content": (
                 "The Compliance Guard rejected this draft: " + "; ".join(verdict["reasons"]) +
                 f". Rewrite it in {lang}, copying every number exactly from the engine result.")}]
         out["fallback"] = "guard_rejected"
-        return _template(out, engine, profile, question, lang)
+        return _template(out, engine, profile, question, lang, template)
     except (anthropic.APIError, RuntimeError) as e:   # includes NotConfigured (no API key on the server)
         out["fallback"] = unavailable(e)
         out["status"]["explainer"] = "not_configured" if isinstance(e, NotConfigured) else "error"
         out["diagnostics"]["explainer_error"] = "not_configured" if isinstance(e, NotConfigured) else type(e).__name__
         if not out["guard"]["verdict"]:
             out["guard"] = {"verdict": "skipped", "reasons": ["the AI was unavailable, so there was no draft to check"], "drafts": 0}
-        return _template(out, engine, profile, question, lang)
+        return _template(out, engine, profile, question, lang, template)

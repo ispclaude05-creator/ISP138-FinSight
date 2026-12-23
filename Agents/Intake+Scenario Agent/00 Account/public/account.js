@@ -265,7 +265,7 @@ function goalProblem(goals) {
 
 // Tiny safe markdown for agent answers: escape first, then bold and bullet lists.
 function md(text) {
-  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").split("\n");
+  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|\s)_(\S[^_\n]*?\S)_(?=\s|$|[.,])/gm, "$1<em>$2</em>").split("\n");
   let html = "", inList = false;
   for (const l of lines) {
     const li = l.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);

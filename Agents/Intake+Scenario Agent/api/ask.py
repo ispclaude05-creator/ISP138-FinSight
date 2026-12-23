@@ -6,7 +6,7 @@ import sys
 from http.server import BaseHTTPRequestHandler
 
 AGENTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for d in ("02 Scenario Agent", "03 Explainer Agent", "04 Compliance Guard"):
+for d in ("01 Intake Agent", "02 Scenario Agent", "03 Explainer Agent", "04 Compliance Guard"):
     sys.path.insert(0, os.path.join(AGENTS, d))
 from explainer.pipeline import explain_checked  # noqa: E402
 from scenario.web import MAX_BODY, handle  # noqa: E402

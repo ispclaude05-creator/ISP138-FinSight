@@ -520,8 +520,8 @@ $("#confirm").onclick = async () => {
     const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l),
       ...(acct?.goals?.length ? {goals: acct.goals} : {}), language: FS.lang(), ...(ef !== null ? {emergency_savings: ef} : {})});
     sessionStorage.setItem("fs_upload_profile", JSON.stringify(out.profile));
-    // this tab only, for the dashboard's recent transactions and month-by-month chart; never saved to the account
-    sessionStorage.setItem("fs_upload_lines", JSON.stringify(finalLines().map(l => ({date: l.date, description: l.description, amount: l.amount, category: l.category, label: labelOf(l) || l.category}))));
+    // this tab only, for the dashboard and the chat's questions about transactions; never saved to the account
+    sessionStorage.setItem("fs_upload_lines", JSON.stringify(finalLines().map(l => ({date: l.date, description: l.description, amount: l.amount, category: l.category, label: labelOf(l) || l.category, basis: l.basis, one_off: !!l.one_off}))));
     if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement
     draft = null; pdfB64 = "";
     location.href = "/dashboard";

@@ -46,7 +46,8 @@ DEBIT_RULES = [
                       "PENALTY", "SMS CHARGE", "MIN BAL", "SERVICE CHARGE", "LATE FEE", "ANNUAL FEE"]),
     ("sip", ["SIP/", " SIP", "SYSTEMATIC INV"]),
     ("credit_card_bill", ["CREDIT CARD", "CARD BILL", "CC BILL", "MIN DUE"]),
-    ("emi", ["EMI", "LOAN", "BNPL", "PAYLATER", "INSTALMENT", "LEASE", "MORTGAGE", "STUDENTAID",
+    ("emi", [" EMI", "/EMI", "EMI/", "LOAN",   # not bare "EMI": it is inside "PREMIUM"
+             "BNPL", "PAYLATER", "INSTALMENT", "LEASE", "MORTGAGE", "STUDENTAID",
              "ADVANCE REPAY"]),
     ("rent", ["RENT", "PG ACCOMMODATION", "HALLS", "APARTMENTS"]),
     ("investment", ["FD BOOKING", "LUMPSUM", "PPF", "NPS ", "RD INSTALMENT", "DEMAT", "GOLD BOND",

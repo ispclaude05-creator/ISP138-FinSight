@@ -11,7 +11,8 @@ from .engine import GOAL_MODES, QUESTION_TYPES, _mi, run_scenario
 from .engine import _ym as _ymi
 from .reader import match_goal
 
-MAX_BODY = 64_000
+MAX_BODY = 600_000      # the chat also sends this tab's confirmed transactions
+MAX_LINES = 3000
 MAX_QUESTION = 500
 _YM = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
@@ -38,13 +39,13 @@ def _text(v, name, limit):
     return v.strip()
 
 
-def clean_profile(d):
+def clean_profile(d, min_goals=1):
     if not isinstance(d, dict):
         raise ValueError("profile missing")
     g = lambda *keys: _dig(d, keys)
     goals = g("goals") or []
-    if not isinstance(goals, list) or not 1 <= len(goals) <= 8:
-        raise ValueError("add 1 to 8 goals")
+    if not isinstance(goals, list) or not min_goals <= len(goals) <= 8:
+        raise ValueError(f"add {min_goals} to 8 goals")
     sip_status = g("sip", "status") or "none"
     if sip_status not in ("active", "paused", "none"):
         raise ValueError("sip.status must be active, paused or none")
@@ -140,6 +141,11 @@ def clean_params(p):
     out["mode"] = p["mode"] if p.get("mode") in GOAL_MODES else None
     out["contribution_per"] = "year" if p.get("contribution_per") == "year" else "month"
     out["with_returns"] = p.get("with_returns") is True
+    # monthly_change inputs: {budget field: change in ₹ a month}, optionally for a number of months
+    ch = p.get("changes") if isinstance(p.get("changes"), dict) else {}
+    out["changes"] = {k: _signed(v, f"change to {k}") for k, v in ch.items()
+                      if k in ("income", "rent", "emis", "family", "spending", "sip") and v not in (None, "")} or None
+    out["for_months"] = int(_num(p["for_months"], "for_months", hi=120)) if given("for_months") else None
     return out
 
 
@@ -185,6 +191,77 @@ DEFAULTS = {"rate_pct": C.LOAN_RATE_PCT, "years": C.LOAN_YEARS, "start_in_months
             "emergency_fund_months": C.EMERGENCY_FUND_MONTHS}
 
 
+META_STATUS = ("statement", "confirmed", "edited", "profile", "missing")
+PENDING = ("confirm_field", "ask_field", "confirm_sip", "ask_sip", "slot", "goal_draft", "confirm_goal")
+
+
+def _goal_draft(g):
+    g = g if isinstance(g, dict) else {}
+    return {"name": _text(g["name"], "goal name", 60) if g.get("name") else None,
+            "target_amount": _num(g["target_amount"], "goal amount") if g.get("target_amount") not in (None, "") else None,
+            "target_date": _ym(g["target_date"], "goal date") if g.get("target_date") else None,
+            "saved_amount": _num(g["saved_amount"], "saved") if g.get("saved_amount") not in (None, "") else None}
+
+
+def clean_context(c):
+    """The conversation state the page sends back. Rebuilt from known fields only, like the profile."""
+    from intake.facts import FIELDS
+    c = c if isinstance(c, dict) else {}
+    out = {"asked": [a for a in (c.get("asked") or [])[:20] if isinstance(a, str) and (a in FIELDS or a == "goals")],
+           "last": None, "pending": None}
+    last = c.get("last") if isinstance(c.get("last"), dict) else {}
+    if last.get("kind") == "ledger":
+        out["last"] = {"kind": "ledger", "what": last.get("what") if last.get("what") in ("spending", "biggest", "income", "recurring") else "spending",
+                       "cats": [x for x in (last.get("cats") or [])[:20] if isinstance(x, str)],
+                       "months": [m for m in (last.get("months") or [])[:24] if isinstance(m, str) and _YM.match(m)],
+                       "label": _text(last.get("label") or "", "label", 40)}
+    pd = c.get("pending") if isinstance(c.get("pending"), dict) else {}
+    t = pd.get("type")
+    if t in PENDING:
+        q = {"type": t}
+        if t in ("confirm_field", "ask_field"):
+            if pd.get("field") not in FIELDS or pd["field"] == "sip.status":
+                return out
+            q["field"] = pd["field"]
+            if t == "confirm_field":
+                q["value"] = _num(pd.get("value"), "value")
+        elif t == "confirm_sip":
+            q["value"] = _num(pd.get("value"), "value")
+        elif t == "slot":
+            if pd.get("qtype") not in QUESTION_TYPES or not isinstance(pd.get("need"), list) or not pd["need"]:
+                return out
+            q.update(qtype=pd["qtype"], params=clean_params(pd.get("params")), need=[str(n)[:30] for n in pd["need"][:5]],
+                     choices=[_text(x, "goal", 60) for x in (pd.get("choices") or [])[:8] if isinstance(x, str)])
+            d = pd.get("direction") if isinstance(pd.get("direction"), dict) else {}
+            q["direction"] = {k: 1 if v > 0 else -1 for k, v in d.items()
+                              if k in ("income", "rent", "emis", "family", "spending", "sip") and isinstance(v, (int, float))} or {"income": 1}
+            if pd.get("absolute") in ("rent", "spending", "family", "emis"):
+                q["absolute"] = pd["absolute"]
+        elif t in ("goal_draft", "confirm_goal"):
+            q["goal"] = _goal_draft(pd.get("goal"))
+            if t == "goal_draft":
+                q["need"] = [n for n in (pd.get("need") or []) if n in ("name", "target_amount", "target_date", "saved_amount")][:4] or ["name"]
+                q["soft"] = pd.get("soft") is True
+        out["pending"] = q
+    return out
+
+
+def chat(body, profile, explain):
+    from intake.web import clean_lines   # the Intake agent's own validation of transaction lines
+    from .assistant import respond
+    lines = body.get("lines") or []
+    if not isinstance(lines, list) or len(lines) > MAX_LINES:
+        raise ValueError(f"send at most {MAX_LINES} transactions")
+    lines = clean_lines(lines) if lines else []
+    meta = body.get("meta") if isinstance(body.get("meta"), dict) else {}
+    meta = {k: {"status": v.get("status")} for k, v in meta.items()
+            if isinstance(v, dict) and v.get("status") in META_STATUS and isinstance(k, str) and len(k) < 40}
+    message = _text(body["message"], "message", MAX_QUESTION) if body.get("message") else ""   # "": start of a chat
+    if profile["language"] == "hi" and message:
+        message = sarvam.to_english(message)
+    return respond(profile, lines, meta, clean_context(body.get("context")), message, explain=explain)
+
+
 def handle(raw: bytes, explain=None):
     """Returns (status, json-able dict). explain: the combined site passes the Explainer + Compliance Guard pipeline."""
     if len(raw) > MAX_BODY:
@@ -194,8 +271,8 @@ def handle(raw: bytes, explain=None):
         code = os.environ.get("ACCESS_CODE")  # optional: keeps strangers from spending your API credit
         if code and body.get("access_code") != code:
             return 401, {"error": "wrong access code"}
-        profile = clean_profile(body.get("profile"))
-        question = _text(body.get("question"), "question", MAX_QUESTION)
+        profile = clean_profile(body.get("profile"), min_goals=0 if body.get("action") == "chat" else 1)   # the chat asks for goals
+        question = _text(body.get("question"), "question", MAX_QUESTION) if body.get("action") != "chat" else ""
         if body.get("action") == "understand":
             if profile["language"] == "hi":  # Hindi chosen: Sarvam turns the typed question into English
                 question = sarvam.to_english(question)
@@ -220,7 +297,9 @@ def handle(raw: bytes, explain=None):
                 params = {k: params[k] for k in ("amount", "hike_pct", "city", "rate_pct", "years", "start_in_months")}
             engine = run_scenario(profile, qtype, **params)
             return 200, {"engine": engine, **(explain or agent.explain)(profile, question, engine)}
-        raise ValueError("action must be understand or run")
+        if body.get("action") == "chat":
+            return 200, chat(body, profile, explain)
+        raise ValueError("action must be understand, run or chat")
     except (ValueError, json.JSONDecodeError) as e:
         return 400, {"error": str(e)}
     except (agent.anthropic.APIError, RuntimeError) as e:

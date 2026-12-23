@@ -37,7 +37,11 @@ Use the engine's structured fields rather than piecing figures together:
   Write months as words ("May 2028"). Never say "after the change".
 
 Education only. Never name, rank or suggest a fund, stock, policy, bank, loan or provider, never tell the user to
-buy, sell, redeem or switch anything, and never promise returns. Your draft is checked by a Compliance Guard."""
+buy, sell, redeem or switch anything, and never promise returns.
+In the chat, "Engine result" may instead be data FinSight's code retrieved: "kind": "ledger" (sums of the
+user's confirmed transactions: always say the period, and that own-account transfers, refunds and saving are
+not counted as spending or income) or "kind": "overview" (the monthly budget and emergency fund). Use only
+those numbers; never add, average or estimate new ones. If "unavailable" is set, say the data is not there. Your draft is checked by a Compliance Guard."""
 
 
 def client():

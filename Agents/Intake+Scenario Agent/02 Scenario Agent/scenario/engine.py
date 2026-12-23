@@ -1,7 +1,7 @@
 """Deterministic scenario engine: all the maths, no AI. Same inputs, same numbers, every time."""
 from . import config as C
 
-QUESTION_TYPES = ["family_increase", "home_loan", "job_switch", "restart_sip", "pause_sip_for_ef", "safe_to_spend",
+QUESTION_TYPES = ["monthly_change", "family_increase", "home_loan", "job_switch", "restart_sip", "pause_sip_for_ef", "safe_to_spend",
                   "goal_plan"]
 # goal_plan modes: required (monthly saving to reach a goal by a date), projection (saved by a date),
 # extra (effect of saving more each month), missed (effect of skipping months), feasibility (all goals together)
@@ -72,7 +72,7 @@ def goal_timeline(p, phases):
     r = C.GOAL_RETURN_PCT / 1200
     start = _mi(p["period"]["end"]) + 1
     goals = sorted(p["goals"], key=lambda g: g["target_date"])
-    saved = [ef_start(p)[0] if _is_ef(g) else 0.0 for g in goals]
+    saved = [_goal_saved(p, g)[0] or 0.0 for g in goals]   # same starting points as required_monthly_saving
     done = [0 if s >= g["target_amount"] else None for s, g in zip(saved, goals)]
     for t in range(1, C.MAX_MONTHS + 1):
         open_goals = [i for i, d in enumerate(done) if d is None]
@@ -181,14 +181,15 @@ def required_monthly_saving(p):
     total = 0.0
     for g in p["goals"]:
         n = periods_until(p, g["target_date"])
-        pv = ef_start(p)[0] if _is_ef(g) else 0.0
+        pv = _goal_saved(p, g)[0] or 0.0   # saved so far when the user told us; else the emergency-fund rule, or 0
         total += monthly_needed(g["target_amount"], pv, n, C.GOAL_RETURN_PCT)
     return total
 
 
 def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
-                 rate_pct=None, years=None, start_in_months=None, **goal):
-    """goal: goal_plan inputs (see goal_plan)."""
+                 rate_pct=None, years=None, start_in_months=None, changes=None, for_months=None, **goal):
+    """goal: goal_plan inputs (see goal_plan). changes / for_months: monthly_change inputs, e.g.
+    changes={"income": 10000} (salary up ₹10,000), {"sip": -3000} for_months=6 (SIP stopped for six months)."""
     if question_type not in QUESTION_TYPES:
         return {"error": "unknown_question_type", "allowed": QUESTION_TYPES}
     base = monthly_budget(p)
@@ -197,7 +198,22 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
     params, extra, notes = {}, {}, []
     phases = None
 
-    if question_type == "family_increase":
+    if question_type == "monthly_change":   # any monthly amount up or down, now or for a number of months
+        ch = {k: float(v) for k, v in (changes or {}).items() if k in _FIELDS and k != "credit_card_bill" and v}
+        if not ch:
+            return {"error": "missing_info", "missing": ["changes"]}
+        params = {"changes": ch, **({"for_months": for_months} if for_months else {})}
+        phases = [(0, monthly_budget(p, **{k: max(base[k] + v, 0) for k, v in ch.items()}))]
+        if for_months:
+            phases.append((for_months, base))
+            notes.append(f"The change lasts {for_months} months; after that the month is as it is today.")
+        if ch.get("emis", 0) > 0:
+            notes.append("Paying more towards a loan is shown as a bigger monthly payment; the shorter loan or the "
+                         "interest saved is not worked out.")
+        if "income" in ch:
+            notes.append("The change is applied to take-home pay; tax changes are not modelled.")
+
+    elif question_type == "family_increase":
         if not amount:
             return {"error": "missing_info", "missing": ["amount"]}
         params = {"amount": amount}
@@ -296,7 +312,8 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
             {"goal": g["goal"], "status": g["status"], "months_late": g["months_late"]} for g in slips]
 
     baseline, scenario = _side(p, [(0, base)]), _side(p, phases)
-    after = scenario.get("monthly_from_month", scenario)["monthly"]
+    # a temporary change is compared during the change, not after it ends
+    after = scenario["monthly"] if question_type == "monthly_change" else scenario.get("monthly_from_month", scenario)["monthly"]
     result = {
         "question_type": question_type,
         "params": params,
@@ -322,6 +339,7 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
 
 
 CHANGE_LABEL = {
+    "monthly_change": "Change a monthly amount",
     "family_increase": "Send more money to family each month", "home_loan": "Take a home loan",
     "job_switch": "Switch jobs / move city", "restart_sip": "Restart the SIP",
     "pause_sip_for_ef": "Pause the SIP to build the emergency fund", "safe_to_spend": "How much can be spent safely",
@@ -341,7 +359,8 @@ def _change(p, qtype, params, base, after, phases):
         "inputs": params, "changed": changed,
         "surplus_before": round(base["surplus"]), "surplus_after": round(after["surplus"]),
         "difference": round(after["surplus"] - base["surplus"]),
-        "starts_in_months": phases[-1][0],
+        "starts_in_months": 0 if qtype == "monthly_change" else phases[-1][0],
+        "for_months": params.get("for_months") if qtype == "monthly_change" else None,
         "snapshot": {"period_end": p["period"]["end"], "source": p.get("case_id") or "custom",
                      "quality": (p.get("quality") or {}).get("status")},
     }

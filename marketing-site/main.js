@@ -69,7 +69,7 @@ const links = $$("nav a", nav), spy = new IntersectionObserver(es => es.forEach(
   const a = links.find(l => l.hash === "#" + e.target.id);
   if (a) e.isIntersecting ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
 }), {rootMargin: "-45% 0px -50% 0px"});
-$$("#top, #problem, #about, #product, #how").forEach(el => spy.observe(el));
+$$("#top, #problem, #about, #product, #how, #team").forEach(el => spy.observe(el));
 
 /* ---------- scroll-linked: the problem connects, the laptop opens ---------- */
 const problem = $(".problem"), reach = $(".reach"), device = $(".device");

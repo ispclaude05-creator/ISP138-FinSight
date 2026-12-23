@@ -13,7 +13,7 @@ python3 marketing-site/test_site.py                      # links, assets, app UR
 
 | File | What it holds |
 |---|---|
-| `index.html` | All six sections, navigation, footer, walkthrough dialog |
+| `index.html` | All seven sections, navigation, footer, walkthrough dialog |
 | `styles.css` | Brand tokens, type, components, responsive and reduced-motion rules |
 | `main.js` | Card and agent highlighting, what-ifs, scroll-linked scenes, pointer parallax, the WebGL glass |
 | `assets/` | Halftone artwork, app screenshots, self-hosted fonts (OFL) |

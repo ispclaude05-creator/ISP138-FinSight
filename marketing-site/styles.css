@@ -135,7 +135,7 @@ h1 em,h2 em,h3 em{font-weight:400;color:var(--gold);letter-spacing:-.02em}
 .reach .cross{color:var(--pale);opacity:.8}.reach .x1{left:49%;top:14%}.reach .x2{left:49%;top:80%}
 
 /* ---------- 03 about ---------- */
-.about{padding-top:clamp(90px,11vw,170px)}
+.about{padding-block:clamp(90px,11vw,170px) clamp(80px,9vw,140px)}
 .about-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(30px,5vw,80px);align-items:center}
 .about h2{margin-top:22px;max-width:13ch;font-size:clamp(42px,5.4vw,86px);line-height:.98}
 .palm{position:relative;height:clamp(460px,43vw,680px);clip-path:inset(-80px -80px 0);margin-top:-60px;isolation:isolate}
@@ -151,7 +151,7 @@ h1 em,h2 em,h3 em{font-weight:400;color:var(--gold);letter-spacing:-.02em}
 .notes h3{font-size:27px;margin:14px 0 10px}
 .notes p{color:var(--cobalt);max-width:38ch}
 .team{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:40px clamp(30px,4vw,64px);align-items:end;margin-top:clamp(90px,10vw,150px);padding-bottom:clamp(80px,9vw,140px);isolation:isolate}
-.team-head h3{font-size:clamp(36px,3.7vw,58px);margin:18px 0 20px;line-height:1}
+.team-head h2{font-size:clamp(36px,3.7vw,58px);margin:18px 0 20px;line-height:1}
 .team-head p:last-child{color:var(--cobalt);max-width:30ch}
 .sky{position:absolute;z-index:-1;right:6%;top:-40px;width:50%;aspect-ratio:1.5;border-radius:50%;background:linear-gradient(200deg,var(--sky),var(--pale) 55%,transparent 88%)}
 .dotgrid{position:absolute;z-index:-1;left:27%;top:-30px;width:190px;height:130px;background:radial-gradient(circle,var(--steel) 1.4px,transparent 1.8px) 0 0/13px 13px}

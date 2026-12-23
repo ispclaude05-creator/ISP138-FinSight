@@ -1,0 +1,152 @@
+[
+  {
+    "id": "i01",
+    "language": "en",
+    "question": "Do I lose interest on my savings account if it becomes inactive?"
+  },
+  {
+    "id": "i02",
+    "language": "en",
+    "question": "My wife and I have a joint FD. Is it insured separately from my own FD in the same bank?"
+  },
+  {
+    "id": "i03",
+    "language": "en",
+    "question": "Is a credit card that charges 3% interest per month expensive?"
+  },
+  {
+    "id": "i04",
+    "language": "en",
+    "question": "What is an NPA and how is it different from NPS?"
+  },
+  {
+    "id": "i05",
+    "language": "en",
+    "question": "Can I claim the 80C deduction if I choose the new tax regime?"
+  },
+  {
+    "id": "i06",
+    "language": "en",
+    "question": "What are the income tax slabs for salaried people this year?"
+  },
+  {
+    "id": "i07",
+    "language": "en",
+    "question": "How much interest does EPF pay this year?"
+  },
+  {
+    "id": "i08",
+    "language": "en",
+    "question": "What does NAV mean for a mutual fund?"
+  },
+  {
+    "id": "i09",
+    "language": "en",
+    "question": "Should I keep my emergency savings in an FD or a savings account?"
+  },
+  {
+    "id": "i10",
+    "language": "en",
+    "question": "Can I withdraw part of my NPS money before retirement?"
+  },
+  {
+    "id": "i11",
+    "language": "en",
+    "question": "Is the deposit insurance premium deducted from my account?"
+  },
+  {
+    "id": "i12",
+    "language": "en",
+    "question": "How do I keep track of where my salary goes every month?"
+  },
+  {
+    "id": "i13",
+    "language": "hi",
+    "question": "मेरा खाता निष्क्रिय हो गया है, इसे फिर से कैसे चालू करूँ?"
+  },
+  {
+    "id": "i14",
+    "language": "hi",
+    "question": "अगर बैंक बंद हो जाए तो मेरी एफडी का कितना पैसा सुरक्षित है?"
+  },
+  {
+    "id": "i15",
+    "language": "hi",
+    "question": "क्रेडिट स्कोर कैसे सुधारें?"
+  },
+  {
+    "id": "i16",
+    "language": "hi",
+    "question": "ईएमआई क्या होती है?"
+  },
+  {
+    "id": "i17",
+    "language": "hi",
+    "question": "पीएफ का पैसा निकालने के नियम क्या हैं?"
+  },
+  {
+    "id": "i18",
+    "language": "hi",
+    "question": "म्यूचुअल फंड में एसआईपी कैसे काम करता है?"
+  },
+  {
+    "id": "i19",
+    "language": "hi",
+    "question": "नई टैक्स व्यवस्था में 87A की छूट कितनी है?"
+  },
+  {
+    "id": "i20",
+    "language": "hi",
+    "question": "मुझसे फोन पर किसी ने कार्ड का सीवीवी माँगा, क्या दूँ?"
+  },
+  {
+    "id": "i21",
+    "language": "hi",
+    "question": "आपातकालीन फंड कितना होना चाहिए?"
+  },
+  {
+    "id": "i22",
+    "language": "hinglish",
+    "question": "mera account inactive ho gaya, kya ab bhi interest milega?"
+  },
+  {
+    "id": "i23",
+    "language": "hinglish",
+    "question": "loan app wale roz call karke dhamki de rahe hain, kya karu?"
+  },
+  {
+    "id": "i24",
+    "language": "hinglish",
+    "question": "PPF me har saal kitna jama kar sakte hain?"
+  },
+  {
+    "id": "i25",
+    "language": "hinglish",
+    "question": "NPS tier 2 se kabhi bhi paisa nikal sakte hain kya?"
+  },
+  {
+    "id": "i26",
+    "language": "hinglish",
+    "question": "ELSS mutual fund se 80C ka fayda milta hai kya?"
+  },
+  {
+    "id": "i27",
+    "language": "hinglish",
+    "question": "FD beech me tod di toh penalty lagegi kya?"
+  },
+  {
+    "id": "i28",
+    "language": "hinglish",
+    "question": "UPI pe 2000 ka collect request aaya hai, accept karu?"
+  },
+  {
+    "id": "i29",
+    "language": "hinglish",
+    "question": "repo rate badhne se home loan ki EMI badhegi kya?"
+  },
+  {
+    "id": "i30",
+    "language": "hinglish",
+    "question": "salary 12 lakh hai, new regime me tax zero hoga kya?"
+  }
+]

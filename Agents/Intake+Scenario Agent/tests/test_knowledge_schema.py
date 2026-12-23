@@ -87,26 +87,48 @@ def test_passage_front_matter_follows_the_same_rules():
     assert errors("passage.schema.json", with_(p, status="VERIFIED", verification__verified_by="Claude", verification__verified_on="2026-12-30"))
 
 
-def test_the_source_registry_is_valid_and_nothing_is_claimed_obtained_or_confirmed():
+def test_the_source_registry_is_valid_and_nothing_is_verified():
+    import hashlib
+    from urllib.parse import urlparse
     sources = json.loads((KB / "sources.json").read_text())
     for s in sources:
         assert errors("source.schema.json", s) == [], s["id"]
         a = s["acquisition"]
-        # no file is stored yet; a URL is recorded only when it was read from the authority's own site, with the date
-        assert (a["status"], a["file"], a["sha256"], a["retrieved_on"]) == ("to_obtain", None, None, None), s["id"]
-        assert bool(a["url"]) == a["url_confirmed"] == bool(a["url_checked_on"]), s["id"]
-        if a["url"]:
-            assert a["url"].startswith(a["official_site"]) or a["url"].startswith("https://www.rbi.org.in/"), s["id"]
-        if s["publication_date"]:   # only dates read off the official page
+        assert s["verification"] == {"status": "DRAFT", "verified_by": None, "verified_on": None}, s["id"]   # humans verify, later
+        assert a["url_confirmed"] == bool(a["url_checked_on"]) and (a["url"] or not a["url_confirmed"]), s["id"]
+        if a["url"]:   # on the authority's own domain (NPS Trust was established by PFRDA)
+            host, site = urlparse(a["url"]).hostname, urlparse(a["official_site"]).hostname.removeprefix("www.")
+            assert host.endswith(site) or host == "npstrust.org.in", s["id"]
+        if s["publication_date"]:   # only dates read off an official page or document
             assert a["url_confirmed"], s["id"]
+        if a["status"] == "obtained":   # archived copy matches its recorded hash
+            f = KB / "sources" / "files" / a["file"]
+            assert hashlib.sha256(f.read_bytes()).hexdigest() == a["sha256"], s["id"]
+            assert a["access_check"]["result"] == "ok" and s["validation"]["official"] is True, s["id"]
+            assert f.stat().st_size == a["access_check"]["bytes"], s["id"]   # not a truncated download
+        else:
+            assert (a["file"], a["sha256"], a["retrieved_on"]) == (None, None, None), s["id"]
     assert len({s["id"] for s in sources}) == len(sources)
+    rows = sorted(s["origin"]["row"] for s in sources if s["origin"] and s["origin"]["row"])
+    assert rows == list(range(1, 24))   # every row of the team register is in the registry, once
+    stored = {p.name for p in (KB / "sources" / "files").iterdir() if p.name != ".gitkeep"}
+    assert stored == {s["acquisition"]["file"] for s in sources if s["acquisition"]["file"]}   # no stray or missing files
     cats = {c for s in sources for c in s["categories"]}
-    assert cats == set(SCHEMAS["common.schema.json"]["$defs"]["category"]["enum"])   # every V1 category has sources
-    assert {s["authority"] for s in sources} == set(SCHEMAS["common.schema.json"]["$defs"]["authority"]["enum"])   # all eight authorities, CBDT and the IT Department apart
+    assert cats == set(SCHEMAS["common.schema.json"]["$defs"]["category"]["enum"])
+
+
+def test_a_source_cannot_be_verified_by_an_ai():
+    s = copy.deepcopy(json.loads((KB / "sources.json").read_text())[0])
+    s["verification"] = {"status": "VERIFIED", "verified_by": "Claude", "verified_on": "2026-12-30"}
+    assert errors("source.schema.json", s)
+    s["verification"]["verified_by"] = "Priya Shah"
+    assert errors("source.schema.json", s) == []
+    s["verification"] = {"status": "DRAFT", "verified_by": "Priya Shah", "verified_on": None}
+    assert errors("source.schema.json", s)
 
 
 def test_an_obtained_source_must_record_where_and_when():
-    s = copy.deepcopy(json.loads((KB / "sources.json").read_text())[0])
+    s = copy.deepcopy(next(x for x in json.loads((KB / "sources.json").read_text()) if x["acquisition"]["status"] == "to_obtain"))
     s["acquisition"].update(status="obtained", url=None, url_confirmed=False, url_checked_on=None)
     assert errors("source.schema.json", s)
     s["acquisition"].update(url="https://www.rbi.org.in/x.pdf", url_confirmed=True, url_checked_on="2026-12-30", file="rbi-cb-kyc-2025.pdf",

@@ -17,7 +17,15 @@
     "needed_for",
     "acquisition",
     "supersession_check",
-    "notes"
+    "notes",
+    "format",
+    "edition",
+    "effective_period",
+    "origin",
+    "validation",
+    "verification",
+    "title_on_source",
+    "corrections"
   ],
   "properties": {
     "id": {
@@ -29,7 +37,7 @@
     "title": {
       "type": "string",
       "minLength": 3,
-      "description": "Title as expected. Correct it to the exact title on the downloaded document."
+      "description": "For the initial register: the title exactly as in the team's register. Corrections go in corrections, the document's own title in title_on_source."
     },
     "doc_type": {
       "enum": [
@@ -46,7 +54,10 @@
         "guide",
         "faq",
         "web_page",
-        "list"
+        "list",
+        "report",
+        "publication",
+        "portal"
       ]
     },
     "reference": {
@@ -94,7 +105,8 @@
         "file",
         "sha256",
         "retrieved_on",
-        "retrieved_by"
+        "retrieved_by",
+        "access_check"
       ],
       "properties": {
         "status": {
@@ -129,7 +141,7 @@
             "string",
             "null"
           ],
-          "description": "Path under knowledge/sources/files/."
+          "description": "Path under knowledge/sources/files/ of the archived copy (PDF, or the HTML of a web page as fetched)."
         },
         "sha256": {
           "type": [
@@ -150,6 +162,72 @@
         "url_checked_on": {
           "$ref": "common.schema.json#/$defs/nullable_date",
           "description": "When the URL was last confirmed on the official site."
+        },
+        "access_check": {
+          "description": "Result of fetching the URL (null: not fetched yet).",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "checked_on",
+                "result",
+                "http_status",
+                "final_url",
+                "content_type",
+                "bytes",
+                "declared_bytes"
+              ],
+              "properties": {
+                "checked_on": {
+                  "$ref": "common.schema.json#/$defs/date"
+                },
+                "result": {
+                  "enum": [
+                    "ok",
+                    "blocked_by_site",
+                    "no_response",
+                    "blocked_by_network",
+                    "human_check_required"
+                  ]
+                },
+                "http_status": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "final_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "content_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "declared_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Content-Length the server declared (null if it declared none). A stored file must match it."
+                }
+              }
+            }
+          ]
         }
       },
       "if": {
@@ -212,6 +290,225 @@
         "string",
         "null"
       ]
+    },
+    "format": {
+      "enum": [
+        "pdf",
+        "web_page",
+        null
+      ],
+      "description": "What the official URL serves; null until checked."
+    },
+    "edition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Edition or version exactly as printed on the document (e.g. \"Fourth Edition - February 2024\")."
+    },
+    "effective_period": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Financial year, assessment year, quarter or period the document applies to, only as stated on it."
+    },
+    "origin": {
+      "description": "Where the entry came from: a row of the team's source register, or null for one Claude proposed (pending team review).",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "register",
+            "row",
+            "title",
+            "period",
+            "notes"
+          ],
+          "properties": {
+            "register": {
+              "type": "string"
+            },
+            "row": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Row in the register; null for a file found from that row's page."
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "period": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "official",
+        "basis",
+        "currency",
+        "findings"
+      ],
+      "description": "Automated checks of the source itself. This is not human verification.",
+      "properties": {
+        "official": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Served by the issuing authority's own domain, or a body it established (null: not checked)."
+        },
+        "basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "currency": {
+          "enum": [
+            "current",
+            "possibly_superseded",
+            "outdated",
+            "unknown",
+            "not_checked"
+          ]
+        },
+        "findings": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verified_by",
+        "verified_on"
+      ],
+      "description": "Human verification of the source. Starts DRAFT; only a named team member sets VERIFIED.",
+      "properties": {
+        "status": {
+          "enum": [
+            "DRAFT",
+            "VERIFIED"
+          ]
+        },
+        "verified_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified_on": {
+          "$ref": "common.schema.json#/$defs/nullable_date"
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verified_by": {
+            "type": "string",
+            "minLength": 2,
+            "not": {
+              "pattern": "(?i)claude|\\bai\\b|gpt|llm|bot|automat"
+            }
+          },
+          "verified_on": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verified_by": {
+            "type": "null"
+          },
+          "verified_on": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "title_on_source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Title as shown on the fetched page or document (null until fetched)."
+    },
+    "corrections": {
+      "type": "array",
+      "description": "Differences found between the register and the source, with evidence. The register values are not overwritten.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "register_value",
+          "found_value",
+          "evidence"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "register_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "found_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review_status": {
+      "enum": [
+        "PENDING_REVIEW",
+        "APPROVED",
+        "REJECTED"
+      ],
+      "description": "Only for proposed sources (proposed_sources.json): whether the team has accepted the proposal into the register. PENDING_REVIEW sources are never collected for ingestion or retrieved."
     }
   }
 }

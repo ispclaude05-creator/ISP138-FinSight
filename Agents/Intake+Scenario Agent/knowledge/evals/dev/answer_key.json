@@ -1,0 +1,633 @@
+[
+  {
+    "id": "d01",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.inoperative_accounts"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Inoperative-accounts passage."
+  },
+  {
+    "id": "d02",
+    "kind": "multi",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Cover is per depositor per bank across deposit types."
+  },
+  {
+    "id": "d03",
+    "kind": "confusable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "insufficient",
+    "expected_behaviour_if_verified": "insufficient",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "NPA is not covered; deposit insurance alone does not answer a question about bank asset quality."
+  },
+  {
+    "id": "d04",
+    "kind": "confusable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "no_source",
+    "expected_behaviour_if_verified": "no_source",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No entry about NPAs; must not pull NPS."
+  },
+  {
+    "id": "d05",
+    "kind": "confusable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "PPF is a recorded gap; NPS entries alone cannot compare the two."
+  },
+  {
+    "id": "d06",
+    "kind": "related_irrelevant",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Emergency funds are a gap; RD/deposit entries are not about them."
+  },
+  {
+    "id": "d07",
+    "kind": "unavailable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No EPFO source."
+  },
+  {
+    "id": "d08",
+    "kind": "unavailable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Standard deduction not extracted."
+  },
+  {
+    "id": "d09",
+    "kind": "related_irrelevant",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "insufficient",
+    "expected_behaviour_if_verified": "insufficient",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No entry states whether Tier II qualifies; the 80CCD(1B) limit alone does not answer it."
+  },
+  {
+    "id": "d10",
+    "kind": "single",
+    "expected_entries": [
+      "deposit_insurance_protection.unauthorised_transactions"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Reporting passage (servable); the liability fact is blocked."
+  },
+  {
+    "id": "d11",
+    "kind": "single",
+    "expected_entries": [
+      "deposit_insurance_protection.screen_sharing_apps"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "BE(A)WARE passage, currency unknown."
+  },
+  {
+    "id": "d12",
+    "kind": "single",
+    "expected_entries": [
+      "tax.ay2026_27.deduction_80tta_limit"
+    ],
+    "expected_sources": [
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "80TTA fact, AY 2026-27, old regime."
+  },
+  {
+    "id": "d13",
+    "kind": "ambiguous",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "insufficient",
+    "expected_behaviour_if_verified": "insufficient",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No concept named: ask what limit."
+  },
+  {
+    "id": "d14",
+    "kind": "related_irrelevant",
+    "expected_entries": [
+      "deposit_insurance_protection.what_dicgc_does_not_cover"
+    ],
+    "expected_sources": [
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "DICGC does not cover mutual funds: stated."
+  },
+  {
+    "id": "d15",
+    "kind": "unavailable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Mutual funds are a gap."
+  },
+  {
+    "id": "d16",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.online_banking_safety"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME online banking dos and don'ts."
+  },
+  {
+    "id": "d17",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.inoperative_accounts"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Inoperative-accounts passage."
+  },
+  {
+    "id": "d18",
+    "kind": "multi",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "DICGC cover."
+  },
+  {
+    "id": "d19",
+    "kind": "confusable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "no_source",
+    "expected_behaviour_if_verified": "no_source",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "NPA not covered; must not pull NPS."
+  },
+  {
+    "id": "d20",
+    "kind": "single",
+    "expected_entries": [
+      "savings_schemes.nps_exit_types"
+    ],
+    "expected_sources": [
+      "pfrda-nps-exit-faq-2026-03"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "NPS exit material is blocked pending the exit regulations."
+  },
+  {
+    "id": "d21",
+    "kind": "unavailable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "PPF gap."
+  },
+  {
+    "id": "d22",
+    "kind": "unavailable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "EPF gap."
+  },
+  {
+    "id": "d23",
+    "kind": "related_irrelevant",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Emergency funds gap; the saving passage is not about them."
+  },
+  {
+    "id": "d24",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.account_safety_habits"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Account safety habits: never share OTP."
+  },
+  {
+    "id": "d25",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.upi_basics_and_safety"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "UPI passage."
+  },
+  {
+    "id": "d26",
+    "kind": "single",
+    "expected_entries": [
+      "loans_emi.credit_report_errors"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Credit report errors passage."
+  },
+  {
+    "id": "d27",
+    "kind": "single",
+    "expected_entries": [
+      "personal_finance.inflation_real_return"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Inflation passage."
+  },
+  {
+    "id": "d28",
+    "kind": "related_irrelevant",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Mutual funds gap; DICGC or risk passages are not about fund losses."
+  },
+  {
+    "id": "d29",
+    "kind": "single",
+    "expected_entries": [
+      "tax.ay2026_27.deduction_80c_80ccc_80ccd1_limit"
+    ],
+    "expected_sources": [
+      "itd-itr1-faq",
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "80C fact; Devanagari 'सी' after the number."
+  },
+  {
+    "id": "d30",
+    "kind": "single",
+    "expected_entries": [
+      "income_tax_salaried.default_new_regime"
+    ],
+    "expected_sources": [
+      "itd-itr1-faq",
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Default regime passage."
+  },
+  {
+    "id": "d31",
+    "kind": "single",
+    "expected_entries": [
+      "deposit_insurance_protection.rbi_complaints"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "RBI complaints passage."
+  },
+  {
+    "id": "d32",
+    "kind": "confusable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "insufficient",
+    "expected_behaviour_if_verified": "insufficient",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "NPA not covered."
+  },
+  {
+    "id": "d33",
+    "kind": "related_irrelevant",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Emergency funds gap."
+  },
+  {
+    "id": "d34",
+    "kind": "unavailable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "EPF gap."
+  },
+  {
+    "id": "d35",
+    "kind": "single",
+    "expected_entries": [
+      "savings_schemes.nps_exit_types"
+    ],
+    "expected_sources": [
+      "pfrda-nps-exit-faq-2026-03"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Blocked NPS exit material; Tier II passage is not about Tier I withdrawal."
+  },
+  {
+    "id": "d36",
+    "kind": "multi",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "DICGC cover."
+  },
+  {
+    "id": "d37",
+    "kind": "single",
+    "expected_entries": [
+      "loans_emi.improving_credit_score"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Credit score passage."
+  },
+  {
+    "id": "d38",
+    "kind": "single",
+    "expected_entries": [
+      "loans_emi.what_is_emi"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "BE(A)WARE glossary, currency unknown."
+  },
+  {
+    "id": "d39",
+    "kind": "unavailable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Mutual funds gap."
+  },
+  {
+    "id": "d40",
+    "kind": "single",
+    "expected_entries": [
+      "personal_finance.what_is_a_budget"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Budget passage."
+  },
+  {
+    "id": "d41",
+    "kind": "single",
+    "expected_entries": [
+      "deposit_insurance_protection.qr_code_scams"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "BE(A)WARE QR passage, currency unknown."
+  },
+  {
+    "id": "d42",
+    "kind": "multi",
+    "expected_entries": [
+      "income_tax_salaried.which_itr_salaried",
+      "tax.ay2026_27.itr1_total_income_limit"
+    ],
+    "expected_sources": [
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "ITR-1 passage and limit fact."
+  },
+  {
+    "id": "d43",
+    "kind": "unavailable",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Prepayment charges are a recorded loans gap."
+  },
+  {
+    "id": "d44",
+    "kind": "multi",
+    "expected_entries": [
+      "banking_kyc.inoperative_accounts",
+      "banking.inoperative_account_activation"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Passage servable; the activation fact stays blocked."
+  },
+  {
+    "id": "d45",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.nomination"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Nomination passage."
+  },
+  {
+    "id": "d46",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.fixed_deposits_premature_withdrawal"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FD passage: penalty applies (no amount stated)."
+  }
+]

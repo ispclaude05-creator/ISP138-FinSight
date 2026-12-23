@@ -22,10 +22,11 @@ def errors(schema, doc):
 
 FACT = {
     "id": "test.synthetic_limit", "category": "deposit_insurance_protection", "label": "Synthetic test limit",
-    "rule": "A synthetic rule used only by this test.", "value": 12345, "unit": "INR", "qualifier": None, "attributes": {},
+    "rule": "A synthetic rule used only by this test.", "value": 12345, "unit": "INR", "qualifier": None, "attributes": {}, "interpretation": None,
     "source": {"source_id": "test-source", "url": "https://example.gov.in/test.pdf", "authority": "DICGC", "title": "Test document",
                "publication_date": None, "page": "1", "section": "Para 1", "quote": "A synthetic quotation for tests."},
-    "applies": {"from": "2026-01-01", "to": None, "financial_years": [], "tax_regime": None, "conditions": None},
+    "applies": {"basis": "effective_date_stated", "from": "2026-01-01", "to": None, "financial_years": [], "assessment_years": [], "tax_regime": None, "conditions": None},
+    "corroborated_by": [], "scope": {"restricted_to": None, "not_for": []}, "cross_check": None,
     "retrieved_on": "2026-12-23", "review_by": "2027-12-23", "status": "DRAFT",
     "verification": {"prepared_by": "Claude (draft)", "prepared_on": "2026-12-23", "verified_by": None, "verified_on": None, "reviewer_notes": None},
     "supersedes": [], "superseded_by": None,
@@ -70,7 +71,10 @@ def test_every_fact_needs_a_quote_page_section_and_period():
     assert errors("fact.schema.json", with_(FACT, source__url="http://insecure.example"))
     no_period = with_(FACT, applies__from=None, applies__financial_years=[])
     assert errors("fact.schema.json", no_period)
-    assert errors("fact.schema.json", with_(no_period, applies__financial_years=["2025-26"])) == []
+    assert errors("fact.schema.json", with_(no_period, applies__basis="period_stated", applies__financial_years=["2025-26"])) == []
+    assert errors("fact.schema.json", with_(no_period, applies__basis="period_stated", applies__assessment_years=["2026-27"])) == []
+    assert errors("fact.schema.json", with_(no_period, applies__basis="stated_as_current_on_retrieval")) == []
+    assert errors("fact.schema.json", with_(FACT, applies__basis="stated_as_current_on_retrieval"))   # no invented start date
     assert errors("fact.schema.json", with_(FACT, applies__financial_years=["FY25"]))
 
 
@@ -80,33 +84,55 @@ def test_superseded_must_name_its_replacement():
 
 
 def test_passage_front_matter_follows_the_same_rules():
-    p = {k: FACT[k] for k in ("id", "category", "applies", "retrieved_on", "review_by", "status", "verification", "supersedes", "superseded_by")}
+    p = {k: FACT[k] for k in ("id", "category", "applies", "corroborated_by", "scope", "cross_check", "retrieved_on", "review_by", "status", "verification", "supersedes", "superseded_by")}
     p.update(title="What a synthetic test is", topics=["definition"], keywords=[], language="en", sources=[FACT["source"]], fact_ids=[])
     assert errors("passage.schema.json", p) == []
     assert errors("passage.schema.json", with_(p, sources=[]))
     assert errors("passage.schema.json", with_(p, status="VERIFIED", verification__verified_by="Claude", verification__verified_on="2026-12-30"))
 
 
-def test_the_source_registry_is_valid_and_nothing_is_claimed_obtained_or_confirmed():
+def test_the_source_registry_is_valid_and_nothing_is_verified():
+    import hashlib
+    from urllib.parse import urlparse
     sources = json.loads((KB / "sources.json").read_text())
     for s in sources:
         assert errors("source.schema.json", s) == [], s["id"]
         a = s["acquisition"]
-        # no file is stored yet; a URL is recorded only when it was read from the authority's own site, with the date
-        assert (a["status"], a["file"], a["sha256"], a["retrieved_on"]) == ("to_obtain", None, None, None), s["id"]
-        assert bool(a["url"]) == a["url_confirmed"] == bool(a["url_checked_on"]), s["id"]
-        if a["url"]:
-            assert a["url"].startswith(a["official_site"]) or a["url"].startswith("https://www.rbi.org.in/"), s["id"]
-        if s["publication_date"]:   # only dates read off the official page
+        assert s["verification"] == {"status": "DRAFT", "verified_by": None, "verified_on": None}, s["id"]   # humans verify, later
+        assert a["url_confirmed"] == bool(a["url_checked_on"]) and (a["url"] or not a["url_confirmed"]), s["id"]
+        if a["url"]:   # on the authority's own domain (NPS Trust was established by PFRDA)
+            host, site = urlparse(a["url"]).hostname, urlparse(a["official_site"]).hostname.removeprefix("www.")
+            assert host.endswith(site) or host == "npstrust.org.in", s["id"]
+        if s["publication_date"]:   # only dates read off an official page or document
             assert a["url_confirmed"], s["id"]
+        if a["status"] == "obtained":   # archived copy matches its recorded hash
+            f = KB / "sources" / "files" / a["file"]
+            assert hashlib.sha256(f.read_bytes()).hexdigest() == a["sha256"], s["id"]
+            assert a["access_check"]["result"] == "ok" and s["validation"]["official"] is True, s["id"]
+            assert f.stat().st_size == a["access_check"]["bytes"], s["id"]   # not a truncated download
+        else:
+            assert (a["file"], a["sha256"], a["retrieved_on"]) == (None, None, None), s["id"]
     assert len({s["id"] for s in sources}) == len(sources)
+    rows = sorted(s["origin"]["row"] for s in sources if s["origin"] and s["origin"]["row"])
+    assert rows == list(range(1, 24))   # every row of the team register is in the registry, once
+    stored = {p.name for p in (KB / "sources" / "files").iterdir() if p.name != ".gitkeep"}
+    assert stored == {s["acquisition"]["file"] for s in sources if s["acquisition"]["file"]}   # no stray or missing files
     cats = {c for s in sources for c in s["categories"]}
-    assert cats == set(SCHEMAS["common.schema.json"]["$defs"]["category"]["enum"])   # every V1 category has sources
-    assert {s["authority"] for s in sources} == set(SCHEMAS["common.schema.json"]["$defs"]["authority"]["enum"])   # all eight authorities, CBDT and the IT Department apart
+    assert cats == set(SCHEMAS["common.schema.json"]["$defs"]["category"]["enum"])
+
+
+def test_a_source_cannot_be_verified_by_an_ai():
+    s = copy.deepcopy(json.loads((KB / "sources.json").read_text())[0])
+    s["verification"] = {"status": "VERIFIED", "verified_by": "Claude", "verified_on": "2026-12-30"}
+    assert errors("source.schema.json", s)
+    s["verification"]["verified_by"] = "Priya Shah"
+    assert errors("source.schema.json", s) == []
+    s["verification"] = {"status": "DRAFT", "verified_by": "Priya Shah", "verified_on": None}
+    assert errors("source.schema.json", s)
 
 
 def test_an_obtained_source_must_record_where_and_when():
-    s = copy.deepcopy(json.loads((KB / "sources.json").read_text())[0])
+    s = copy.deepcopy(next(x for x in json.loads((KB / "sources.json").read_text()) if x["acquisition"]["status"] == "to_obtain"))
     s["acquisition"].update(status="obtained", url=None, url_confirmed=False, url_checked_on=None)
     assert errors("source.schema.json", s)
     s["acquisition"].update(url="https://www.rbi.org.in/x.pdf", url_confirmed=True, url_checked_on="2026-12-30", file="rbi-cb-kyc-2025.pdf",
@@ -121,4 +147,35 @@ def test_an_obtained_source_must_record_where_and_when():
 def test_acquisition_manifest_is_up_to_date():
     sys.path.insert(0, str(KB / "tools"))
     import manifest
-    assert (KB / "ACQUISITION.md").read_text() == manifest.render(json.loads((KB / "sources.json").read_text()))
+    assert (KB / "ACQUISITION.md").read_text() == manifest.render(*(json.loads((KB / f).read_text()) for f in ("sources.json", "proposed_sources.json")))
+
+
+def test_proposed_sources_are_pending_review_and_never_collected():
+    sources = {s["id"] for s in json.loads((KB / "sources.json").read_text())}
+    for s in json.loads((KB / "proposed_sources.json").read_text()):
+        assert errors("source.schema.json", s) == [], s["id"]
+        assert s["review_status"] == "PENDING_REVIEW" and s["origin"] is None and s["id"] not in sources
+        assert s["acquisition"]["status"] == "to_obtain" and s["acquisition"]["file"] is None
+        assert s["verification"]["status"] == "DRAFT"
+
+
+def test_register_titles_are_kept_and_corrections_recorded_separately():
+    sources = json.loads((KB / "sources.json").read_text())
+    for s in sources:
+        if s["origin"]["row"]:
+            assert s["title"] == s["origin"]["title"], s["id"]   # the team's title, unchanged
+    nsfe = next(s for s in sources if s["origin"]["row"] == 5)
+    assert nsfe["title"] == "Financial Literacy / FEPA report" and nsfe["validation"]["currency"] == "outdated"
+    assert {c["field"] for c in nsfe["corrections"]} == {"title", "currency"}
+    beaware = next(s for s in sources if s["origin"]["row"] == 2)
+    assert beaware["publication_date"] is None and beaware["edition"] is None and beaware["validation"]["currency"] == "unknown"
+
+
+def test_every_stored_fact_and_passage_matches_its_schema():
+    for p in (KB / "facts").glob("*.json"):
+        for f in json.loads(p.read_text()):
+            assert errors("fact.schema.json", f) == [], f["id"]
+    for p in (KB / "passages").glob("*/*.md"):
+        _, head, body = p.read_text().split("---\n", 2)
+        assert errors("passage.schema.json", json.loads(head)) == [], p.name
+        assert body.strip()

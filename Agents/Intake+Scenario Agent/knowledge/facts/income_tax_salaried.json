@@ -1,0 +1,500 @@
+[
+  {
+    "id": "tax.ay2026_27.deduction_80c_80ccc_80ccd1_limit",
+    "category": "income_tax_salaried",
+    "label": "Combined deduction limit, Sections 80C, 80CCC and 80CCD(1)",
+    "rule": "Deductions under Sections 80C, 80CCC and 80CCD(1) together are limited to ₹ 1,50,000.",
+    "value": 150000,
+    "unit": "INR",
+    "qualifier": "combined, Sections 80C + 80CCC + 80CCD(1)",
+    "attributes": {},
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "B. Old Tax Regime > 2. Chapter VIA > Section 80C, 80CCC, 80CCD (1)",
+      "quote": "Section 80C, 80CCC, 80CCD (1) Deduction towards payments made to 80C Life Insurance Premium Provident Fund Subscription to certain equity shares Tuition Fees National Savings Certificate Housing Loan Principal Other various items Combined deduction limit of ₹ 1,50,000"
+    },
+    "interpretation": "Regime: the row sits under the page's heading 'B. Tax deductions available to a taxpayer opting for the Old Tax Regime' (quoted as a second reference); section A, for the new regime, does not list it. The quote itself does not name the regime.",
+    "corroborated_by": [
+      {
+        "source_id": "itd-salaried-ay2026-27",
+        "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+        "authority": "Income Tax Department",
+        "title": "Salaried Individuals for AY 2026-27",
+        "publication_date": null,
+        "page": null,
+        "section": "Section heading B (old regime)",
+        "quote": "B.Tax deductions available to a taxpayer opting for the Old Tax Regime"
+      },
+      {
+        "source_id": "itd-itr1-faq",
+        "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ",
+        "authority": "Income Tax Department",
+        "title": "File ITR-1 (Sahaj) Online - FAQs",
+        "publication_date": null,
+        "page": null,
+        "section": "FAQ 10: deductions in ITR-1",
+        "quote": "By default, it will be selected as ‘No’ and all deductions under old regime will be disabled in return."
+      }
+    ],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "old",
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.deduction_80ccd1b_limit",
+    "category": "income_tax_salaried",
+    "label": "Deduction limit, Section 80CCD(1B)",
+    "rule": "The deduction under Section 80CCD(1B) for payments to the Pension Scheme of Central Government, excluding what is claimed under 80CCD(1), is limited to ₹ 50,000.",
+    "value": 50000,
+    "unit": "INR",
+    "qualifier": "over and above 80CCD(1)",
+    "attributes": {},
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "B. Old Tax Regime > 2. Chapter VIA > Section 80CCD(1B)",
+      "quote": "Section 80CCD(1B) Deduction towards payments made to Pension Scheme of Central Government, excluding deduction claimed under 80CCD (1) Deduction limit of ₹ 50,000"
+    },
+    "interpretation": "Regime: the row sits under the page's heading 'B. Tax deductions available to a taxpayer opting for the Old Tax Regime' (quoted as a second reference); section A, for the new regime, does not list it. The quote itself does not name the regime.",
+    "corroborated_by": [
+      {
+        "source_id": "itd-salaried-ay2026-27",
+        "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+        "authority": "Income Tax Department",
+        "title": "Salaried Individuals for AY 2026-27",
+        "publication_date": null,
+        "page": null,
+        "section": "Section heading B (old regime)",
+        "quote": "B.Tax deductions available to a taxpayer opting for the Old Tax Regime"
+      },
+      {
+        "source_id": "itd-itr1-faq",
+        "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ITR1-FAQ",
+        "authority": "Income Tax Department",
+        "title": "File ITR-1 (Sahaj) Online - FAQs",
+        "publication_date": null,
+        "page": null,
+        "section": "FAQ 10: deductions in ITR-1",
+        "quote": "By default, it will be selected as ‘No’ and all deductions under old regime will be disabled in return."
+      }
+    ],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "old",
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.deduction_80d_self_family",
+    "category": "income_tax_salaried",
+    "label": "Deduction limit, Section 80D (self, spouse, dependent children)",
+    "rule": "The deduction under Section 80D for health insurance premium and preventive health check-up for self, spouse or dependent children is ₹ 25,000 (₹ 50,000 if any person is a senior citizen), with ₹ 5,000 for preventive health check-up included in that limit.",
+    "value": 25000,
+    "unit": "INR",
+    "qualifier": "self, spouse or dependent children",
+    "attributes": {
+      "if_any_person_senior_citizen": 50000,
+      "preventive_checkup_within_limit": 5000
+    },
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "B. Old Tax Regime > 2. Chapter VIA > Section 80D",
+      "quote": "Section 80D Deduction towards payments made to Health Insurance Premium & Preventive Health check up For Self / Spouse or Dependent Children ₹ 25,000 (₹ 50,000 if any person is a Senior Citizen) ₹ 5,000 for preventive health checkup, included in above limit"
+    },
+    "interpretation": "Regime: the row sits under the page's heading 'B. Tax deductions available to a taxpayer opting for the Old Tax Regime' (quoted as a second reference); section A, for the new regime, does not list it. The quote itself does not name the regime.",
+    "corroborated_by": [
+      {
+        "source_id": "itd-salaried-ay2026-27",
+        "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+        "authority": "Income Tax Department",
+        "title": "Salaried Individuals for AY 2026-27",
+        "publication_date": null,
+        "page": null,
+        "section": "Section heading B (old regime)",
+        "quote": "B.Tax deductions available to a taxpayer opting for the Old Tax Regime"
+      }
+    ],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "old",
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.deduction_80tta_limit",
+    "category": "income_tax_salaried",
+    "label": "Deduction limit, Section 80TTA (savings account interest)",
+    "rule": "The deduction under Section 80TTA on interest received on savings bank accounts by non-senior citizens is limited to ₹ 10,000.",
+    "value": 10000,
+    "unit": "INR",
+    "qualifier": "non-senior citizens; savings bank interest",
+    "attributes": {},
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "B. Old Tax Regime > 2. Chapter VIA > Section 80TTA",
+      "quote": "Section 80TTA Deduction on interest received on saving bank accounts by Non-Senior Citizens Deduction limit of ₹ 10,000/-"
+    },
+    "interpretation": "Regime: the row sits under the page's heading 'B. Tax deductions available to a taxpayer opting for the Old Tax Regime' (quoted as a second reference); section A, for the new regime, does not list it. The quote itself does not name the regime.",
+    "corroborated_by": [
+      {
+        "source_id": "itd-salaried-ay2026-27",
+        "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+        "authority": "Income Tax Department",
+        "title": "Salaried Individuals for AY 2026-27",
+        "publication_date": null,
+        "page": null,
+        "section": "Section heading B (old regime)",
+        "quote": "B.Tax deductions available to a taxpayer opting for the Old Tax Regime"
+      }
+    ],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "old",
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.rebate_87a_new_regime",
+    "category": "income_tax_salaried",
+    "label": "Rebate under Section 87A, new tax regime",
+    "rule": "A resident individual under the new tax regime gets a rebate of up to ₹ 60,000 if taxable income does not exceed ₹ 12,00,000.",
+    "value": 60000,
+    "unit": "INR",
+    "qualifier": "maximum rebate; resident individuals",
+    "attributes": {
+      "taxable_income_not_exceeding": 1200000
+    },
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "Applicable Rebate u/s 87A of Income Tax Act, 1961",
+      "quote": "Resident Individuals are also eligible for a Rebate of up to 100% of income tax subject to a maximum limit depending on tax regimes as under: Tax Regime Rebate Limit Rebate condition New Tax Regime ₹ 60,000 Taxable income shall not exceed 12,00,000"
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "new",
+      "conditions": "resident individuals"
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.rebate_87a_old_regime",
+    "category": "income_tax_salaried",
+    "label": "Rebate under Section 87A, old tax regime",
+    "rule": "A resident individual under the old tax regime gets a rebate of up to ₹ 12,500 if taxable income does not exceed ₹ 5,00,000.",
+    "value": 12500,
+    "unit": "INR",
+    "qualifier": "maximum rebate; resident individuals",
+    "attributes": {
+      "taxable_income_not_exceeding": 500000
+    },
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "Applicable Rebate u/s 87A of Income Tax Act, 1961",
+      "quote": "Old Tax Regime ₹ 12,500 Taxable income shall not exceed 5,00,000"
+    },
+    "interpretation": "Residency condition taken from the sentence introducing the 87A table ('Resident Individuals are also eligible...'), quoted in the new-regime fact.",
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "old",
+      "conditions": "resident individuals"
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.health_education_cess",
+    "category": "income_tax_salaried",
+    "label": "Health and Education cess",
+    "rule": "Health and Education cess at 4% is paid on income tax plus surcharge (if any), in both regimes.",
+    "value": 4,
+    "unit": "percent",
+    "qualifier": "of income tax plus surcharge",
+    "attributes": {},
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "Note below the 87A table",
+      "quote": "Note : Health & Education cess @ 4% to be paid on the amount of income tax plus Surcharge (if any) in both the regimes."
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": "both",
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "tax.ay2026_27.itr1_total_income_limit",
+    "category": "income_tax_salaried",
+    "label": "ITR-1 (Sahaj) total income limit",
+    "rule": "ITR-1 applies to a resident (other than not ordinarily resident) individual with total income up to ₹ 50 lakh from salary or pension, one house property, other sources and limited agricultural income and Section 112A gains.",
+    "value": 5000000,
+    "unit": "INR",
+    "qualifier": "total income; resident individuals (not NOR)",
+    "attributes": {
+      "agricultural_income_up_to": 5000,
+      "ltcg_112a_up_to": 125000
+    },
+    "source": {
+      "source_id": "itd-salaried-ay2026-27",
+      "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+      "authority": "Income Tax Department",
+      "title": "Salaried Individuals for AY 2026-27",
+      "publication_date": null,
+      "page": null,
+      "section": "Which ITR to file: ITR-1 (SAHAJ)",
+      "quote": "ITR-1 (SAHAJ) – Applicable only for Individual This return is applicable for a Resident (other than Not Ordinarily Resident) Individual having Total Income from any of the following sources up to ₹ 50 lakh Salary / Pension One House Property Other sources (Interest, Family Pension, Dividend etc.) Agricultural Income up to ₹ 5,000 Capital Gain income u/s 112 A (Income Tax Act,1961) up to ₹ 1,25,000"
+    },
+    "interpretation": "₹ 50 lakh written as 5000000.",
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": "AY 2026-27 under the Income Tax Act, 1961",
+      "not_for": [
+        "Income-tax Act, 2025",
+        "Tax Year 2026-27"
+      ]
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "period_stated",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [
+        "2026-27"
+      ],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-04-01",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  }
+]

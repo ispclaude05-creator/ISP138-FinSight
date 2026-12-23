@@ -17,11 +17,32 @@
     "section": "<section, paragraph or clause>",
     "quote": "<exact text copied from the document that states the value>"
   },
-  "applies": {"from": "<YYYY-MM-DD or null>", "to": "<YYYY-MM-DD or null>", "financial_years": ["<YYYY-YY>"], "tax_regime": null, "conditions": "<who it applies to, or null>"},
+  "applies": {
+    "basis": "<effective_date_stated | period_stated | stated_as_current_on_retrieval>",
+    "from": "<YYYY-MM-DD as stated, or null>",
+    "to": null,
+    "financial_years": [],
+    "assessment_years": [],
+    "tax_regime": null,
+    "conditions": "<who it applies to, or null>"
+  },
   "retrieved_on": "<YYYY-MM-DD the source file was downloaded>",
   "review_by": "<YYYY-MM-DD: next quarter for quarterly rates; next 1 April for tax; otherwise one year>",
   "status": "DRAFT",
-  "verification": {"prepared_by": "<name, or Claude (draft)>", "prepared_on": "<YYYY-MM-DD>", "verified_by": null, "verified_on": null, "reviewer_notes": null},
+  "verification": {
+    "prepared_by": "<name, or Claude (draft)>",
+    "prepared_on": "<YYYY-MM-DD>",
+    "verified_by": null,
+    "verified_on": null,
+    "reviewer_notes": null
+  },
   "supersedes": [],
-  "superseded_by": null
+  "superseded_by": null,
+  "corroborated_by": [],
+  "scope": {
+    "restricted_to": null,
+    "not_for": []
+  },
+  "cross_check": null,
+  "interpretation": null
 }

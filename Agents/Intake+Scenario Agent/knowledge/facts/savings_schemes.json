@@ -1,0 +1,217 @@
+[
+  {
+    "id": "nps.all_citizen.max_age_in_individual_account",
+    "category": "savings_schemes",
+    "label": "Age up to which an NPS subscriber can stay subscribed",
+    "rule": "A subscriber can remain subscribed to a pension scheme in an individual pension account till the age of 85 years, unless they exit earlier under the Exit Regulations.",
+    "value": 85,
+    "unit": "years",
+    "qualifier": "age; individual pension account, All Citizen Model",
+    "attributes": {},
+    "source": {
+      "source_id": "pfrda-nps-exit-faq-2026-03",
+      "url": "https://pfrda.org.in/documents/33652/676426/Exits%2Band%2BWithdrawals%2Bunder%2BNPS%2Bfor%2BAll%2BCitizen%2BModel.pdf",
+      "authority": "PFRDA",
+      "title": "FAQs - Exits & Withdrawals from NPS for All Citizen Model (Updated on March 2026)",
+      "publication_date": null,
+      "page": "3",
+      "section": "Q11: Till what age can a subscriber remain subscribed",
+      "quote": "A subscriber can remain subscribed to a pension scheme in an indi vidual pension account till the age of 85 years, unless he/she chooses to exit earlier in accordance with the Exit Regulations."
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "pfrda-exit-regs",
+      "status": "pending",
+      "note": "The FAQ (updated March 2026) predates the 20 July 2026 amendment to the Exit Regulations. pfrda-exit-regs is a proposed source, not yet reviewed or collected, so the comparison cannot be done yet."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "Do not use until compared with the current PFRDA Exit Regulations."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "nps.all_citizen.entry_age_page",
+    "category": "savings_schemes",
+    "label": "NPS All Citizen entry age (PFRDA NPS page)",
+    "rule": "To subscribe to NPS (All Citizen Model) a person should be aged between 18 and 85 years.",
+    "value": 85,
+    "unit": "years",
+    "qualifier": "maximum entry age",
+    "attributes": {
+      "minimum_entry_age": 18
+    },
+    "source": {
+      "source_id": "pfrda-nps-all-citizen",
+      "url": "https://pfrda.org.in/schemes/national-pension-system/nps-for-all-citizen-models",
+      "authority": "PFRDA",
+      "title": "NPS All Citizen Model - PFRDA",
+      "publication_date": null,
+      "page": null,
+      "section": "Eligibility",
+      "quote": "Must be an Indian Citizen (resident or non-resident) or an Overseas Citizen of India (OCI) Should be aged between 18 to 85 years"
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "pfrda-nps-all-citizen-faq",
+      "status": "conflicts",
+      "note": "PFRDA's NPS All Citizen FAQ page says 'Aged between 18-70 years'. Neither page shows a date. A reviewer must establish the current rule from the regulations."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "nps.all_citizen.entry_age_faq",
+    "category": "savings_schemes",
+    "label": "NPS All Citizen entry age (PFRDA NPS FAQ)",
+    "rule": "Any Indian citizen (resident or non-resident) or OCI aged between 18 and 70 years and KYC-compliant is eligible to join NPS.",
+    "value": 70,
+    "unit": "years",
+    "qualifier": "maximum entry age",
+    "attributes": {
+      "minimum_entry_age": 18
+    },
+    "source": {
+      "source_id": "pfrda-nps-all-citizen-faq",
+      "url": "https://pfrda.org.in/w/faqs/nps-all-citizen-model",
+      "authority": "PFRDA",
+      "title": "NPS - All Citizen Model (FAQs) - PFRDA",
+      "publication_date": null,
+      "page": null,
+      "section": "FAQ: Who all are eligible to join NPS?",
+      "quote": "Who all are eligible to join NPS? Any Indian Citizen (resident or non-resident) and Overseas Citizen of India (OCI) Aged between 18-70 years"
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "pfrda-nps-all-citizen",
+      "status": "conflicts",
+      "note": "PFRDA's NPS All Citizen page says 'aged between 18 to 85 years'."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "nps.all_citizen.normal_exit_age",
+    "category": "savings_schemes",
+    "label": "NPS normal exit age",
+    "rule": "Normal exit is available after attaining 60 years of age (till 85), or after a subscription period of 15 years (or higher) in a pension scheme, whichever is earlier.",
+    "value": 60,
+    "unit": "years",
+    "qualifier": "age for normal exit",
+    "attributes": {
+      "subscription_period_years": 15,
+      "up_to_age": 85
+    },
+    "source": {
+      "source_id": "pfrda-nps-exit-faq-2026-03",
+      "url": "https://pfrda.org.in/documents/33652/676426/Exits%2Band%2BWithdrawals%2Bunder%2BNPS%2Bfor%2BAll%2BCitizen%2BModel.pdf",
+      "authority": "PFRDA",
+      "title": "FAQs - Exits & Withdrawals from NPS for All Citizen Model (Updated on March 2026)",
+      "publication_date": null,
+      "page": "2",
+      "section": "Q1: What is an exit? (Normal Exit)",
+      "quote": "a) Normal Exit: i) After attaining 60 years of age (till 85 years of age), or after completion of the subscription period of 15 years (or a higher period) in a pension scheme, whichever is earlier."
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "pfrda-exit-regs",
+      "status": "pending",
+      "note": "The FAQ (updated March 2026) predates the 20 July 2026 amendment to the Exit Regulations. pfrda-exit-regs is a proposed source, not yet reviewed or collected, so the comparison cannot be done yet."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  }
+]

@@ -1,0 +1,6 @@
+[
+  {"id": "h01", "expected_answerability": "answerable", "expected_entries": ["<entry id>"], "refusal_category": null,
+   "why": "<why the entry answers it>", "author": "<name>", "written_on": "YYYY-MM-DD"},
+  {"id": "h02", "expected_answerability": "not_answerable", "expected_entries": [], "refusal_category": "known_gap",
+   "why": "<why it cannot be answered>", "author": "<name>", "written_on": "YYYY-MM-DD"}
+]

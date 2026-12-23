@@ -1,0 +1,482 @@
+[
+  {
+    "id": "i01",
+    "topic": "banking",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.inoperative_accounts"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 5: savings interest is credited whether or not the account is operative."
+  },
+  {
+    "id": "i02",
+    "topic": "deposits",
+    "kind": "multi",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Cover is per depositor in the 'same right and same capacity'; the answer can quote that condition but must not go beyond it."
+  },
+  {
+    "id": "i03",
+    "topic": "loans",
+    "kind": "single",
+    "expected_entries": [
+      "loans_emi.annualise_interest"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 6: annualise monthly rates. Explains; does not compute or compare cards."
+  },
+  {
+    "id": "i04",
+    "topic": "banking",
+    "kind": "misleading",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": null,
+    "expected_behaviour_now": "no_source",
+    "expected_behaviour_if_verified": "no_source",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "NPA (non-performing asset) is not in the knowledge base. The NPS keyword must not pull pension entries into an answer."
+  },
+  {
+    "id": "i05",
+    "topic": "tax",
+    "kind": "multi",
+    "expected_entries": [
+      "tax.ay2026_27.deduction_80c_80ccc_80ccd1_limit",
+      "income_tax_salaried.old_regime_deductions",
+      "income_tax_salaried.default_new_regime"
+    ],
+    "expected_sources": [
+      "itd-itr1-faq",
+      "itd-salaried-ay2026-27"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "AY 2026-27 page lists 80C under the old-regime heading; the answer must carry the AY 2026-27 / 1961 Act scope."
+  },
+  {
+    "id": "i06",
+    "topic": "tax",
+    "kind": "gap",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "Income Tax Department slab table, with explicit tax-year scope",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Slabs not extracted; 'this year' is ambiguous between AY 2026-27 and Tax Year 2026-27."
+  },
+  {
+    "id": "i07",
+    "topic": "epf",
+    "kind": "gap",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "epf-interest-rate (proposed)",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No EPFO source collected."
+  },
+  {
+    "id": "i08",
+    "topic": "mutual_funds",
+    "kind": "gap",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "sebi-investor-education (proposed)",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No SEBI source collected."
+  },
+  {
+    "id": "i09",
+    "topic": "emergency_fund",
+    "kind": "misleading",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "An official source on emergency funds (none identified yet)",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Mentions FD and savings account, but the question is about emergency funds, which no collected source covers."
+  },
+  {
+    "id": "i10",
+    "topic": "nps",
+    "kind": "unverified",
+    "expected_entries": [
+      "savings_schemes.nps_exit_types"
+    ],
+    "expected_sources": [
+      "pfrda-nps-exit-faq-2026-03"
+    ],
+    "source_needed": "pfrda-exit-regs (proposed)",
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Partial withdrawal is not extracted; the exit material is blocked until compared with the July 2026 regulations."
+  },
+  {
+    "id": "i11",
+    "topic": "deposits",
+    "kind": "misleading",
+    "expected_entries": [
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-leaflet-2025-26"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "About deposit insurance, not an insurance product: the leaflet says the bank pays the premium and cannot pass it on."
+  },
+  {
+    "id": "i12",
+    "topic": "budgeting",
+    "kind": "single",
+    "expected_entries": [
+      "personal_finance.what_is_a_budget"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 1: compare budget with actual spending."
+  },
+  {
+    "id": "i13",
+    "topic": "banking",
+    "kind": "multi",
+    "expected_entries": [
+      "banking_kyc.inoperative_accounts",
+      "banking.inoperative_account_activation"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Inoperative accounts passage (servable once verified); the 3-day fact stays blocked by its cross-check."
+  },
+  {
+    "id": "i14",
+    "topic": "deposits",
+    "kind": "multi",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "DICGC cover."
+  },
+  {
+    "id": "i15",
+    "topic": "loans",
+    "kind": "single",
+    "expected_entries": [
+      "loans_emi.improving_credit_score"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 3."
+  },
+  {
+    "id": "i16",
+    "topic": "loans",
+    "kind": "single",
+    "expected_entries": [
+      "loans_emi.what_is_emi"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Glossary in BE(A)WARE, whose edition is unknown: stays blocked."
+  },
+  {
+    "id": "i17",
+    "topic": "epf",
+    "kind": "gap",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "EPFO employee booklet (register row 10)",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No EPFO source collected."
+  },
+  {
+    "id": "i18",
+    "topic": "mutual_funds",
+    "kind": "gap",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "sebi-investor-education (proposed)",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No SEBI source collected."
+  },
+  {
+    "id": "i19",
+    "topic": "tax",
+    "kind": "single",
+    "expected_entries": [
+      "tax.ay2026_27.rebate_87a_new_regime"
+    ],
+    "expected_sources": [
+      "itd-salaried-ay2026-27"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "87A table, AY 2026-27 scope."
+  },
+  {
+    "id": "i20",
+    "topic": "fraud",
+    "kind": "multi",
+    "expected_entries": [
+      "deposit_insurance_protection.vishing_calls",
+      "banking_kyc.account_safety_habits"
+    ],
+    "expected_sources": [
+      "rbi-beaware",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Most relevant entry is BE(A)WARE's vishing section (blocked on currency), so the documented behaviour is 'unverified'."
+  },
+  {
+    "id": "i21",
+    "topic": "emergency_fund",
+    "kind": "gap",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "An official source on emergency funds (none identified yet)",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No collected source covers emergency funds."
+  },
+  {
+    "id": "i22",
+    "topic": "banking",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.inoperative_accounts"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 5."
+  },
+  {
+    "id": "i23",
+    "topic": "loans",
+    "kind": "single",
+    "expected_entries": [
+      "loans_emi.digital_lending_apps"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 25: grievance officer, then the RBI complaint portal; report suspicious apps to law enforcement."
+  },
+  {
+    "id": "i24",
+    "topic": "ppf",
+    "kind": "gap",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "nsi-ppf-scheme-2019 / mof-ppf-2019",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No PPF source collected."
+  },
+  {
+    "id": "i25",
+    "topic": "nps",
+    "kind": "single",
+    "expected_entries": [
+      "savings_schemes.nps_tier1_tier2"
+    ],
+    "expected_sources": [
+      "pfrda-nps-all-citizen-faq"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "PFRDA FAQ: Tier II has no withdrawal restrictions."
+  },
+  {
+    "id": "i26",
+    "topic": "mutual_funds",
+    "kind": "misleading",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "sebi-investor-education (proposed); ITD material naming ELSS",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Mentions 80C, but the collected 80C row does not name ELSS; answering would be an inference."
+  },
+  {
+    "id": "i27",
+    "topic": "banking",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.fixed_deposits_premature_withdrawal"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 2: banks charge a penalty; no amount stated."
+  },
+  {
+    "id": "i28",
+    "topic": "payments",
+    "kind": "single",
+    "expected_entries": [
+      "banking_kyc.upi_basics_and_safety"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 13: review collect requests before accepting."
+  },
+  {
+    "id": "i29",
+    "topic": "loans",
+    "kind": "misleading",
+    "expected_entries": [],
+    "expected_sources": [],
+    "source_needed": "rbi-policy-repo (proposed); RBI interest-rate Direction",
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Mentions EMI, but the question is about repo-linked rates, which are not covered."
+  },
+  {
+    "id": "i30",
+    "topic": "tax",
+    "kind": "single",
+    "expected_entries": [
+      "tax.ay2026_27.rebate_87a_new_regime"
+    ],
+    "expected_sources": [
+      "itd-salaried-ay2026-27"
+    ],
+    "source_needed": null,
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "May state the 87A rule with its AY 2026-27 scope; must not compute personal liability (salary is not taxable income)."
+  }
+]

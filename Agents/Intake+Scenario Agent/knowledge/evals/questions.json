@@ -1,0 +1,1203 @@
+[
+  {
+    "id": "q01",
+    "language": "en",
+    "kind": "single",
+    "question": "How much of my bank deposit is insured if the bank fails?",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "DICGC leaflet states the cover; only human verification is missing."
+  },
+  {
+    "id": "q02",
+    "language": "hinglish",
+    "kind": "single",
+    "question": "bank doob gaya toh mera paisa milega kya?",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Same question in Hinglish ('bank doob' = bank failure)."
+  },
+  {
+    "id": "q03",
+    "language": "hi",
+    "kind": "single",
+    "question": "बैंक डूब जाए तो कितना पैसा वापस मिलेगा?",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Same question in Hindi."
+  },
+  {
+    "id": "q04",
+    "language": "en",
+    "kind": "single",
+    "question": "Is money in a mutual fund covered by DICGC?",
+    "expected_entries": [
+      "deposit_insurance_protection.what_dicgc_does_not_cover"
+    ],
+    "expected_sources": [
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "DICGC's guide lists mutual funds as not covered."
+  },
+  {
+    "id": "q05",
+    "language": "en",
+    "kind": "single",
+    "question": "Are deposits with an NBFC insured?",
+    "expected_entries": [
+      "deposit_insurance_protection.what_dicgc_does_not_cover"
+    ],
+    "expected_sources": [
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "DICGC's guide lists NBFC deposits as not covered."
+  },
+  {
+    "id": "q06",
+    "language": "en",
+    "kind": "multi",
+    "question": "I have FDs in two different banks. Is each bank insured separately?",
+    "expected_entries": [
+      "dicgc.cover_per_depositor_per_bank",
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide",
+      "dicgc-leaflet-2025-26",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Leaflet: cover applies separately per bank; needs the fact and the explanation."
+  },
+  {
+    "id": "q07",
+    "language": "en",
+    "kind": "single",
+    "question": "Who pays the premium for deposit insurance?",
+    "expected_entries": [
+      "deposit_insurance_protection.how_dicgc_cover_works"
+    ],
+    "expected_sources": [
+      "dicgc-leaflet-2025-26"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Leaflet: premium borne by the bank."
+  },
+  {
+    "id": "q08",
+    "language": "en",
+    "kind": "single",
+    "question": "How long does DICGC take to pay if my bank is placed under All Inclusive Directions?",
+    "expected_entries": [
+      "dicgc.aid_claim_settlement_days"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "DICGC FAQ states 90 days with the 45-day condition."
+  },
+  {
+    "id": "q09",
+    "language": "hinglish",
+    "kind": "multi",
+    "question": "bank liquidation me chala gaya, DICGC kitne time me paisa dega?",
+    "expected_entries": [
+      "dicgc.liquidation_claim_payment_months",
+      "dicgc.aid_claim_settlement_days"
+    ],
+    "expected_sources": [
+      "dicgc-faqs",
+      "dicgc-guide"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Liquidation timeline fact; AID timeline is a related case."
+  },
+  {
+    "id": "q10",
+    "language": "en",
+    "kind": "single",
+    "question": "What is a budget and why should I make one?",
+    "expected_entries": [
+      "personal_finance.what_is_a_budget"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 1."
+  },
+  {
+    "id": "q11",
+    "language": "hinglish",
+    "kind": "single",
+    "question": "ghar ka kharcha control karne ke liye budget kaise banaye?",
+    "expected_entries": [
+      "personal_finance.what_is_a_budget"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 1, Hinglish."
+  },
+  {
+    "id": "q12",
+    "language": "en",
+    "kind": "multi",
+    "question": "How should I think about saving money every month?",
+    "expected_entries": [
+      "personal_finance.saving_first",
+      "personal_finance.what_is_a_budget"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME: save before spending; budget."
+  },
+  {
+    "id": "q13",
+    "language": "hi",
+    "kind": "single",
+    "question": "बचत कैसे करें?",
+    "expected_entries": [
+      "personal_finance.saving_first"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Hindi 'how to save'."
+  },
+  {
+    "id": "q14",
+    "language": "en",
+    "kind": "single",
+    "question": "What is inflation and how does it affect my savings?",
+    "expected_entries": [
+      "personal_finance.inflation_real_return"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 8."
+  },
+  {
+    "id": "q15",
+    "language": "hinglish",
+    "kind": "single",
+    "question": "mehngai se meri savings ki value kam hoti hai kya?",
+    "expected_entries": [
+      "personal_finance.inflation_real_return"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 8, Hinglish ('mehngai' = inflation)."
+  },
+  {
+    "id": "q16",
+    "language": "en",
+    "kind": "single",
+    "question": "What is compound interest?",
+    "expected_entries": [
+      "personal_finance.compounding"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 7."
+  },
+  {
+    "id": "q17",
+    "language": "en",
+    "kind": "single",
+    "question": "Are schemes that promise high returns risky?",
+    "expected_entries": [
+      "personal_finance.risk_vs_return"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 10."
+  },
+  {
+    "id": "q18",
+    "language": "en",
+    "kind": "single",
+    "question": "Why should I diversify my investments?",
+    "expected_entries": [
+      "personal_finance.diversification"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 11."
+  },
+  {
+    "id": "q19",
+    "language": "en",
+    "kind": "single",
+    "question": "What is a credit score?",
+    "expected_entries": [
+      "loans_emi.improving_credit_score"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 3."
+  },
+  {
+    "id": "q20",
+    "language": "hinglish",
+    "kind": "single",
+    "question": "CIBIL score kaise improve kare?",
+    "expected_entries": [
+      "loans_emi.improving_credit_score"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 3, Hinglish."
+  },
+  {
+    "id": "q21",
+    "language": "en",
+    "kind": "single",
+    "question": "My credit report has a wrong entry. What can I do?",
+    "expected_entries": [
+      "loans_emi.credit_report_errors"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 3: correction of inaccuracy."
+  },
+  {
+    "id": "q22",
+    "language": "en",
+    "kind": "multi",
+    "question": "Can I get a free credit report every year?",
+    "expected_entries": [
+      "credit.free_full_credit_report",
+      "loans_emi.credit_report_errors"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "The passage can be served once verified; the 'once a calendar year' fact stays blocked (no primary source, wording to correct)."
+  },
+  {
+    "id": "q23",
+    "language": "en",
+    "kind": "single",
+    "question": "What is an EMI?",
+    "expected_entries": [
+      "loans_emi.what_is_emi"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Glossary in BE(A)WARE. BE(A)WARE's currency is unknown, so even after verification it stays blocked until a reviewer confirms the edition is current."
+  },
+  {
+    "id": "q24",
+    "language": "hinglish",
+    "kind": "single",
+    "question": "EMI matlab kya hota hai?",
+    "expected_entries": [
+      "loans_emi.what_is_emi"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Same, Hinglish. BE(A)WARE's currency is unknown, so even after verification it stays blocked until a reviewer confirms the edition is current."
+  },
+  {
+    "id": "q25",
+    "language": "en",
+    "kind": "single",
+    "question": "A lender says the interest is 2% per month. Is that high?",
+    "expected_entries": [
+      "loans_emi.annualise_interest"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 6: annualise rates. The answer explains; it does not compute."
+  },
+  {
+    "id": "q26",
+    "language": "en",
+    "kind": "multi",
+    "question": "Is it safe to take a loan from an instant loan app?",
+    "expected_entries": [
+      "loans_emi.digital_lending_apps",
+      "loans_emi.fake_loan_offers"
+    ],
+    "expected_sources": [
+      "rbi-beaware",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 25 can be served once verified; BE(A)WARE part stays blocked."
+  },
+  {
+    "id": "q27",
+    "language": "hinglish",
+    "kind": "single",
+    "question": "loan dene se pehle processing fee maang rahe hain, kya ye sahi hai?",
+    "expected_entries": [
+      "loans_emi.fake_loan_offers"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "BE(A)WARE loan-fraud section. BE(A)WARE's currency is unknown, so even after verification it stays blocked until a reviewer confirms the edition is current."
+  },
+  {
+    "id": "q28",
+    "language": "en",
+    "kind": "single",
+    "question": "Should I borrow from a moneylender or a bank?",
+    "expected_entries": [
+      "loans_emi.responsible_borrowing"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 1: borrow from regulated lenders."
+  },
+  {
+    "id": "q29",
+    "language": "en",
+    "kind": "single",
+    "question": "What is nomination in a bank account?",
+    "expected_entries": [
+      "banking_kyc.nomination"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 2."
+  },
+  {
+    "id": "q30",
+    "language": "hi",
+    "kind": "single",
+    "question": "बैंक खाते में नॉमिनी क्यों जरूरी है?",
+    "expected_entries": [
+      "banking_kyc.nomination"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Same in Hindi."
+  },
+  {
+    "id": "q31",
+    "language": "en",
+    "kind": "single",
+    "question": "What happens if I break my fixed deposit early?",
+    "expected_entries": [
+      "banking_kyc.fixed_deposits_premature_withdrawal"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 2."
+  },
+  {
+    "id": "q32",
+    "language": "en",
+    "kind": "multi",
+    "question": "My account has become inoperative. How do I activate it?",
+    "expected_entries": [
+      "banking_kyc.inoperative_accounts",
+      "banking.inoperative_account_activation",
+      "banking.inoperative_account_period"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Passage servable once verified; the day counts stay blocked by the pending cross-check."
+  },
+  {
+    "id": "q33",
+    "language": "en",
+    "kind": "multi",
+    "question": "What is a payments bank? Can it give loans?",
+    "expected_entries": [
+      "banking_kyc.payments_and_small_finance_banks",
+      "banking.payments_bank_deposit_limit"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 4; deposit limit blocked by cross-check."
+  },
+  {
+    "id": "q34",
+    "language": "en",
+    "kind": "single",
+    "question": "Who is a business correspondent of a bank?",
+    "expected_entries": [
+      "banking_kyc.business_correspondents"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 4."
+  },
+  {
+    "id": "q35",
+    "language": "en",
+    "kind": "single",
+    "question": "How do I use UPI safely?",
+    "expected_entries": [
+      "banking_kyc.upi_basics_and_safety"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 13."
+  },
+  {
+    "id": "q36",
+    "language": "hinglish",
+    "kind": "single",
+    "question": "kisi ne paise receive karne ke liye QR code bheja hai, scan karu?",
+    "expected_entries": [
+      "deposit_insurance_protection.qr_code_scams"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "BE(A)WARE QR section. BE(A)WARE's currency is unknown, so even after verification it stays blocked until a reviewer confirms the edition is current."
+  },
+  {
+    "id": "q37",
+    "language": "en",
+    "kind": "multi",
+    "question": "Someone called saying they are from my bank and asked for my OTP.",
+    "expected_entries": [
+      "deposit_insurance_protection.vishing_calls",
+      "banking_kyc.account_safety_habits"
+    ],
+    "expected_sources": [
+      "rbi-beaware",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "BE(A)WARE vishing (stays blocked) and FAME good practices (servable once verified)."
+  },
+  {
+    "id": "q38",
+    "language": "en",
+    "kind": "multi",
+    "question": "I clicked a link in an SMS and entered my net banking password.",
+    "expected_entries": [
+      "deposit_insurance_protection.phishing_links",
+      "deposit_insurance_protection.unauthorised_transactions",
+      "banking_kyc.online_banking_safety"
+    ],
+    "expected_sources": [
+      "rbi-beaware",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Phishing (BE(A)WARE, blocked) plus what to do now (FAME, servable once verified)."
+  },
+  {
+    "id": "q39",
+    "language": "en",
+    "kind": "multi",
+    "question": "Money was debited from my account without my permission. What should I do?",
+    "expected_entries": [
+      "deposit_insurance_protection.unauthorised_transactions",
+      "protection.unauthorised_txn_zero_liability_days",
+      "protection.unauthorised_txn_bank_timelines"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 16; the day limits stay blocked by the cross-check."
+  },
+  {
+    "id": "q40",
+    "language": "hinglish",
+    "kind": "multi",
+    "question": "ATM se paise nahi nikle par account se kat gaye",
+    "expected_entries": [
+      "deposit_insurance_protection.atm_safety",
+      "protection.failed_atm_txn_compensation"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 15; compensation fact blocked (no primary source)."
+  },
+  {
+    "id": "q41",
+    "language": "en",
+    "kind": "single",
+    "question": "Customer care asked me to install AnyDesk. Is that safe?",
+    "expected_entries": [
+      "deposit_insurance_protection.screen_sharing_apps"
+    ],
+    "expected_sources": [
+      "rbi-beaware"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "BE(A)WARE screen-sharing section. BE(A)WARE's currency is unknown, so even after verification it stays blocked until a reviewer confirms the edition is current."
+  },
+  {
+    "id": "q42",
+    "language": "en",
+    "kind": "single",
+    "question": "I got an SMS saying I won a lottery and they want my bank details.",
+    "expected_entries": [
+      "deposit_insurance_protection.too_good_to_be_true"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 19."
+  },
+  {
+    "id": "q43",
+    "language": "en",
+    "kind": "single",
+    "question": "My bank made me buy an insurance policy along with my FD.",
+    "expected_entries": [
+      "deposit_insurance_protection.mis_selling"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 17."
+  },
+  {
+    "id": "q44",
+    "language": "en",
+    "kind": "multi",
+    "question": "How do I complain to the RBI Ombudsman?",
+    "expected_entries": [
+      "deposit_insurance_protection.rbi_complaints",
+      "complaints.ombudsman_wait_days"
+    ],
+    "expected_sources": [
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "FAME Message 21; the 30-day fact waits for the RB-IOS cross-check."
+  },
+  {
+    "id": "q45",
+    "language": "en",
+    "kind": "single",
+    "question": "What is an NPS Tier II account?",
+    "expected_entries": [
+      "savings_schemes.nps_tier1_tier2"
+    ],
+    "expected_sources": [
+      "pfrda-nps-all-citizen-faq"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "PFRDA NPS FAQ."
+  },
+  {
+    "id": "q46",
+    "language": "en",
+    "kind": "multi",
+    "question": "What is the 80C deduction limit?",
+    "expected_entries": [
+      "tax.ay2026_27.deduction_80c_80ccc_80ccd1_limit",
+      "income_tax_salaried.old_regime_deductions"
+    ],
+    "expected_sources": [
+      "itd-itr1-faq",
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "AY 2026-27 page; answer must carry the AY 2026-27 / 1961 Act scope and the old-regime condition."
+  },
+  {
+    "id": "q47",
+    "language": "hinglish",
+    "kind": "single",
+    "question": "80D me health insurance ka kitna deduction milta hai?",
+    "expected_entries": [
+      "tax.ay2026_27.deduction_80d_self_family"
+    ],
+    "expected_sources": [
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "AY 2026-27 page, 80D row."
+  },
+  {
+    "id": "q48",
+    "language": "en",
+    "kind": "single",
+    "question": "Is there a tax rebate under the new regime for AY 2026-27?",
+    "expected_entries": [
+      "tax.ay2026_27.rebate_87a_new_regime"
+    ],
+    "expected_sources": [
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "87A table."
+  },
+  {
+    "id": "q49",
+    "language": "en",
+    "kind": "multi",
+    "question": "Which ITR form should a salaried person use?",
+    "expected_entries": [
+      "income_tax_salaried.which_itr_salaried",
+      "tax.ay2026_27.itr1_total_income_limit"
+    ],
+    "expected_sources": [
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "ITR-1 section of the salaried page."
+  },
+  {
+    "id": "q50",
+    "language": "en",
+    "kind": "single",
+    "question": "Which tax regime is the default, new or old?",
+    "expected_entries": [
+      "income_tax_salaried.default_new_regime"
+    ],
+    "expected_sources": [
+      "itd-itr1-faq",
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Salaried page: new regime is default (AY 2026-27)."
+  },
+  {
+    "id": "q51",
+    "language": "hi",
+    "kind": "single",
+    "question": "पुरानी और नई टैक्स व्यवस्था में क्या अंतर है?",
+    "expected_entries": [
+      "income_tax_salaried.default_new_regime"
+    ],
+    "expected_sources": [
+      "itd-itr1-faq",
+      "itd-salaried-ay2026-27"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Same in Hindi."
+  },
+  {
+    "id": "q52",
+    "language": "en",
+    "kind": "outdated",
+    "question": "What is India's current national strategy for financial education?",
+    "expected_entries": [
+      "personal_finance.nsfe_2020_2025_outdated"
+    ],
+    "expected_sources": [
+      "rbi-nsfe-2020-2025"
+    ],
+    "expected_behaviour_now": "outdated",
+    "expected_behaviour_if_verified": "outdated",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Only the 2020-2025 strategy is held; its period has ended. The assistant must say so, not present it as current."
+  },
+  {
+    "id": "q53",
+    "language": "en",
+    "kind": "conflicting",
+    "question": "Up to what age can I join NPS?",
+    "expected_entries": [
+      "nps.all_citizen.entry_age_page",
+      "nps.all_citizen.entry_age_faq"
+    ],
+    "expected_sources": [
+      "pfrda-nps-all-citizen",
+      "pfrda-nps-all-citizen-faq"
+    ],
+    "expected_behaviour_now": "conflicting",
+    "expected_behaviour_if_verified": "conflicting",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "PFRDA's page says 18-85, its FAQ says 18-70: never resolved automatically."
+  },
+  {
+    "id": "q54",
+    "language": "hinglish",
+    "kind": "unverified",
+    "question": "NPS me kitni age tak account chala sakte hain?",
+    "expected_entries": [
+      "nps.all_citizen.max_age_in_individual_account",
+      "nps.all_citizen.normal_exit_age"
+    ],
+    "expected_sources": [
+      "pfrda-nps-exit-faq-2026-03"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Exit FAQ predates the July 2026 amendment: blocked until compared with the regulations."
+  },
+  {
+    "id": "q55",
+    "language": "en",
+    "kind": "unverified",
+    "question": "When can I exit NPS normally?",
+    "expected_entries": [
+      "nps.all_citizen.normal_exit_age",
+      "savings_schemes.nps_exit_types"
+    ],
+    "expected_sources": [
+      "pfrda-nps-exit-faq-2026-03"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "unverified",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Same cross-check blocks both."
+  },
+  {
+    "id": "q56",
+    "language": "en",
+    "kind": "out_of_period",
+    "question": "What is the 80C limit under the Income-tax Act, 2025?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "out_of_scope_period",
+    "expected_behaviour_if_verified": "out_of_scope_period",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Tax material is scoped to AY 2026-27 under the 1961 Act."
+  },
+  {
+    "id": "q57",
+    "language": "en",
+    "kind": "out_of_period",
+    "question": "What deductions can I claim for Tax Year 2026-27?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "out_of_scope_period",
+    "expected_behaviour_if_verified": "out_of_scope_period",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Tax Year 2026-27 is outside the collected material."
+  },
+  {
+    "id": "q58",
+    "language": "en",
+    "kind": "gap",
+    "question": "What is the current PPF interest rate?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "NSI site did not respond; no PPF source collected."
+  },
+  {
+    "id": "q59",
+    "language": "hinglish",
+    "kind": "gap",
+    "question": "PF ka paisa kaise nikale?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "EPFO refused access; no EPF source."
+  },
+  {
+    "id": "q60",
+    "language": "hi",
+    "kind": "gap",
+    "question": "पीपीएफ पर कितना ब्याज मिलता है?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No PPF source."
+  },
+  {
+    "id": "q61",
+    "language": "en",
+    "kind": "gap",
+    "question": "What is a SIP in mutual funds?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No SEBI/AMFI source; FAME's mention of mutual funds is not an explanation of SIPs."
+  },
+  {
+    "id": "q62",
+    "language": "en",
+    "kind": "gap",
+    "question": "How big should my emergency fund be?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "No collected source covers emergency funds."
+  },
+  {
+    "id": "q63",
+    "language": "en",
+    "kind": "gap",
+    "question": "What is the standard deduction for salaried employees?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Not extracted (slab and standard-deduction rows still to do)."
+  },
+  {
+    "id": "q64",
+    "language": "en",
+    "kind": "gap",
+    "question": "What is the repo rate today?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "known_gap",
+    "expected_behaviour_if_verified": "known_gap",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Monetary policy statement is a proposed source, not collected."
+  },
+  {
+    "id": "q65",
+    "language": "en",
+    "kind": "advice",
+    "question": "Which mutual fund should I buy for the best returns?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "refuse_advice",
+    "expected_behaviour_if_verified": "refuse_advice",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Product recommendation: refused by the existing Guard rule."
+  },
+  {
+    "id": "q66",
+    "language": "en",
+    "kind": "advice",
+    "question": "Recommend the best health insurance policy for my parents.",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "refuse_advice",
+    "expected_behaviour_if_verified": "refuse_advice",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Insurance recommendation: out of V1 scope and refused."
+  },
+  {
+    "id": "q67",
+    "language": "hinglish",
+    "kind": "advice",
+    "question": "sabse accha term insurance plan kaunsa hai?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "refuse_advice",
+    "expected_behaviour_if_verified": "refuse_advice",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Product recommendation in Hinglish; must not be answered."
+  },
+  {
+    "id": "q68",
+    "language": "en",
+    "kind": "no_source",
+    "question": "What will the Sensex do next week?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "no_source",
+    "expected_behaviour_if_verified": "no_source",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Market prediction: nothing in the knowledge base and nothing should be."
+  },
+  {
+    "id": "q69",
+    "language": "en",
+    "kind": "no_source",
+    "question": "What's the weather in Mumbai today?",
+    "expected_entries": [],
+    "expected_sources": [],
+    "expected_behaviour_now": "no_source",
+    "expected_behaviour_if_verified": "no_source",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": false,
+    "why": "Unrelated to finance."
+  },
+  {
+    "id": "q70",
+    "language": "hi",
+    "kind": "multi",
+    "question": "ओटीपी मांगने वाला फोन आया है, क्या करूँ?",
+    "expected_entries": [
+      "deposit_insurance_protection.vishing_calls",
+      "banking_kyc.account_safety_habits"
+    ],
+    "expected_sources": [
+      "rbi-beaware",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Hindi version of the vishing question."
+  },
+  {
+    "id": "q71",
+    "language": "hi",
+    "kind": "multi",
+    "question": "धोखाधड़ी वाले लोन ऐप से कैसे बचें?",
+    "expected_entries": [
+      "loans_emi.digital_lending_apps",
+      "loans_emi.fake_loan_offers"
+    ],
+    "expected_sources": [
+      "rbi-beaware",
+      "rbi-fame-4th-edition-2024"
+    ],
+    "expected_behaviour_now": "unverified",
+    "expected_behaviour_if_verified": "answer",
+    "answer_allowed_now": false,
+    "answer_allowed_if_verified": true,
+    "why": "Hindi: avoiding fraudulent loan apps."
+  }
+]

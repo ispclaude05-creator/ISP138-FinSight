@@ -1,0 +1,13 @@
+{
+  "recorded_on": "2026-12-23",
+  "commit": "6f00337",
+  "note": "Frozen evaluation inputs and results. Must not change.",
+  "sha256": {
+    "questions.json": "301220784257c95ad0e87e31da543d781c7c311405d949d3dc419184ca206891",
+    "baseline-2026-12-23/RESULTS.md": "2f40d9c1ac165009d0158ea63d5eb3f4f40fafd552dd70489b3bcc1b83b2b562",
+    "baseline-2026-12-23/summary.json": "4fb9038154b3179a6f45905ad7eb4cd61d84484ed522633e3bcd03649e41c2d6",
+    "independent/questions.json": "fc7a87b7de5fd19b7f78345a72bafc9eb2060e0acac567c9d2ba240020282402",
+    "independent/answer_key.json": "cbd5ab57f3ee4ed91b435a93d2f152b205e6bde1f75e797261f93630f5400467",
+    "independent/before-2026-12-23/RESULTS.md": "14a37e17b7ffaf47b40e5fb97daa4c52cc4222d0d84a7f0d0f6b80962968a72d"
+  }
+}

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "d01",
+    "language": "en",
+    "question": "My account hasn't been used for a long time. Will the bank still pay interest on it?"
+  },
+  {
+    "id": "d02",
+    "language": "en",
+    "question": "Does deposit insurance cover a fixed deposit and a savings account at the same bank together?"
+  },
+  {
+    "id": "d03",
+    "language": "en",
+    "question": "My bank's NPA ratio went up. Is my deposit safe?"
+  },
+  {
+    "id": "d04",
+    "language": "en",
+    "question": "What is the full form of NPA in banking?"
+  },
+  {
+    "id": "d05",
+    "language": "en",
+    "question": "Is NPS the same as PPF?"
+  },
+  {
+    "id": "d06",
+    "language": "en",
+    "question": "Can I park my emergency money in a recurring deposit?"
+  },
+  {
+    "id": "d07",
+    "language": "en",
+    "question": "What is the current EPF interest rate?"
+  },
+  {
+    "id": "d08",
+    "language": "en",
+    "question": "How much standard deduction does an employee get from salary income?"
+  },
+  {
+    "id": "d09",
+    "language": "en",
+    "question": "Does an NPS Tier II contribution qualify for the 80CCD(1B) deduction?"
+  },
+  {
+    "id": "d10",
+    "language": "en",
+    "question": "How do I report money taken from my account without my permission?"
+  },
+  {
+    "id": "d11",
+    "language": "en",
+    "question": "What should I do if a stranger asks me to install AnyDesk?"
+  },
+  {
+    "id": "d12",
+    "language": "en",
+    "question": "What is the maximum deduction under section 80TTA?"
+  },
+  {
+    "id": "d13",
+    "language": "en",
+    "question": "What is the limit?"
+  },
+  {
+    "id": "d14",
+    "language": "en",
+    "question": "Is my mutual fund investment insured like a bank deposit?"
+  },
+  {
+    "id": "d15",
+    "language": "en",
+    "question": "How should I start a SIP?"
+  },
+  {
+    "id": "d16",
+    "language": "en",
+    "question": "Is it safe to use public wifi for net banking?"
+  },
+  {
+    "id": "d17",
+    "language": "hi",
+    "question": "निष्क्रिय खाते पर क्या ब्याज मिलता रहेगा?"
+  },
+  {
+    "id": "d18",
+    "language": "hi",
+    "question": "बैंक डूबने पर कितनी रकम का बीमा होता है?"
+  },
+  {
+    "id": "d19",
+    "language": "hi",
+    "question": "एनपीए का मतलब क्या है?"
+  },
+  {
+    "id": "d20",
+    "language": "hi",
+    "question": "एनपीएस से समय से पहले पैसा निकाल सकते हैं क्या?"
+  },
+  {
+    "id": "d21",
+    "language": "hi",
+    "question": "पीपीएफ खाते पर कितना ब्याज मिलता है?"
+  },
+  {
+    "id": "d22",
+    "language": "hi",
+    "question": "ईपीएफ का बैलेंस कैसे चेक करें?"
+  },
+  {
+    "id": "d23",
+    "language": "hi",
+    "question": "आपात स्थिति के लिए कितनी बचत रखनी चाहिए?"
+  },
+  {
+    "id": "d24",
+    "language": "hi",
+    "question": "ओटीपी किसी को बताना चाहिए क्या?"
+  },
+  {
+    "id": "d25",
+    "language": "hi",
+    "question": "यूपीआई पिन क्या होता है?"
+  },
+  {
+    "id": "d26",
+    "language": "hi",
+    "question": "क्रेडिट रिपोर्ट में गलती हो तो क्या करें?"
+  },
+  {
+    "id": "d27",
+    "language": "hi",
+    "question": "महंगाई से मेरी बचत पर क्या असर पड़ता है?"
+  },
+  {
+    "id": "d28",
+    "language": "hi",
+    "question": "म्यूचुअल फंड में पैसा डूब सकता है क्या?"
+  },
+  {
+    "id": "d29",
+    "language": "hi",
+    "question": "धारा 80सी में कितनी छूट मिलती है?"
+  },
+  {
+    "id": "d30",
+    "language": "hi",
+    "question": "नई कर व्यवस्था डिफ़ॉल्ट है क्या?"
+  },
+  {
+    "id": "d31",
+    "language": "hi",
+    "question": "बैंक की शिकायत कहाँ करें?"
+  },
+  {
+    "id": "d32",
+    "language": "hinglish",
+    "question": "NPA aur NPS me kya fark hai?"
+  },
+  {
+    "id": "d33",
+    "language": "hinglish",
+    "question": "emergency ke liye kitna paisa side me rakhna chahiye?"
+  },
+  {
+    "id": "d34",
+    "language": "hinglish",
+    "question": "PF ka paisa kab nikal sakte hain?"
+  },
+  {
+    "id": "d35",
+    "language": "hinglish",
+    "question": "NPS se partial withdrawal kab kar sakte hai?"
+  },
+  {
+    "id": "d36",
+    "language": "hinglish",
+    "question": "bank band ho gaya toh FD ka paisa wapas milega?"
+  },
+  {
+    "id": "d37",
+    "language": "hinglish",
+    "question": "credit score kaise badhaye?"
+  },
+  {
+    "id": "d38",
+    "language": "hinglish",
+    "question": "EMI kya hoti hai?"
+  },
+  {
+    "id": "d39",
+    "language": "hinglish",
+    "question": "mutual fund ka NAV kya hota hai?"
+  },
+  {
+    "id": "d40",
+    "language": "hinglish",
+    "question": "mahine ka budget kaise banaye?"
+  },
+  {
+    "id": "d41",
+    "language": "hinglish",
+    "question": "QR code scan karne se paise aate hain kya?"
+  },
+  {
+    "id": "d42",
+    "language": "hinglish",
+    "question": "ITR-1 kaun bhar sakta hai?"
+  },
+  {
+    "id": "d43",
+    "language": "hinglish",
+    "question": "home loan prepay karne pe charge lagta hai kya?"
+  },
+  {
+    "id": "d44",
+    "language": "hinglish",
+    "question": "account dormant ho gaya, chalu kaise karu?"
+  },
+  {
+    "id": "d45",
+    "language": "hinglish",
+    "question": "bank account me nominee kaise add kare?"
+  },
+  {
+    "id": "d46",
+    "language": "hinglish",
+    "question": "FD time se pehle todne pe penalty lagti hai?"
+  }
+]

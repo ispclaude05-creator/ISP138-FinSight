@@ -1,0 +1,106 @@
+group,case,description,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,S13,S14,S15,statements_covering
+transaction,duplicate_looking,"Same-looking payments that are separate purchases (S10 has one true double charge, later refunded)",3,,,,4,,24,,,1,,,,,,4
+transaction,identical_amounts_different_dates,Same amount and payee on different dates,22,38,56,60,37,47,112,41,30,87,102,13,6,18,21,15
+transaction,same_day_debit_credit,Money in and out on the same day,12,11,25,101,30,24,10,64,25,26,12,15,25,5,10,15
+transaction,reversal,Reversed transactions,2,,,,2,2,,2,,4,,3,,,,6
+transaction,refund_linked,Refunds linked to an earlier purchase,,1,1,,2,,,,,1,,1,,,,5
+transaction,partial_refund,Refund smaller than the purchase,,,1,,1,,,,,,,,,,,2
+transaction,failed_upi,"Failed UPI payment, then reversal",2,,,,2,,,2,,2,,2,,,,5
+transaction,own_transfer,Transfers between the customer's own accounts,,,,,,,13,2,16,,1,,1,,21,6
+transaction,own_transfer_lookalike,"Same surname, but not an own account",,,,,,,,,1,,,,,,,1
+transaction,credit_card_bill,Card bill that could be read as new spending,,,,,3,3,,,3,,,,,,,3
+transaction,cash_withdrawal,Cash withdrawals,1,,,,,,12,1,,,12,4,,,,5
+transaction,cash_deposit,Cash deposits (income or own cash?),,,1,,,,,2,,,,2,,,,3
+transaction,emi,EMI payments,,,,6,,23,,,,,,,,,,2
+transaction,loan_credit,Loan money received,,,,,,1,,,,,,,,,,1
+transaction,salary_variation,Salary with changing narration or a bonus,,,,1,,,,,,,,3,,,,2
+transaction,irregular_income,Irregular income,,,12,,,,,21,,,,,11,,,3
+transaction,reimbursement,Work or insurance money returned,,,,,,,,,,,1,1,,,,2
+transaction,missing_narration,Blank or meaningless narration,,,,,,,,,,,,4,,,,1
+transaction,misleading_keyword,A word in the narration points to the wrong category,,6,1,16,,,1,,,,12,,,3,,6
+transaction,large_one_off,Very large or yearly one-off amount,1,1,2,,,1,2,,,,2,,,1,,7
+transaction,zero_balance,Balance exactly 0.00,,,,,,,,3,,,,,1,,,2
+transaction,low_balance,Balance under 500,,,,,,3,,20,,,,1,1,,,4
+transaction,overdraft,Negative balance or overdraft interest,,,,,,71,,,,,,,,,,1
+transaction,adjustment,Bank correction or waived charge,,,,,,1,,,,,,1,,,,2
+transaction,price_change,Subscription price rise,,,,,,,,,,3,,,,,,1
+transaction,subscription_cancelled,Subscription that stops,,,,,,,,,,4,,,,,,1
+transaction,midnight,Within minutes of midnight,,,,1,1,,,,,,,2,,,,3
+transaction,month_boundary,At a month boundary,,7,4,1,,,,,,,,2,,,,4
+layout,multi_page,More than one page,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,15
+layout,wrapped_narration,Narration wraps over lines,127,49,7,,180,243,42,,81,177,309,,,22,,10
+layout,row_split_across_pages,One row continues on the next page,,,,,,,,,,,6,,,,,1
+layout,carried_forward_rows,Carried/brought forward rows (not transactions),,,1,,,,1,,,,,,,,,2
+layout,separate_debit_credit_columns,Separate debit and credit columns,1,,1,,1,1,1,,1,1,1,1,,,,9
+layout,credit_column_before_debit,Credit column printed before debit,,,,,,,,,1,,,,,,,1
+layout,drcr_indicator,One amount column with DR/CR,,,,1,,,,1,,,,,1,,,3
+layout,signed_amounts,Amounts with + or -,,1,,,,,,,,,,,,1,1,3
+layout,value_date_column,Value date next to transaction date,,,,1,,,,,1,,,1,,,,3
+layout,days_without_transactions,Days with no transactions,13,48,178,34,2,42,180,42,24,14,138,16,19,21,63,15
+layout,busy_day_6_plus,Six or more transactions on one day,,,1,1,12,1,,3,,5,,1,,,,7
+layout,date_without_year,Date column without a year,,,,,,,,,,1,,,,,,1
+layout,newest_first,Newest transaction first,,,,,,,,,,,,,,,1,1
+layout,image_only,No text layer,,,,,,,,,,,,,1,,,1
+layout,noisy_text_layer,Text layer with OCR errors,,,,,,,,,,,,,,1,,1
+subcategory,adjustment,Transactions of this kind,,,,,,1,,,,,,1,,,,2
+subcategory,atm_withdrawal,Transactions of this kind,1,,,,,,12,1,,,12,4,,,,5
+subcategory,bank_charges,Transactions of this kind,,,1,,,7,,1,,6,,1,,,,5
+subcategory,bonus,Transactions of this kind,,,,1,,,,,,,,,,,,1
+subcategory,business_expense,Transactions of this kind,,,,6,,,,,,,,,,,,1
+subcategory,business_income,Transactions of this kind,,,,46,,,,,,,,,,,,1
+subcategory,cash_deposit_income,Transactions of this kind,,,1,,,,,2,,,,1,,,,3
+subcategory,cash_redeposit,Transactions of this kind,,,,,,,,,,,,1,,,,1
+subcategory,commute,Transactions of this kind,42,85,36,,81,30,36,16,24,97,,31,9,42,6,13
+subcategory,consumer_loan_emi,Transactions of this kind,,,,,,6,,,,,,,,,,1
+subcategory,cooking_gas,Transactions of this kind,,,,,,,,,,,6,,,,,1
+subcategory,credit_card_bill,Transactions of this kind,,,,,3,3,,,3,,,,,,,3
+subcategory,dividend,Transactions of this kind,,,,1,,,1,,,,,,,,,2
+subcategory,education,Transactions of this kind,,1,,,,6,,,,6,4,1,,,,5
+subcategory,electricity,Transactions of this kind,3,,12,6,,6,12,,,,12,3,,,,7
+subcategory,entertainment,Transactions of this kind,6,9,,,16,,12,,,6,,,,4,,6
+subcategory,family_remittance,Transactions of this kind,,6,,,,,,,1,,37,,,3,,4
+subcategory,family_support,Transactions of this kind,,,,,,,,1,,,,,,,,1
+subcategory,food_delivery,Transactions of this kind,30,18,36,18,104,,,,15,84,,,,9,,8
+subcategory,freelance,Transactions of this kind,,,12,,,,,,,,,,,,,1
+subcategory,friend_loan_in,Transactions of this kind,,,,,,,,1,,,1,,,,,2
+subcategory,friend_loan_out,Transactions of this kind,,,,,,,,1,,,1,,,,,2
+subcategory,friend_repayment,Transactions of this kind,,,,,1,,,,,,,,,,,1
+subcategory,fuel,Transactions of this kind,,,,30,,42,,84,,,48,9,43,,,6
+subcategory,gig_payout,Transactions of this kind,,,,,,,,21,,,,,12,,,2
+subcategory,groceries,Transactions of this kind,35,12,60,78,24,90,60,93,24,66,108,34,49,6,6,15
+subcategory,gym,Transactions of this kind,3,,,,3,,,,,7,,,,,,3
+subcategory,home_loan_emi,Transactions of this kind,,,,6,,7,,,,,,,,,,2
+subcategory,insurance,Transactions of this kind,1,,1,,,6,1,,,,12,,,,,5
+subcategory,interest,Transactions of this kind,,1,4,2,,,4,,,,,1,,1,1,7
+subcategory,internet,Transactions of this kind,3,,12,6,,,12,,3,6,,,,,,6
+subcategory,investment,Transactions of this kind,,6,,,,,25,,,,,,,3,,3
+subcategory,investment_redemption,Transactions of this kind,,,,,,,1,,,,,,,,,1
+subcategory,loan_disbursal,Transactions of this kind,,,,,,1,,,,,,,,,,1
+subcategory,medical,Transactions of this kind,3,1,,6,,18,6,5,3,,25,,3,,,9
+subcategory,mobile,Transactions of this kind,3,6,12,,3,,,,3,6,,3,1,3,,9
+subcategory,own_transfer_in,Transactions of this kind,,,,,,,,,6,,1,,,,12,3
+subcategory,own_transfer_out,Transactions of this kind,,,,,,,,2,10,,,,1,,9,4
+subcategory,p2p_payment,Transactions of this kind,,,,,1,,,,,,,,,,,1
+subcategory,personal_loan_emi,Transactions of this kind,,,,,,9,,,,,,,,,,1
+subcategory,refund,Transactions of this kind,,1,1,,2,,,,,1,,1,,,,5
+subcategory,reimbursement,Transactions of this kind,,,,,,,,,,,1,1,,,,2
+subcategory,rent,Transactions of this kind,3,,12,,3,,12,1,3,6,12,3,,,,9
+subcategory,rental_income,Transactions of this kind,,,,6,,,,,,,,,,,,1
+subcategory,restaurant,Transactions of this kind,26,48,36,42,56,24,24,68,15,54,24,26,36,24,,14
+subcategory,reversal,Transactions of this kind,1,,,,1,1,,1,,2,,1,,,,6
+subcategory,salary,Transactions of this kind,3,7,,6,3,6,12,,3,6,12,3,,3,,11
+subcategory,savings_transfer,Transactions of this kind,,,,,,,12,,,,,,,,,1
+subcategory,shopping,Transactions of this kind,9,25,9,18,35,24,12,6,6,30,18,8,3,12,,14
+subcategory,sip,Transactions of this kind,3,6,,6,,,24,,3,,,,,3,,6
+subcategory,software_subscription,Transactions of this kind,,,12,,,,,,,13,,,,,,2
+subcategory,streaming,Transactions of this kind,3,,,,6,,,,,17,,,,,,3
+subcategory,tax,Transactions of this kind,,,3,,,,1,,,,,,,,,2
+subcategory,travel,Transactions of this kind,,,,1,2,,,,,,,2,,1,1,5
+subcategory,tuition_income,Transactions of this kind,,,,10,,,,,,,,,,,,1
+subcategory,unknown_credit,Transactions of this kind,,,,,,,,,,,,1,,,,1
+subcategory,unknown_debit,Transactions of this kind,,,,,,,,,,,,2,,,,1
+subcategory,wallet_topup,Transactions of this kind,,,,,,,,,,6,,,,,,1
+channel,UPI,Narration mentions UPI,122,169,123,206,256,177,115,203,81,313,213,75,95,75,17,15
+channel,NEFT,Narration mentions NEFT,3,7,7,,3,7,,,6,6,25,2,,3,3,11
+channel,IMPS,Narration mentions IMPS,,,4,,3,,,,7,,1,,,,3,5
+channel,RTGS,Narration mentions RTGS,,,1,,,,,,,,1,,,,,2

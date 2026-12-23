@@ -29,7 +29,8 @@
     "superseded_by",
     "corroborated_by",
     "scope",
-    "cross_check"
+    "cross_check",
+    "interpretation"
   ],
   "properties": {
     "id": {
@@ -101,6 +102,13 @@
     "superseded_by": true,
     "corroborated_by": true,
     "scope": true,
-    "cross_check": true
+    "cross_check": true,
+    "interpretation": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Anything in this fact that the quote does not state word for word (e.g. a tax regime taken from the section heading the row sits under). null when the quote states everything. A reviewer must confirm it before verifying."
+    }
   }
 }

@@ -2,7 +2,7 @@
 
 Official Indian financial rules and explanations, each traced to an official document and approved by a person before use. See [ADR-0011](../../../docs/adr/ADR-0011-verified-financial-knowledge-base.md).
 
-**Status:** phases 1-2 (schema, source registry, acquisition manifest). The registry starts from the team's `FinSight_Official_Financial_Knowledge_Source_Register.xlsx` (23 rows, checked 23 Dec 2026) plus sources Claude proposed, pending team review. Phase 3 (controlled ingestion) has started: 7 draft facts and 4 draft passages from the collected register sources, all DRAFT and unservable until a team member verifies them. Proposed sources live in `proposed_sources.json` (PENDING_REVIEW). No agent reads this folder yet.
+**Status:** phases 1-2 (schema, source registry, acquisition manifest). The registry starts from the team's `FinSight_Official_Financial_Knowledge_Source_Register.xlsx` (23 rows, checked 23 Dec 2026) plus sources Claude proposed, pending team review. Phase 3 (controlled ingestion): 23 draft facts and 39 draft passages from the collected register sources, all DRAFT and unservable until a team member verifies them. Proposed sources live in `proposed_sources.json` (PENDING_REVIEW). No agent reads this folder yet.
 
 | Path | What |
 |---|---|
@@ -14,6 +14,11 @@ Official Indian financial rules and explanations, each traced to an official doc
 | `passages/<category>/<id>.md` | Explanatory passages ([front-matter schema](schema/passage.schema.json)) |
 | `schema/` | JSON Schemas; `common.schema.json` holds the shared rules |
 | `templates/` | Blank fact and passage to copy |
+| `proposed_sources.json` | Sources Claude proposed, PENDING_REVIEW |
+| `coverage.json` | Topic coverage and recorded gaps (used to say "no verified information" instead of guessing) |
+| `synonyms.json` | Indian English, Hindi and Hinglish search synonyms |
+| `ANSWER_BEHAVIOUR.md` | How the future assistant answers for each retrieval outcome |
+| `evals/questions.json`, `evals/RESULTS.md` | Retrieval and answer-behaviour evaluation (`python3 tools/evaluate.py`) |
 
 ## Rules
 - **Official primary sources only:** RBI, SEBI, Income Tax Department / CBDT, EPFO, PFRDA, DICGC, National Savings Institute, Ministry of Finance. Cite a document only once it is `obtained`.
@@ -38,6 +43,7 @@ Official Indian financial rules and explanations, each traced to an official doc
   - it is in force on the date asked about.
 
   Today nothing is served.
+- Facts record anything the quote does not state word for word (a regime taken from a section heading, "two years" written as 2) in `interpretation`, for the reviewer.
 - `python3 tools/kb.py search "query"` is keyword and metadata retrieval with Indian, Hindi and Hinglish synonyms (`synonyms.json`). In
   review mode it shows every match and why it is blocked. A query naming something an entry is scoped away from never returns that entry.
 - Page numbers are PDF page numbers (the first page of the file is 1), which may differ from the number printed on the page.

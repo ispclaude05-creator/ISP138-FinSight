@@ -337,7 +337,15 @@
               ],
               "properties": {
                 "against": {
-                  "$ref": "#/$defs/id"
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Source id of the later or primary authority; null when that source is not yet in any registry (say which in note)."
                 },
                 "status": {
                   "enum": [

@@ -9,7 +9,8 @@
   ],
   "keywords": [
     "monthly budget",
-    "plan expenses"
+    "plan expenses",
+    "cash flow"
   ],
   "language": "en",
   "sources": [
@@ -20,12 +21,12 @@
       "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
       "publication_date": null,
       "page": "7",
-      "section": "FAME Message 1: Budgeting, Saving and Responsible Borrowing",
+      "section": "FAME Message 1: Budgeting",
       "quote": "What is a budget? Put simply, it is a plan of your future income and expenses. Budgets can be yearly, monthly or even weekly. Why prepare a budget at all? With a budget in hand, you will be able to control your expenses better and save more. Comparing the budget with the actual expenditure will show where you spent more (or less)."
     }
   ],
-  "corroborated_by": [],
   "fact_ids": [],
+  "corroborated_by": [],
   "scope": {
     "restricted_to": null,
     "not_for": []
@@ -44,7 +45,7 @@
   "review_by": "2027-12-23",
   "status": "DRAFT",
   "verification": {
-    "prepared_by": "Claude (AI draft; not verification)",
+    "prepared_by": "Claude (AI draft extraction; not verification)",
     "prepared_on": "2026-12-23",
     "verified_by": null,
     "verified_on": null,

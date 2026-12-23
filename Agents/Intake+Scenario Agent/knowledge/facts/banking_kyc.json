@@ -1,0 +1,171 @@
+[
+  {
+    "id": "banking.inoperative_account_period",
+    "category": "banking_kyc",
+    "label": "When a bank account becomes inoperative",
+    "rule": "A savings or current account is treated as inoperative if there are no customer-induced transactions in it for over two years.",
+    "value": 2,
+    "unit": "years",
+    "qualifier": "with no customer-induced transactions",
+    "attributes": {},
+    "source": {
+      "source_id": "rbi-fame-4th-edition-2024",
+      "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+      "authority": "RBI",
+      "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+      "publication_date": null,
+      "page": "15",
+      "section": "FAME Message 5: Inoperative Accounts",
+      "quote": "A savings/ current account shall be treated as inoperative, if there are no ‘customer induced transactions’ in the account for a period of over two years."
+    },
+    "interpretation": "'two years' written as 2.",
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "rbi-cb-interest-deposits-2025",
+      "status": "pending",
+      "note": "Reviewer to confirm which 2025 Direction now carries this rule."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "FAME (Fourth Edition, February 2024) is RBI educational material restating RBI instructions. RBI consolidated its directions on 28 Nov 2025; compare with the current Direction before use."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "banking.inoperative_account_activation",
+    "category": "banking_kyc",
+    "label": "Activating an inoperative account",
+    "rule": "Banks have to activate an inoperative account within three working days, following RBI's KYC guidelines, and charge nothing for activation.",
+    "value": 3,
+    "unit": "days",
+    "qualifier": "working days",
+    "attributes": {
+      "activation_charges": "none"
+    },
+    "source": {
+      "source_id": "rbi-fame-4th-edition-2024",
+      "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+      "authority": "RBI",
+      "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+      "publication_date": null,
+      "page": "15",
+      "section": "FAME Message 5: Inoperative Accounts",
+      "quote": "The banks have to activate the inoperative account within three working days adhering to the KYC guidelines prescribed by RBI such as Customer Due Diligence (CDD), customer identification, risk categorisation, etc."
+    },
+    "interpretation": "'three working days' written as 3.",
+    "corroborated_by": [
+      {
+        "source_id": "rbi-fame-4th-edition-2024",
+        "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+        "authority": "RBI",
+        "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+        "publication_date": null,
+        "page": "16",
+        "section": "FAME Message 5: charges",
+        "quote": "There are no charges for activation of inoperative account."
+      }
+    ],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "rbi-cb-kyc-2025",
+      "status": "pending",
+      "note": "Reviewer to confirm against the current KYC Direction."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "FAME (Fourth Edition, February 2024) is RBI educational material restating RBI instructions. RBI consolidated its directions on 28 Nov 2025; compare with the current Direction before use."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "banking.payments_bank_deposit_limit",
+    "category": "banking_kyc",
+    "label": "Payments bank deposit limit",
+    "rule": "Payments banks can hold demand deposits from the public up to ₹ 2 lakh per customer and cannot accept recurring or fixed deposits.",
+    "value": 200000,
+    "unit": "INR",
+    "qualifier": "per customer, demand deposits",
+    "attributes": {},
+    "source": {
+      "source_id": "rbi-fame-4th-edition-2024",
+      "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+      "authority": "RBI",
+      "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+      "publication_date": null,
+      "page": "13",
+      "section": "FAME Message 4: Payments Banks",
+      "quote": "Can hold demand deposits from public up to `2 lakh per customer but cannot accept recurring/fixed deposit"
+    },
+    "interpretation": "'`2 lakh' in the PDF text is the rupee symbol rendered as a backtick; written as 200000.",
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": null,
+      "status": "pending",
+      "note": "The payments-bank licensing guidelines are not in either registry; the limit may have changed since February 2024."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "FAME (Fourth Edition, February 2024) is RBI educational material restating RBI instructions. RBI consolidated its directions on 28 Nov 2025; compare with the current Direction before use."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  }
+]

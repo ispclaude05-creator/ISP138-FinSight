@@ -121,7 +121,8 @@ def test_tax_entries_are_scoped_to_ay_2026_27_under_the_1961_act():
 def test_overlapping_dicgc_pages_give_one_fact_citing_both():
     cover = [f for f in FACTS if f["value"] == 500000]
     assert len(cover) == 1
-    assert {r["source_id"] for r in kb.refs(cover[0])} == {"dicgc-leaflet-2025-26", "dicgc-faqs", "dicgc-guide"}
+    cited = {r["source_id"] for r in kb.refs(cover[0])}
+    assert {"dicgc-leaflet-2025-26", "dicgc-faqs", "dicgc-guide"} <= cited   # FAME Message 20 was added as a further corroborating source
 
 
 def test_no_effective_or_publication_date_is_invented():
@@ -181,7 +182,8 @@ def test_pending_cross_check_outdated_or_expired_blocks_serving():
 
 def test_tax_material_never_answers_the_2025_act_or_tax_year_2026_27():
     for q in ("80C limit under the Income-tax Act, 2025", "rebate for Tax Year 2026-27"):
-        assert kb.search(q, mode="review", today=TODAY) == []
+        assert not [h for h in kb.search(q, mode="review", today=TODAY) if h["entry"]["category"] == "income_tax_salaried"]
+        assert kb.decide(q, TODAY)[0] == "out_of_scope_period"   # never answered, even by other entries
     assert kb.search("80C ki limit kitni hai", mode="review", today=TODAY)
 
 
@@ -194,7 +196,11 @@ def test_tax_material_never_answers_the_2025_act_or_tax_year_2026_27():
     ("87A rebate new regime", "tax.ay2026_27.rebate_87a_new_regime"),
 ])
 def test_keyword_retrieval_with_indian_synonyms(query, expected):
-    assert kb.search(query, mode="review", today=TODAY)[0]["entry"]["id"] == expected
+    got = [h["entry"]["id"] for h in kb.search(query, mode="review", today=TODAY)]
+    if expected == "dicgc.cover_per_depositor_per_bank":   # the liquidation-payment fact added later is equally relevant
+        assert got[0] in (expected, "dicgc.liquidation_claim_payment_months") and expected in got[:3]
+    else:
+        assert got[0] == expected
 
 
 # --- the planned Compliance Guard check ---------------------------------------------------------------------------
@@ -234,3 +240,81 @@ def test_verified_fact_with_pending_cross_check_is_still_refused():
 
 def test_citing_an_unknown_entry_is_rejected():
     assert "cites unknown entry" in kb.claim_check("x", ["made.up_fact"], today=TODAY)[1][0]
+
+
+# --- expansion: provenance, conflicts, coverage gaps, evaluation ---------------------------------------------------
+
+def test_values_not_literally_in_the_quote_are_declared_as_interpretation():
+    for f in FACTS:
+        assert f["source"]["quote"] and (f["source"]["page"] or f["source"]["section"])
+        if not kb.numbers(f["value"]) <= kb.numbers(f["source"]["quote"]):   # e.g. "two years", "₹ 50 lakh"
+            assert f["interpretation"], f["id"]
+    assert kb.stated("within two months") >= {2.0} and 500000.0 in kb.stated("₹ 5 lakh")
+
+
+def test_old_regime_deductions_cite_the_heading_and_flag_the_inference():
+    for i in ("deduction_80c_80ccc_80ccd1_limit", "deduction_80ccd1b_limit", "deduction_80d_self_family", "deduction_80tta_limit"):
+        f = BY_ID["tax.ay2026_27." + i]
+        assert f["applies"]["tax_regime"] == "old" and f["interpretation"]
+        assert any("Old Tax Regime" in r["quote"] for r in f["corroborated_by"])
+
+
+def test_dicgc_cover_keeps_its_full_conditions():
+    q = BY_ID["dicgc.cover_per_depositor_per_bank"]["source"]["quote"]
+    assert "same right and same capacity" in q and "date of liquidation" in q and "Banking Regulation Act, 1949" in q
+
+
+def test_conflicting_nps_entry_ages_are_never_served():
+    a, b = BY_ID["nps.all_citizen.entry_age_page"], BY_ID["nps.all_citizen.entry_age_faq"]
+    assert (a["value"], b["value"]) == (85, 70)
+    assert a["cross_check"]["status"] == b["cross_check"]["status"] == "conflicts"
+    data = verified(DATA, a["id"], b["id"])
+    assert kb.decide("Up to what age can I join NPS?", TODAY, data)[0] == "conflicting"
+
+
+def test_a_blocked_top_hit_is_not_answered_by_a_weaker_servable_one():
+    data = verified(DATA, *BY_ID)   # every entry verified, but BE(A)WARE's currency is still unknown
+    behaviour, _ = kb.decide("What is an EMI?", TODAY, data)
+    assert behaviour == "unverified"
+
+
+def test_known_gaps_are_reported_not_answered_from_related_entries():
+    data = verified(DATA, *BY_ID)
+    for q in ("What is the current PPF interest rate?", "How big should my emergency fund be?", "What is a SIP in mutual funds?"):
+        assert kb.decide(q, TODAY, data)[0] == "known_gap", q
+    assert kb.decide("Is money in a mutual fund covered by DICGC?", TODAY, data)[0] == "answer"   # DICGC passage names mutual funds
+
+
+def test_product_advice_is_refused_using_the_existing_guard_rule():
+    from guard.rules import asks_for_product
+    assert kb.decide("Which mutual fund should I buy for the best returns?", TODAY, asks_for_product=asks_for_product)[0] == "refuse_advice"
+
+
+def test_coverage_record_names_every_topic_and_its_gaps():
+    topics = {t["topic"].split(" (")[0]: t for t in kb.COVERAGE}
+    for t in kb.COVERAGE:
+        assert all(i in BY_ID for i in t["covered_by"]), t["topic"]
+    assert topics["Emergency funds"]["status"] == "gap" and topics["Mutual fund fundamentals and investment risks"]["status"] == "gap"
+    assert "EPF and PPF: none" in topics["PPF, EPF and NPS"]["gap"]
+
+
+EVAL = __import__("json").loads((KB / "evals" / "questions.json").read_text())
+
+
+def test_the_evaluation_set_is_well_formed():
+    assert len(EVAL) >= 50 and {q["language"] for q in EVAL} == {"en", "hi", "hinglish"}
+    assert {"single", "multi", "outdated", "conflicting", "unverified", "out_of_period", "gap", "advice", "no_source"} <= {q["kind"] for q in EVAL}
+    for q in EVAL:
+        assert all(i in BY_ID for i in q["expected_entries"]) and q["why"]
+        assert q["expected_sources"] == sorted({r["source_id"] for i in q["expected_entries"] for r in kb.refs(BY_ID[i])})
+        assert q["answer_allowed_now"] is False   # nothing is verified yet
+        assert q["answer_allowed_if_verified"] == (q["expected_behaviour_if_verified"] == "answer")
+
+
+def test_evaluation_never_answers_when_it_should_not_and_results_are_current():
+    import evaluate
+    rows = evaluate.run()
+    s = evaluate.summary(rows)
+    assert s["unsafe_answers_now"] == 0 and s["unsafe_answers_if_verified"] == 0   # safety, not a performance claim
+    assert all(r["now"] != "answer" for r in rows)
+    assert (KB / "evals" / "RESULTS.md").read_text() == evaluate.render(rows)

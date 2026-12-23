@@ -3,11 +3,14 @@
     "id": "dicgc.cover_per_depositor_per_bank",
     "category": "deposit_insurance_protection",
     "label": "DICGC deposit insurance cover",
-    "rule": "Each depositor in a bank is insured up to a maximum of ₹ 5,00,000 for principal and interest together, held in the same right and same capacity.",
+    "rule": "Each depositor in a bank is insured up to a maximum of ₹ 5,00,000 for principal and interest together, held in the same right and same capacity, as on the date the bank is liquidated, its licence cancelled, an amalgamation or reconstruction scheme comes into force, or a direction restricting depositors is issued.",
     "value": 500000,
     "unit": "INR",
     "qualifier": "per depositor, per bank, principal and interest together, same right and same capacity",
-    "attributes": {},
+    "attributes": {
+      "branches_of_one_bank_aggregated": true,
+      "applied_separately_per_bank": true
+    },
     "source": {
       "source_id": "dicgc-leaflet-2025-26",
       "url": "https://www.dicgc.org.in/sites/default/files/2026-12/dicgc-informationleaflet-2025-26.pdf",
@@ -16,9 +19,30 @@
       "publication_date": null,
       "page": "1",
       "section": "Q: What is the maximum deposit amount insured by the DICGC?",
-      "quote": "Presently, each depositor in a bank is insured upto a maximum of ₹ 5,00,000 /- (Rupees Five Lakhs only) for both principal and interest amount held by him/her in the “same right and same capacity”"
+      "quote": "Presently, each depositor in a bank is insured upto a maximum of ₹ 5,00,000 /- (Rupees Five Lakhs only) for both principal and interest amount held by him/her in the “same right and same capacity” as on · the date of liquidation/cancellation of a bank's licence or the date on which the scheme of amalgamation/merger/reconstruction comes into force or the date of any direction is issued or any prohibition or order or scheme is made under any of the provisions of the Banking Regulation Act, 1949 and such direction, prohibition, order of scheme provides for restrictions on depositors of such bank."
     },
+    "interpretation": null,
     "corroborated_by": [
+      {
+        "source_id": "dicgc-leaflet-2025-26",
+        "url": "https://www.dicgc.org.in/sites/default/files/2026-12/dicgc-informationleaflet-2025-26.pdf",
+        "authority": "DICGC",
+        "title": "DICGC Information Leaflet 2025-26",
+        "publication_date": null,
+        "page": "1",
+        "section": "Q: maximum deposit amount insured (branches)",
+        "quote": "The deposits kept in different branches of a bank are aggregated for the purpose of insurance cover and a maximum amount of upto ₹ 5,00,000 /- (Rupees Five Lakhs only) is paid."
+      },
+      {
+        "source_id": "dicgc-leaflet-2025-26",
+        "url": "https://www.dicgc.org.in/sites/default/files/2026-12/dicgc-informationleaflet-2025-26.pdf",
+        "authority": "DICGC",
+        "title": "DICGC Information Leaflet 2025-26",
+        "publication_date": null,
+        "page": "1",
+        "section": "Q: Are deposits in different banks separately insured?",
+        "quote": "Are deposits in different banks separately insured? Yes. If you have deposits with more than one bank, deposit insurance coverage limit is applied separately to the deposits in each bank."
+      },
       {
         "source_id": "dicgc-faqs",
         "url": "https://www.dicgc.org.in/FAQs",
@@ -38,6 +62,16 @@
         "page": null,
         "section": "Guide: principal and accrued interest",
         "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
+      },
+      {
+        "source_id": "rbi-fame-4th-edition-2024",
+        "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+        "authority": "RBI",
+        "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+        "publication_date": null,
+        "page": "41",
+        "section": "FAME Message 20: Deposit Insurance",
+        "quote": "Each depositor in a bank is insured upto a maximum of ` 5 lakh for both principal and interest amount held by him in the ‘’same right and same capacity”"
       }
     ],
     "scope": {
@@ -89,6 +123,7 @@
       "section": "FAQ: claims of banks under All-Inclusive Directions",
       "quote": "Section 18A (with effect from September 01, 2021) read with Section 16 of the DICGC Act, 1961, the Corporation is liable to settle deposit insurance claims of insured banks placed under All-Inclusive Directions (AID) within 90 days, subject to submission of a list showing outstanding deposits of each depositor by the insured bank within the statutory timeline of 45 days of imposition of AID by RBI."
     },
+    "interpretation": null,
     "corroborated_by": [
       {
         "source_id": "dicgc-guide",
@@ -124,6 +159,266 @@
       "verified_by": null,
       "verified_on": null,
       "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "dicgc.liquidation_claim_payment_months",
+    "category": "deposit_insurance_protection",
+    "label": "DICGC payment to the liquidator of a bank in liquidation",
+    "rule": "If a bank goes into liquidation, DICGC is liable to pay the liquidator the claim amount of each depositor, up to five lakh rupees, within two months of receiving the claim list from the liquidator.",
+    "value": 2,
+    "unit": "months",
+    "qualifier": "from receipt of the claim list from the liquidator",
+    "attributes": {},
+    "source": {
+      "source_id": "dicgc-faqs",
+      "url": "https://www.dicgc.org.in/FAQs",
+      "authority": "DICGC",
+      "title": "FAQ | DICGC",
+      "publication_date": null,
+      "page": null,
+      "section": "FAQ: When is DICGC liable to pay?",
+      "quote": "If a bank goes into liquidation, DICGC is liable to pay to the liquidator the claim amount of each depositor up to Rupees five lakhs within two months from the date of receipt of claim list from the liquidator."
+    },
+    "interpretation": "The value 2 is the quote's 'two months' written as a number.",
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": null,
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": null
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "protection.unauthorised_txn_zero_liability_days",
+    "category": "deposit_insurance_protection",
+    "label": "Zero liability for unauthorised electronic transactions",
+    "rule": "If the customer was not negligent and informs the bank within 3 working days of an unauthorised electronic transaction, the customer has no liability.",
+    "value": 3,
+    "unit": "days",
+    "qualifier": "working days from the unauthorised transaction",
+    "attributes": {},
+    "source": {
+      "source_id": "rbi-fame-4th-edition-2024",
+      "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+      "authority": "RBI",
+      "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+      "publication_date": null,
+      "page": "34",
+      "section": "FAME Message 16: Customer Liability",
+      "quote": "If there is no negligence of the customer, and the customer informs the bank immediately (within 3 working days of the unauthorized transaction), there is no liability of the customer"
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "rbi-cb-responsible-business-conduct-2025",
+      "status": "pending",
+      "note": "Reviewer to confirm which 2025 Direction now carries the customer-liability rules."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "FAME (Fourth Edition, February 2024) is RBI educational material restating RBI instructions. RBI consolidated its directions on 28 Nov 2025; compare with the current Direction before use."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "protection.unauthorised_txn_bank_timelines",
+    "category": "deposit_insurance_protection",
+    "label": "Bank timelines after a reported unauthorised transaction",
+    "rule": "The bank must credit the amount involved within 10 working days of the customer's notification and resolve the complaint within 90 days.",
+    "value": 10,
+    "unit": "days",
+    "qualifier": "working days from the customer's notification",
+    "attributes": {
+      "complaint_resolution_days": 90
+    },
+    "source": {
+      "source_id": "rbi-fame-4th-edition-2024",
+      "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+      "authority": "RBI",
+      "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+      "publication_date": null,
+      "page": "34",
+      "section": "FAME Message 16: Bank's responsibility",
+      "quote": "The bank must resolve your complaint within 90 days l Bank shall credit the amount involved to the customer’s account within 10 working days from the date of such notification by customer"
+    },
+    "interpretation": "The booklet does not say whether the credit is provisional; check the Direction.",
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "rbi-cb-responsible-business-conduct-2025",
+      "status": "pending",
+      "note": "Reviewer to confirm which 2025 Direction now carries this rule."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "FAME (Fourth Edition, February 2024) is RBI educational material restating RBI instructions. RBI consolidated its directions on 28 Nov 2025; compare with the current Direction before use."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "protection.failed_atm_txn_compensation",
+    "category": "deposit_insurance_protection",
+    "label": "Failed ATM transaction: resolution time and compensation",
+    "rule": "Banks are required to resolve a failed ATM transaction within T+5 days, or else pay the customer compensation of ₹ 100 per day.",
+    "value": 100,
+    "unit": "INR",
+    "qualifier": "per day of delay",
+    "attributes": {
+      "resolve_within": "T+5 days"
+    },
+    "source": {
+      "source_id": "rbi-fame-4th-edition-2024",
+      "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+      "authority": "RBI",
+      "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+      "publication_date": null,
+      "page": "32",
+      "section": "FAME Message 15: ATM transactions",
+      "quote": "Banks are required to resolve failed ATM transaction within T+5 days, else pay compensation to you @ ` 100 per day"
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": null,
+      "status": "pending",
+      "note": "The governing RBI instruction (turnaround time for failed transactions) is not in either registry; add it before review."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "FAME (Fourth Edition, February 2024) is RBI educational material restating RBI instructions. RBI consolidated its directions on 28 Nov 2025; compare with the current Direction before use."
+    },
+    "supersedes": [],
+    "superseded_by": null
+  },
+  {
+    "id": "complaints.ombudsman_wait_days",
+    "category": "deposit_insurance_protection",
+    "label": "When to approach the RBI Ombudsman",
+    "rule": "A complainant must first approach the regulated entity; if the complaint is not redressed or answered within 30 days, or the reply is unsatisfactory, they can complain to the RBI Ombudsman.",
+    "value": 30,
+    "unit": "days",
+    "qualifier": "after complaining to the regulated entity",
+    "attributes": {},
+    "source": {
+      "source_id": "rbi-fame-4th-edition-2024",
+      "url": "https://www.rbi.org.in/commonman/images/FAME202426022024.pdf",
+      "authority": "RBI",
+      "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
+      "publication_date": null,
+      "page": "44",
+      "section": "FAME Message 21: When to approach the RBI Ombudsman",
+      "quote": "For redress of grievance, the complainant must first approach the concerned RE. If the complaint lodged with the RE is not redressed / no reply is received within a period of 30 days, or, if the complainant is not satisfied with the reply given by the RE, the complainant can lodge the complaint with the RBI Ombudsman."
+    },
+    "interpretation": null,
+    "corroborated_by": [],
+    "scope": {
+      "restricted_to": null,
+      "not_for": []
+    },
+    "cross_check": {
+      "against": "rbi-ios-2021",
+      "status": "pending",
+      "note": "Compare with the Integrated Ombudsman Scheme, 2021 as amended."
+    },
+    "applies": {
+      "basis": "stated_as_current_on_retrieval",
+      "from": null,
+      "to": null,
+      "financial_years": [],
+      "assessment_years": [],
+      "tax_regime": null,
+      "conditions": null
+    },
+    "retrieved_on": "2026-12-23",
+    "review_by": "2027-12-23",
+    "status": "DRAFT",
+    "verification": {
+      "prepared_by": "Claude (AI draft extraction; not verification)",
+      "prepared_on": "2026-12-23",
+      "verified_by": null,
+      "verified_on": null,
+      "reviewer_notes": "FAME (Fourth Edition, February 2024) is RBI educational material restating RBI instructions. RBI consolidated its directions on 28 Nov 2025; compare with the current Direction before use."
     },
     "supersedes": [],
     "superseded_by": null

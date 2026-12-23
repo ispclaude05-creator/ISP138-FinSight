@@ -1,0 +1,212 @@
+[
+  {
+    "topic": "Budgeting and monthly cash flow",
+    "status": "partial",
+    "covered_by": [
+      "personal_finance.what_is_a_budget",
+      "personal_finance.saving_first"
+    ],
+    "gap": "Only RBI FAME's general guidance. No official source on monthly cash-flow planning beyond 'income minus expenditure'.",
+    "keywords": []
+  },
+  {
+    "topic": "Emergency funds",
+    "status": "gap",
+    "covered_by": [],
+    "gap": "No collected source discusses an emergency fund. FAME only says to keep 'some portion' of savings in liquid assets (personal_finance.saving_first); that is not guidance on emergency funds and must not be presented as such.",
+    "keywords": [
+      "emergency fund",
+      "emergency funds",
+      "rainy day fund",
+      "emergency corpus",
+      "इमरजेंसी फंड",
+      "aapat fund"
+    ]
+  },
+  {
+    "topic": "Banking and bank deposits",
+    "status": "partial",
+    "covered_by": [
+      "banking_kyc.nomination",
+      "banking_kyc.fixed_deposits_premature_withdrawal",
+      "banking_kyc.account_safety_habits",
+      "banking_kyc.inoperative_accounts",
+      "banking_kyc.payments_and_small_finance_banks",
+      "banking_kyc.business_correspondents",
+      "banking.inoperative_account_period",
+      "banking.inoperative_account_activation",
+      "banking.payments_bank_deposit_limit"
+    ],
+    "gap": "Rules come from FAME (Feb 2024) and carry pending cross-checks against the RBI 2025 Directions (proposed, not collected). No KYC document list, no deposit interest rates.",
+    "keywords": [
+      "kyc documents",
+      "fd rate",
+      "fd interest rate",
+      "savings account interest rate",
+      "minimum balance"
+    ]
+  },
+  {
+    "topic": "Responsible borrowing and credit scores",
+    "status": "partial",
+    "covered_by": [
+      "loans_emi.improving_credit_score",
+      "loans_emi.credit_report_errors",
+      "loans_emi.responsible_borrowing",
+      "credit.free_full_credit_report"
+    ],
+    "gap": "No credit information company or RBI credit-reporting Direction collected.",
+    "keywords": []
+  },
+  {
+    "topic": "Loan and EMI concepts",
+    "status": "partial",
+    "covered_by": [
+      "loans_emi.what_is_emi",
+      "loans_emi.annualise_interest",
+      "loans_emi.digital_lending_apps",
+      "loans_emi.fake_loan_offers"
+    ],
+    "gap": "No official source on EMI calculation, floating rates, prepayment charges or loan interest rates. FinSight's engine does arithmetic; rules on loans need the RBI 2025 Directions (proposed).",
+    "keywords": [
+      "prepayment charge",
+      "foreclosure charge",
+      "floating rate",
+      "repo rate",
+      "home loan rate",
+      "loan interest rate"
+    ]
+  },
+  {
+    "topic": "Mutual fund fundamentals and investment risks",
+    "status": "gap",
+    "covered_by": [
+      "personal_finance.risk_vs_return",
+      "personal_finance.diversification",
+      "personal_finance.safety_liquidity_return"
+    ],
+    "gap": "No SEBI or AMFI source collected. RBI FAME covers risk vs return and diversification in general terms and mentions mutual funds only as an example; there is nothing on what a mutual fund is, NAV, SIP, expense ratio, riskometer or fund categories.",
+    "keywords": [
+      "mutual fund",
+      "mutual funds",
+      "sip",
+      "nav",
+      "expense ratio",
+      "riskometer",
+      "elss",
+      "index fund",
+      "equity fund",
+      "debt fund",
+      "म्यूचुअल फंड"
+    ]
+  },
+  {
+    "topic": "PPF, EPF and NPS",
+    "status": "partial",
+    "covered_by": [
+      "savings_schemes.nps_tier1_tier2",
+      "savings_schemes.nps_exit_types",
+      "nps.all_citizen.max_age_in_individual_account",
+      "nps.all_citizen.entry_age_page",
+      "nps.all_citizen.entry_age_faq",
+      "nps.all_citizen.normal_exit_age"
+    ],
+    "gap": "EPF and PPF: none (EPFO refused access; NSI did not respond: register rows 10-12, 20-23). NPS: PFRDA pages conflict on entry age (18-85 vs 18-70) and the exit FAQ predates the July 2026 amendment, so every NPS fact is blocked until checked against the regulations.",
+    "keywords": [
+      "ppf",
+      "public provident fund",
+      "epf",
+      "provident fund",
+      "pf withdrawal",
+      "pf balance",
+      "uan",
+      "epfo",
+      "small savings",
+      "sukanya",
+      "nsc",
+      "kvp",
+      "post office",
+      "scss",
+      "पीपीएफ",
+      "पीएफ",
+      "pf"
+    ]
+  },
+  {
+    "topic": "Deposit insurance",
+    "status": "covered",
+    "covered_by": [
+      "dicgc.cover_per_depositor_per_bank",
+      "dicgc.aid_claim_settlement_days",
+      "dicgc.liquidation_claim_payment_months",
+      "deposit_insurance_protection.how_dicgc_cover_works",
+      "deposit_insurance_protection.what_dicgc_does_not_cover"
+    ],
+    "gap": "DICGC Act copy (proposed source) not collected; the facts rest on DICGC's own leaflet, FAQ and guide.",
+    "keywords": []
+  },
+  {
+    "topic": "Financial fraud and digital payment safety",
+    "status": "covered",
+    "covered_by": [
+      "deposit_insurance_protection.phishing_links",
+      "deposit_insurance_protection.vishing_calls",
+      "deposit_insurance_protection.qr_code_scams",
+      "deposit_insurance_protection.screen_sharing_apps",
+      "deposit_insurance_protection.unauthorised_transactions",
+      "deposit_insurance_protection.atm_safety",
+      "deposit_insurance_protection.too_good_to_be_true",
+      "banking_kyc.upi_basics_and_safety",
+      "banking_kyc.online_banking_safety",
+      "loans_emi.fake_loan_offers",
+      "protection.unauthorised_txn_zero_liability_days",
+      "protection.unauthorised_txn_bank_timelines",
+      "protection.failed_atm_txn_compensation"
+    ],
+    "gap": "BE(A)WARE's edition is unknown (blocked until a reviewer confirms currency). Liability and compensation rules come from FAME and need the current RBI Direction. No cybercrime reporting number from an official source collected.",
+    "keywords": [
+      "1930",
+      "cybercrime helpline",
+      "cyber crime number"
+    ]
+  },
+  {
+    "topic": "Salaried individual tax (AY 2026-27, Income Tax Act 1961)",
+    "status": "partial",
+    "covered_by": [
+      "income_tax_salaried.default_new_regime",
+      "income_tax_salaried.which_itr_salaried",
+      "income_tax_salaried.old_regime_deductions",
+      "tax.ay2026_27.deduction_80c_80ccc_80ccd1_limit",
+      "tax.ay2026_27.deduction_80ccd1b_limit",
+      "tax.ay2026_27.deduction_80d_self_family",
+      "tax.ay2026_27.deduction_80tta_limit",
+      "tax.ay2026_27.rebate_87a_new_regime",
+      "tax.ay2026_27.rebate_87a_old_regime",
+      "tax.ay2026_27.health_education_cess",
+      "tax.ay2026_27.itr1_total_income_limit"
+    ],
+    "gap": "No tax slabs or standard deduction facts yet (the slab table text needs careful row-by-row extraction); no HRA, no TDS. Nothing for Tax Year 2026-27 or the Income-tax Act, 2025 (out of scope by decision).",
+    "keywords": [
+      "tax slab",
+      "tax slabs",
+      "standard deduction",
+      "hra",
+      "house rent allowance",
+      "tds",
+      "form 16"
+    ]
+  },
+  {
+    "topic": "Insurance products and personalised investment advice",
+    "status": "out_of_scope",
+    "covered_by": [],
+    "gap": "Deferred by decision (V1 scope). Product recommendations are refused by the Compliance Guard.",
+    "keywords": [
+      "term insurance",
+      "health insurance plan",
+      "which policy",
+      "lic policy"
+    ]
+  }
+]

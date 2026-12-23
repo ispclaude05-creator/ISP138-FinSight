@@ -5,7 +5,8 @@
   "title": "Phishing links: how the fraud works and precautions",
   "topics": [
     "literacy",
-    "consumer_protection"
+    "consumer_protection",
+    "fraud"
   ],
   "keywords": [
     "fake website",
@@ -21,11 +22,22 @@
       "title": "BE(A)WARE - A booklet on Modus Operandi of Financial Fraudsters",
       "publication_date": null,
       "page": "6",
-      "section": "1. Phishing links: Modus Operandi and Precautions",
+      "section": "1. Phishing links: Modus Operandi",
       "quote": "Fraudsters create a third-party phishing website which looks like an existing genuine website, such as - a bank’s website or an e-commerce website or a search engine, etc. ➢ Links to these websites are circulated by fraudsters through Short Message Service (SMS) / social media / email / Instant Messenger, etc. ➢ Many customers click on the link without checking the detailed Uniform Resource Locator ( URL) and enter secure credentials such as Personal Identification Number ( PIN), One Time Password (OTP), Password, etc., which are captured and used by the fraudsters."
     }
   ],
+  "fact_ids": [],
   "corroborated_by": [
+    {
+      "source_id": "rbi-beaware",
+      "url": "https://m.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+      "authority": "RBI",
+      "title": "BE(A)WARE - A booklet on Modus Operandi of Financial Fraudsters",
+      "publication_date": null,
+      "page": "6",
+      "section": "1. Phishing links: Precautions",
+      "quote": "Do not click on unknown / unverified links and immediately delete such SMS / email sent by unknown sender to avoid accessing them by mistake in future."
+    },
     {
       "source_id": "rbi-beaware",
       "url": "https://m.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
@@ -45,19 +57,8 @@
       "page": "6",
       "section": "1. Phishing links: Precautions",
       "quote": "In case of suspicion, inform the police. ➢ local police/cybercrime branch immediately."
-    },
-    {
-      "source_id": "rbi-beaware",
-      "url": "https://m.rbi.org.in/commonperson/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
-      "authority": "RBI",
-      "title": "BE(A)WARE - A booklet on Modus Operandi of Financial Fraudsters",
-      "publication_date": null,
-      "page": "6",
-      "section": "1. Phishing links: Precautions",
-      "quote": "Do not click on unknown / unverified links and immediately delete such SMS / email sent by unknown sender to avoid accessing them by mistake in future."
     }
   ],
-  "fact_ids": [],
   "scope": {
     "restricted_to": null,
     "not_for": []
@@ -76,7 +77,7 @@
   "review_by": "2027-12-23",
   "status": "DRAFT",
   "verification": {
-    "prepared_by": "Claude (AI draft; not verification)",
+    "prepared_by": "Claude (AI draft extraction; not verification)",
     "prepared_on": "2026-12-23",
     "verified_by": null,
     "verified_on": null,

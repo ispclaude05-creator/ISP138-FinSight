@@ -24,6 +24,7 @@
       "quote": "Credit Score (a three digit number) indicates a borrower’s creditworthiness and is typically based on his/her credit history and other factors l It is given along with Credit Information Report issued by a Credit Information Company"
     }
   ],
+  "fact_ids": [],
   "corroborated_by": [
     {
       "source_id": "rbi-fame-4th-edition-2024",
@@ -32,11 +33,10 @@
       "title": "Financial Awareness Messages (FAME) - Fourth Edition - February 2024",
       "publication_date": null,
       "page": "12",
-      "section": "FAME Message 3: Credit Scores (how to improve)",
+      "section": "FAME Message 3: how to improve",
       "quote": "Borrow only within your means; i.e,. only so much as you can repay regularly & on time l Make sure you do not miss any repayment instalment l Repay loan earlier if you can as it creates good credit history"
     }
   ],
-  "fact_ids": [],
   "scope": {
     "restricted_to": null,
     "not_for": []
@@ -55,7 +55,7 @@
   "review_by": "2027-12-23",
   "status": "DRAFT",
   "verification": {
-    "prepared_by": "Claude (AI draft; not verification)",
+    "prepared_by": "Claude (AI draft extraction; not verification)",
     "prepared_on": "2026-12-23",
     "verified_by": null,
     "verified_on": null,

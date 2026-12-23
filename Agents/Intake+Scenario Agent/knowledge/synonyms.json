@@ -1,14 +1,133 @@
 {
-  "deposit insurance": ["dicgc", "insured", "insurance cover", "bank fail", "bank failure", "bank band", "bank doob", "bank dooba", "jama bima", "जमा बीमा", "बैंक डूब"],
-  "deposit": ["fd", "fixed deposit", "savings account", "jama", "जमा", "khata", "खाता"],
-  "budget": ["budgeting", "kharcha", "kharch", "खर्च", "बजट", "monthly plan", "expenses"],
-  "credit score": ["cibil", "credit report", "credit history", "credit information", "क्रेडिट स्कोर"],
-  "loan": ["emi", "karz", "karza", "कर्ज", "लोन", "borrow", "borrowing", "udhaar", "उधार"],
-  "tax": ["income tax", "itr", "aaykar", "आयकर", "टैक्स", "return"],
-  "deduction": ["80c", "80ccd", "80d", "chhoot", "छूट", "exemption"],
-  "rebate": ["87a", "tax rebate"],
-  "nps": ["national pension system", "pension", "पेंशन", "tier i", "tier 1"],
-  "withdrawal": ["exit", "nikasi", "निकासी", "withdraw", "paisa nikalna"],
-  "fraud": ["scam", "phishing", "dhokha", "धोखा", "thagi", "ठगी", "otp", "fake link"],
-  "claim": ["claims", "payment", "settle", "settlement", "paisa wapas"]
+  "deposit insurance": [
+    "dicgc",
+    "insured",
+    "insurance cover",
+    "bank fail",
+    "bank failure",
+    "bank band",
+    "bank doob",
+    "bank dooba",
+    "jama bima",
+    "जमा बीमा",
+    "बैंक डूब"
+  ],
+  "deposit": [
+    "fd",
+    "fixed deposit",
+    "savings account",
+    "jama",
+    "जमा",
+    "khata",
+    "खाता"
+  ],
+  "budget": [
+    "budgeting",
+    "kharcha",
+    "kharch",
+    "खर्च",
+    "बजट",
+    "monthly plan",
+    "expenses"
+  ],
+  "credit score": [
+    "cibil",
+    "credit report",
+    "credit history",
+    "credit information",
+    "क्रेडिट स्कोर"
+  ],
+  "loan": [
+    "emi",
+    "karz",
+    "karza",
+    "कर्ज",
+    "लोन",
+    "borrow",
+    "borrowing",
+    "udhaar",
+    "उधार"
+  ],
+  "tax": [
+    "income tax",
+    "itr",
+    "aaykar",
+    "आयकर",
+    "टैक्स",
+    "return",
+    "टैक्स व्यवस्था",
+    "कर"
+  ],
+  "deduction": [
+    "80c",
+    "80ccd",
+    "80d",
+    "chhoot",
+    "छूट",
+    "exemption"
+  ],
+  "rebate": [
+    "87a",
+    "tax rebate"
+  ],
+  "nps": [
+    "national pension system",
+    "pension",
+    "पेंशन",
+    "tier i",
+    "tier 1"
+  ],
+  "withdrawal": [
+    "exit",
+    "nikasi",
+    "निकासी",
+    "withdraw",
+    "paisa nikalna"
+  ],
+  "fraud": [
+    "scam",
+    "phishing",
+    "dhokha",
+    "धोखा",
+    "thagi",
+    "ठगी",
+    "otp",
+    "fake link",
+    "ओटीपी",
+    "फ्रॉड",
+    "धोखाधड़ी",
+    "scammer"
+  ],
+  "claim": [
+    "claims",
+    "payment",
+    "settle",
+    "settlement",
+    "paisa wapas"
+  ],
+  "saving": [
+    "savings",
+    "save",
+    "bachat",
+    "बचत",
+    "बचाना"
+  ],
+  "nomination": [
+    "nominee",
+    "nominate",
+    "नॉमिनी",
+    "नामांकन"
+  ],
+  "entry": [
+    "join",
+    "enrol",
+    "enroll",
+    "eligible",
+    "eligibility",
+    "subscribe"
+  ],
+  "regime": [
+    "व्यवस्था",
+    "regime"
+  ]
 }

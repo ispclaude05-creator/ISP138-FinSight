@@ -39,6 +39,19 @@ def numbers(text):
     return {float(n.replace(",", "")) for n in _NUM.findall(str(text)) if n.replace(",", "").replace(".", "")}
 
 
+_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
+_SCALE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(lakh|crore)", re.I)
+_AMOUNT = re.compile(r"(?:₹|`|rs\.?|inr)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:lakh|crore))?|\d[\d,]*(?:\.\d+)?\s*(?:%|per ?cent|lakh|crore)", re.I)
+
+
+def stated(text):
+    """Numbers a text states: digits, '5 lakh' as 500000, and the words one to twelve. Fixed rules, no interpretation."""
+    out = numbers(text)
+    out |= {float(n.replace(",", "")) * (1e5 if u.lower() == "lakh" else 1e7) for n, u in _SCALE.findall(text)}
+    out |= {float(_WORDS[w.lower()]) for w in re.findall(r"\b(" + "|".join(_WORDS) + r")\b", text, re.I)}
+    return out
+
+
 def refs(e):
     return ([e["source"]] if "source" in e else e["sources"]) + e["corroborated_by"]
 
@@ -106,18 +119,21 @@ def problems(e, sources, proposed=(), facts=()):
         if cur == "possibly_superseded" and not e["cross_check"]:
             out.append(f"{main['id']}: may be superseded: needs a cross_check against the later authority")
     if kind == "fact":
-        stated = numbers(e["source"]["quote"])
         claimed = numbers(e["value"]) | numbers(e["rule"]) | {n for v in e["attributes"].values() for n in numbers(v)}
-        if missing := sorted(claimed - stated):
+        if missing := sorted(claimed - stated(e["source"]["quote"])):
             out.append(f"numbers not in the quote: {missing}")
     else:
         if INJECTION.search(e["body"]):
             out.append("body reads as an instruction to the model")
         by_id = {f["id"]: f for f in facts}
         out += [f"lists unknown fact {i}" for i in e["fact_ids"] if i not in by_id]
-        allowed = {n for i in e["fact_ids"] if i in by_id for n in numbers(by_id[i]["value"]) | {x for v in by_id[i]["attributes"].values() for x in numbers(v)}}
-        if stray := sorted(numbers(e["body"]) - allowed):
-            out.append(f"body states numbers that are not listed facts: {stray}")
+        facts_say = {n for i in e["fact_ids"] if i in by_id for n in numbers(by_id[i]["value"]) | {x for v in by_id[i]["attributes"].values() for x in numbers(v)}}
+        amounts = {n for m in _AMOUNT.findall(e["body"]) for n in stated(m)}   # money and rates: only from listed facts
+        if stray := sorted(amounts - facts_say):
+            out.append(f"body states amounts that are not listed facts: {stray}")
+        quotes_say = {n for r in refs(e) for n in numbers(r["quote"])}   # section numbers, years: must be quoted
+        if stray := sorted(numbers(_AMOUNT.sub(" ", e["body"])) - facts_say - quotes_say):
+            out.append(f"body states numbers not in its quotes or facts: {stray}")
     if e["category"] == "income_tax_salaried":
         if not e["applies"]["assessment_years"] and not e["applies"]["financial_years"]:
             out.append("tax entry without its assessment or financial year")
@@ -146,7 +162,7 @@ def blockers(e, sources, proposed=(), today=None):
         out.append(f"source currency is {cur}")
     cc = e["cross_check"]
     if cc and cc["status"] != "consistent":
-        out.append(f"cross-check against {cc['against']} is {cc['status']}")
+        out.append(f"cross-check against {cc['against'] or 'the primary source'} is {cc['status']}")
     if e["superseded_by"] or e["status"] in ("SUPERSEDED", "EXPIRED", "REJECTED"):
         out.append("superseded or expired")
     if e["review_by"] < today:
@@ -191,7 +207,9 @@ def search(query, mode="serve", today=None, limit=5, data=None):
         if mode == "serve" and why:
             continue
         hits.append({"score": score, "entry": e, "blockers": why, "citation": cite(e, sources)})
-    return sorted(hits, key=lambda h: -h["score"])[:limit]
+    hits = sorted(hits, key=lambda h: -h["score"])
+    # shortcut: a fixed relative cutoff; revisit with the team's held-out questions
+    return [h for h in hits if h["score"] * 2 >= hits[0]["score"]][:limit] if hits else []
 
 
 def cite(e, sources):
@@ -229,6 +247,48 @@ def claim_check(draft, cited_ids, today=None, data=None):
     if not cited_ids and (m := REGULATORY.search(draft)):
         reasons.append(f"regulatory claim without a citation: {m.group(0)!r}")
     return values, reasons
+
+
+COVERAGE = json.loads((KB / "coverage.json").read_text())
+
+
+def known_gap(query):
+    """The coverage topic a query names, if it is one the knowledge base records as missing or out of scope."""
+    q, words = query.lower(), set(re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", query.lower()))
+    for t in COVERAGE:
+        if any((k in q) if " " in k else (k in words) for k in t["keywords"]):
+            return t
+    return None
+
+
+def decide(query, today=None, data=None, asks_for_product=None):
+    """What the assistant may do with a question (see ANSWER_BEHAVIOUR.md). Returns (behaviour, hits):
+    refuse_advice | out_of_scope_period | answer | outdated | conflicting | unverified | known_gap | out_of_scope | no_source.
+    The most relevant hit decides: a servable entry ranked below a blocked one never answers in its place.
+    Only "answer" lets the assistant state knowledge-base content as current; its hits are the servable entries."""
+    if asks_for_product and asks_for_product(query):
+        return "refuse_advice", []
+    data = data or load()
+    if any(x.lower() in query.lower() for e in data[2] + data[3] for x in e["scope"]["not_for"]):
+        return "out_of_scope_period", []
+    hits = search(query, "review", today, data=data)
+    gap = known_gap(query)
+    if gap and (not hits or not gap_named_in(gap, query, hits[0]["entry"])):
+        return ("out_of_scope" if gap["status"] == "out_of_scope" else "known_gap"), []
+    if not hits:
+        return "no_source", []
+    why = " ".join(hits[0]["blockers"])
+    if not why:
+        return "answer", [h for h in hits if not h["blockers"]]
+    return ("outdated" if "currency is outdated" in why else "conflicting" if "is conflicts" in why else "unverified"), hits
+
+
+def gap_named_in(gap, query, e):
+    """True if every gap keyword the query uses also appears in the entry, i.e. the entry is about that thing."""
+    q = query.lower()
+    text = json.dumps({k: e.get(k) for k in ("label", "title", "keywords", "rule", "body")}, ensure_ascii=False).lower()
+    used = [k for k in gap["keywords"] if k in q]
+    return all(k in text for k in used)
 
 
 if __name__ == "__main__":

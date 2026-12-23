@@ -22,7 +22,7 @@ def errors(schema, doc):
 
 FACT = {
     "id": "test.synthetic_limit", "category": "deposit_insurance_protection", "label": "Synthetic test limit",
-    "rule": "A synthetic rule used only by this test.", "value": 12345, "unit": "INR", "qualifier": None, "attributes": {},
+    "rule": "A synthetic rule used only by this test.", "value": 12345, "unit": "INR", "qualifier": None, "attributes": {}, "interpretation": None,
     "source": {"source_id": "test-source", "url": "https://example.gov.in/test.pdf", "authority": "DICGC", "title": "Test document",
                "publication_date": None, "page": "1", "section": "Para 1", "quote": "A synthetic quotation for tests."},
     "applies": {"basis": "effective_date_stated", "from": "2026-01-01", "to": None, "financial_years": [], "assessment_years": [], "tax_regime": None, "conditions": None},

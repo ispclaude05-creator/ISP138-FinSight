@@ -14,6 +14,7 @@ Every significant decision, in one table. Detail lives in each ADR. Source colum
 | [ADR-0008](../adr/ADR-0008-delete-raw-statements.md) | Delete raw statements | Privacy | Accepted (per brief) | UNKNOWN | Brief |
 | [ADR-0009](../adr/ADR-0009-compliance-guard-never-rewrites.md) | Guard never rewrites | Architecture | Accepted | Before 15 Dec 2026 | Reflection docs |
 | [ADR-0010](../adr/ADR-0010-build-small-individual-product-first.md) | Build the small individual product first | Strategy | Accepted for scope | Before 15 Dec 2026 | Reflection docs |
+| [ADR-0011](../adr/ADR-0011-verified-financial-knowledge-base.md) | Verified financial knowledge base in the repository | Architecture | Proposed | 23 Dec 2026 | Team request |
 | — | Never move money for users | Product | Accepted (per brief); no ADR | UNKNOWN | Brief |
 | — | Synthetic data only in development | Engineering | Accepted; no ADR | UNKNOWN | Brief, reflection docs |
 | OD-1 | Who pays first | Business | **Open** | — | [Open decisions](open-decisions.md#od-1) |
@@ -24,6 +25,7 @@ Newest first. Add one line whenever a decision is made or changed.
 
 | Date | Change |
 |---|---|
+| 23 Dec 2026 | ADR-0011 proposed: verified knowledge base (phases 1-2 built) |
 | 16 Dec 2026 | Register created; ADR-0001 to ADR-0010 reconstructed from secondary sources |
 | Before 15 Dec 2026 | Roast Room → ADR-0010 |
 | Before 15 Dec 2026 | Grilling → ADR-0001, 0003, 0004, 0009 |

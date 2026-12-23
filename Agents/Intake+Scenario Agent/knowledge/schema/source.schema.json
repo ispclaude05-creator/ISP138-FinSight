@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source.schema.json",
+  "title": "Source registry entry (sources.json is an array of these)",
+  "description": "One official document. This registry is also the acquisition manifest: entries start as to_obtain. A team member downloads the official file, stores it in sources/files/, and records the exact URL, the date and the SHA-256. Facts and passages cite only documents whose acquisition status is obtained.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "authority", "title", "doc_type", "reference", "publication_date", "categories", "priority", "needed_for", "acquisition", "supersession_check", "notes"],
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "authority": {"$ref": "common.schema.json#/$defs/authority"},
+    "title": {"type": "string", "minLength": 3, "description": "Title as expected. Correct it to the exact title on the downloaded document."},
+    "doc_type": {"enum": ["act", "rules", "scheme", "regulations", "master_direction", "master_circular", "circular", "notification", "office_memorandum", "press_release", "guide", "faq", "web_page", "list"]},
+    "reference": {"type": ["string", "null"], "description": "Circular, notification or G.S.R. number; null until read off the document."},
+    "publication_date": {"$ref": "common.schema.json#/$defs/nullable_date"},
+    "categories": {"type": "array", "minItems": 1, "items": {"$ref": "common.schema.json#/$defs/category"}},
+    "priority": {"enum": ["P1", "P2"], "description": "P1: needed for V1 facts or passages. P2: useful, can follow."},
+    "needed_for": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "The facts and passages planned from this document."},
+    "acquisition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "official_site", "where_to_find", "url", "url_confirmed", "file", "sha256", "retrieved_on", "retrieved_by"],
+      "properties": {
+        "status": {"enum": ["to_obtain", "obtained", "unavailable"]},
+        "official_site": {"type": "string", "pattern": "^https://"},
+        "where_to_find": {"type": "string", "minLength": 5},
+        "url": {"type": ["string", "null"], "pattern": "^https://", "description": "Exact URL the file was downloaded from. Null until someone has opened it."},
+        "url_confirmed": {"type": "boolean"},
+        "file": {"type": ["string", "null"], "description": "Path under knowledge/sources/files/."},
+        "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "retrieved_on": {"$ref": "common.schema.json#/$defs/nullable_date"},
+        "retrieved_by": {"type": ["string", "null"]}
+      },
+      "if": {"properties": {"status": {"const": "obtained"}}},
+      "then": {"properties": {"url": {"type": "string"}, "url_confirmed": {"const": true}, "file": {"type": "string"},
+                              "sha256": {"type": "string"}, "retrieved_on": {"type": "string"}, "retrieved_by": {"type": "string"}}}
+    },
+    "supersession_check": {"type": "string", "description": "What to check on download: later amendments, replacements, the latest version."},
+    "notes": {"type": ["string", "null"]}
+  }
+}

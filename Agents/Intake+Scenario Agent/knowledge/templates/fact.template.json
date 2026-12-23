@@ -1,0 +1,27 @@
+{
+  "id": "<category-prefix>.<short_name>, e.g. dicgc.cover_per_depositor_per_bank",
+  "category": "<one of: personal_finance, banking_kyc, income_tax_salaried, savings_schemes, loans_emi, deposit_insurance_protection>",
+  "label": "<short name shown with the citation>",
+  "rule": "<the rule in one plain sentence, faithful to the quote>",
+  "value": "<the number, date or text exactly as the quote gives it; a JSON number for amounts and rates>",
+  "unit": "<INR | percent_per_year | percent | months | years | days | date | count | boolean | text>",
+  "qualifier": "<what it is per or of, or null>",
+  "attributes": {},
+  "source": {
+    "source_id": "<id in sources.json; its acquisition status must be obtained>",
+    "url": "<exact URL from sources.json>",
+    "authority": "<as in sources.json>",
+    "title": "<as in sources.json>",
+    "publication_date": "<YYYY-MM-DD or null, as in sources.json>",
+    "page": "<page in the stored PDF>",
+    "section": "<section, paragraph or clause>",
+    "quote": "<exact text copied from the document that states the value>"
+  },
+  "applies": {"from": "<YYYY-MM-DD or null>", "to": "<YYYY-MM-DD or null>", "financial_years": ["<YYYY-YY>"], "tax_regime": null, "conditions": "<who it applies to, or null>"},
+  "retrieved_on": "<YYYY-MM-DD the source file was downloaded>",
+  "review_by": "<YYYY-MM-DD: next quarter for quarterly rates; next 1 April for tax; otherwise one year>",
+  "status": "DRAFT",
+  "verification": {"prepared_by": "<name, or Claude (draft)>", "prepared_on": "<YYYY-MM-DD>", "verified_by": null, "verified_on": null, "reviewer_notes": null},
+  "supersedes": [],
+  "superseded_by": null
+}

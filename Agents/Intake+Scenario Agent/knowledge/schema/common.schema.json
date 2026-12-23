@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Shared definitions for FinSight knowledge entries",
+  "$defs": {
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "nullable_date": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,80}$"},
+    "category": {"enum": ["personal_finance", "banking_kyc", "income_tax_salaried", "savings_schemes", "loans_emi", "deposit_insurance_protection"]},
+    "authority": {"enum": ["RBI", "SEBI", "CBDT", "Income Tax Department", "EPFO", "PFRDA", "DICGC", "National Savings Institute", "Ministry of Finance"]},
+    "status": {
+      "description": "Every entry starts DRAFT. Only a named human reviewer may set VERIFIED. Only VERIFIED entries whose applicable period covers the date asked about are ever served.",
+      "enum": ["DRAFT", "VERIFIED", "SUPERSEDED", "EXPIRED", "REJECTED"]
+    },
+    "source_ref": {
+      "description": "Where the entry comes from. authority, title, url and publication_date must match the source registry entry for source_id.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "url", "authority", "title", "publication_date", "page", "section", "quote"],
+      "properties": {
+        "source_id": {"$ref": "#/$defs/id"},
+        "url": {"type": "string", "pattern": "^https://"},
+        "authority": {"$ref": "#/$defs/authority"},
+        "title": {"type": "string", "minLength": 3},
+        "publication_date": {"$ref": "#/$defs/nullable_date"},
+        "page": {"type": ["string", "null"], "description": "Page number(s) in the stored PDF, e.g. \"12\" or \"12-13\"; null only for a web page."},
+        "section": {"type": "string", "minLength": 1, "description": "Section, paragraph, rule or clause, e.g. \"Section 80C(1)\" or \"Para 3.2\"."},
+        "quote": {"type": "string", "minLength": 10, "description": "Exact supporting text, copied character for character from the stored document."}
+      }
+    },
+    "applies": {
+      "description": "Applicable period. Give a start date, financial years, or both. to = null means in force until superseded.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "financial_years", "conditions"],
+      "properties": {
+        "from": {"$ref": "#/$defs/nullable_date"},
+        "to": {"$ref": "#/$defs/nullable_date"},
+        "financial_years": {"type": "array", "items": {"type": "string", "pattern": "^\\d{4}-\\d{2}$"}, "description": "Indian financial / tax years, e.g. \"2025-26\"."},
+        "tax_regime": {"enum": ["new", "old", "both", null]},
+        "conditions": {"type": ["string", "null"], "description": "Who or what the rule applies to, e.g. \"resident individuals below 60\"."}
+      },
+      "anyOf": [{"properties": {"from": {"type": "string"}}}, {"properties": {"financial_years": {"minItems": 1}}}]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prepared_by", "prepared_on", "verified_by", "verified_on", "reviewer_notes"],
+      "properties": {
+        "prepared_by": {"type": "string", "minLength": 2, "description": "Who drafted it, e.g. \"Claude (draft)\" or a team member."},
+        "prepared_on": {"$ref": "#/$defs/date"},
+        "verified_by": {"type": ["string", "null"], "description": "Name of the human reviewer. Never an AI."},
+        "verified_on": {"$ref": "#/$defs/nullable_date"},
+        "reviewer_notes": {"type": ["string", "null"]}
+      }
+    },
+    "lifecycle": {
+      "description": "Fields every fact and passage carries, with the verification rules.",
+      "type": "object",
+      "required": ["status", "retrieved_on", "review_by", "applies", "verification", "supersedes", "superseded_by"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "retrieved_on": {"$ref": "#/$defs/date"},
+        "review_by": {"$ref": "#/$defs/date"},
+        "applies": {"$ref": "#/$defs/applies"},
+        "verification": {"$ref": "#/$defs/verification"},
+        "supersedes": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "superseded_by": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "DRAFT"}}},
+         "then": {"properties": {"verification": {"properties": {"verified_by": {"type": "null"}, "verified_on": {"type": "null"}}}}}},
+        {"if": {"properties": {"status": {"const": "VERIFIED"}}},
+         "then": {"properties": {"verification": {"properties": {
+           "verified_by": {"type": "string", "minLength": 2, "not": {"pattern": "(?i)claude|\\bai\\b|gpt|llm|bot|automat"}},
+           "verified_on": {"type": "string"}}}}}},
+        {"if": {"properties": {"status": {"const": "SUPERSEDED"}}},
+         "then": {"properties": {"superseded_by": {"type": "string"}}}}
+      ]
+    }
+  }
+}

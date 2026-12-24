@@ -92,7 +92,7 @@ def chime(at, g=0.07):
 
 whoosh(S['s2'] - .3, 1.0, 0.11)
 for k in ('s3', 's4', 's5', 's6'): whoosh(S[k], 0.7, 0.05)
-whoosh(S['end'] + 0.6, 1.4, 0.09)
+whoosh(S['price'], 1.0, 0.09); whoosh(S['end'] + 0.6, 1.4, 0.09)
 chime(1.6); chime(S['end'] + 3.1, 0.06)
 at = lambda k, f: S[k] + f / (30 * R[k])   # capture frame -> video time
 CLICKS = {'s2': (55, 105, 354), 's3': (214, 259, 339), 's4': (31, 127, 185, 239, 287, 329), 's5': (31, 111, 207), 's6': (61, 111)}

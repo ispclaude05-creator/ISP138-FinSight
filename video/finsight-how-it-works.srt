@@ -15,50 +15,58 @@ Start by uploading your bank statement.
 FinSight reads every line, and you check and confirm the numbers.
 
 5
-00:00:20,000 --> 00:00:22,160
+00:00:19,500 --> 00:00:21,660
 See exactly where your money goes.
 
 6
-00:00:22,160 --> 00:00:24,380
+00:00:21,660 --> 00:00:23,880
 Then ask how much is safe to spend.
 
 7
-00:00:24,380 --> 00:00:28,260
+00:00:23,880 --> 00:00:27,760
 FinSight's engine works it out, so every goal stays on track.
 
 8
-00:00:35,000 --> 00:00:36,390
+00:00:33,000 --> 00:00:34,390
 Planning something bigger?
 
 9
-00:00:36,390 --> 00:00:41,310
+00:00:34,390 --> 00:00:39,310
 Set a goal, and FinSight shows what it takes each month, and the earliest you can get there.
 
 10
-00:00:45,000 --> 00:00:47,570
+00:00:41,500 --> 00:00:44,070
 Wondering what changes if your salary goes up?
 
 11
-00:00:47,570 --> 00:00:50,820
+00:00:44,070 --> 00:00:47,320
 Ask a what-if, and see your whole month, before and after.
 
 12
-00:00:54,000 --> 00:00:58,130
+00:00:50,000 --> 00:00:54,130
 And when a question needs product advice, FinSight never guesses.
 
 13
-00:00:58,130 --> 00:01:01,570
+00:00:54,130 --> 00:00:57,570
 It points you to a SEBI-registered investment adviser.
 
 14
-00:01:04,200 --> 00:01:05,080
-Spend safely.
+00:00:58,600 --> 00:00:59,670
+Start free.
 
 15
-00:01:05,080 --> 00:01:06,500
-Plan with confidence.
+00:00:59,670 --> 00:01:06,790
+FinSight Plus is coming soon, at a proposed ₹149 a month, or ₹999 a year.
 
 16
-00:01:06,500 --> 00:01:08,660
+00:01:08,700 --> 00:01:09,580
+Spend safely.
+
+17
+00:01:09,580 --> 00:01:11,000
+Plan with confidence.
+
+18
+00:01:11,000 --> 00:01:13,160
 Get started with FinSight today.
 

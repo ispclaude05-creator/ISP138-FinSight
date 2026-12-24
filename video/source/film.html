@@ -47,6 +47,23 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#020b16;font-fam
 #eline2{position:absolute;left:0;right:0;text-align:center;font-size:30px;font-weight:600;color:#E5B66F}
 #eurl{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;font-weight:600;padding:14px 30px;border-radius:40px;border:1px solid rgba(229,182,111,.5);background:rgba(229,182,111,.08);color:#fff;white-space:nowrap}
 #disc{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-size:20px;color:#8ea6bf;letter-spacing:.3px}
+#pchip{position:absolute;left:50%;top:96px;transform:translateX(-50%);font-size:15px;font-weight:700;letter-spacing:2px;color:#E5B66F;border:1px solid rgba(229,182,111,.55);padding:8px 16px;border-radius:30px;white-space:nowrap}
+#phead{position:absolute;left:0;right:0;top:140px;text-align:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:66px;letter-spacing:-1.5px}
+.pc{position:absolute;top:268px;width:440px;height:500px;border-radius:24px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);padding:40px 38px;box-shadow:0 40px 90px rgba(0,0,0,.45)}
+.pc.best{background:linear-gradient(160deg,#0A4174,#062a4d);border:2px solid #E5B66F}
+.pc h3{font-size:24px;font-weight:700;color:#cfdcea}
+.pc .pr{margin-top:18px;font-family:'Bricolage Grotesque';font-weight:800;font-size:84px;letter-spacing:-2px;line-height:1}
+.pc .pr small{font-family:Figtree;font-size:26px;font-weight:600;letter-spacing:0;color:#a9bdd3;margin-left:6px}
+.pc .sb{margin-top:12px;font-size:20px;color:#a9bdd3;min-height:28px}
+.pc .sb b{color:#E5B66F;font-weight:700}
+.pc ul{list-style:none;margin-top:30px;border-top:1px solid rgba(255,255,255,.12);padding-top:26px}
+.pc li{font-size:21px;color:#e6edf5;margin-bottom:16px;padding-left:30px;position:relative}
+.pc li:before{content:"";position:absolute;left:2px;top:9px;width:12px;height:7px;border-left:2.5px solid #E5B66F;border-bottom:2.5px solid #E5B66F;transform:rotate(-45deg)}
+.pc .tag{position:absolute;left:38px;bottom:38px;font-size:16px;font-weight:700;letter-spacing:1px;padding:9px 16px;border-radius:30px}
+.tag.now{background:rgba(120,200,160,.14);color:#9fe0bf;border:1px solid rgba(120,200,160,.4)}
+.tag.soon{background:rgba(255,255,255,.07);color:#cfdcea;border:1px solid rgba(255,255,255,.25)}
+.badge{position:absolute;right:30px;top:-17px;background:#E5B66F;color:#06182c;font-size:14px;font-weight:800;letter-spacing:1.5px;padding:8px 14px;border-radius:20px}
+#pnote{position:absolute;left:0;right:0;top:800px;text-align:center;font-size:20px;color:#8ea6bf}
 #sub{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);max-width:1380px;padding:12px 26px;border-radius:14px;background:rgba(2,11,22,.80);color:#fff;font-size:31px;font-weight:600;line-height:1.3;text-align:center;opacity:0}
 #fine{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:15px;color:rgba(255,255,255,.55);letter-spacing:.3px}
 #black{position:absolute;inset:0;background:#000;pointer-events:none}
@@ -81,6 +98,17 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#020b16;font-fam
   <div class="card" id="c4"><img src="cap/stills/dash-top.png"></div>
 </div>
 
+<div class="layer" id="L7">
+  <div id="pchip">PROPOSED LAUNCH PRICING</div>
+  <div id="phead">Start free. Upgrade when you're ready.</div>
+  <div class="pc" id="pc1"><h3>Free</h3><div class="pr">₹0</div><div class="sb">Always free</div>
+    <ul><li>Your financial snapshot</li><li>Spending, savings and goals</li><li>The core FinSight experience</li></ul><span class="tag now">AVAILABLE NOW</span></div>
+  <div class="pc" id="pc2"><h3>FinSight Plus · Monthly</h3><div class="pr">₹149<small>/month</small></div><div class="sb">Billed monthly</div>
+    <ul><li>Ongoing goals and planning</li><li>More scenario exploration</li><li>Deeper decision support</li></ul><span class="tag soon">COMING SOON</span></div>
+  <div class="pc best" id="pc3"><span class="badge">BEST VALUE</span><h3>FinSight Plus · Annual</h3><div class="pr">₹999<small>/year</small></div><div class="sb">About ₹83/month · <b>save ₹789 a year</b></div>
+    <ul><li>Everything in Plus Monthly</li><li>One payment a year</li></ul><span class="tag soon">COMING SOON</span></div>
+  <div id="pnote">Prices are proposed and pending approval. FinSight Plus is not available yet.</div>
+</div>
 <div class="layer" id="L6">
   <div class="card" id="endshot"><img src="cap/stills/dash-top.png" style="width:100%"></div>
   <svg id="emark" viewBox="0 0 32 32"><use href="#mrect"/><use href="#mc"/><use href="#mh"/><use href="#mg"/></svg>
@@ -117,12 +145,12 @@ const LIVE = ['s2', 's3', 's4', 's5', 's6'];
 let lastSrc = '';
 window.render = async t => {
   const S = T.scenes, imgs = [];
-  for (const id of ['L1', 'L2', 'L6']) $(id).style.opacity = 0;
+  for (const id of ['L1', 'L2', 'L6', 'L7']) $(id).style.opacity = 0;
   $('black').style.opacity = Math.max(1 - t/0.8, seg(t, T.end - 1.0, T.end));
   // decorative lines (no data) draw in during the intro, fade later
   const dl = 2400; $('line').style.strokeDasharray = dl; $('line').style.strokeDashoffset = dl*(1 - eo(seg(t, 0.2, 3.2)));
   $('line2').style.strokeDasharray = dl; $('line2').style.strokeDashoffset = dl*(1 - eo(seg(t, 0.6, 3.8)));
-  $('deco').style.opacity = 1 - seg(t, S.s2.start - .9, S.s2.start - .3) + seg(t, S.end.start + 2.5, S.end.start + 4)*.8;
+  $('deco').style.opacity = 1 - seg(t, S.s2.start - .9, S.s2.start - .3) + seg(t, S.price.start, S.price.start + 1)*.25 - seg(t, S.end.start, S.end.start + 1)*.25 + seg(t, S.end.start + 2.5, S.end.start + 4)*.8;
   const sb = T.subs.find(x => t >= x[0] && t < x[1]); $('sub').style.opacity = sb ? Math.min(1, (t - sb[0])/.15, (sb[1] - t)/.15) : 0; if (sb) $('sub').textContent = sb[2];
   $('fine').style.opacity = 1 - seg(t, S.end.start, S.end.start + .5);
 
@@ -144,8 +172,8 @@ window.render = async t => {
   }
 
   // ---------- S2–S4 live window ----------
-  if (t >= S.s2.start - .4 && t < S.end.start + .2) {
-    const L = $('L2'); L.style.opacity = seg(t, S.s2.start - .4, S.s2.start + .2) * (1 - seg(t, S.end.start - .7, S.end.start));
+  if (t >= S.s2.start - .4 && t < S.price.start + .2) {
+    const L = $('L2'); L.style.opacity = seg(t, S.s2.start - .4, S.s2.start + .2) * (1 - seg(t, S.price.start - .7, S.price.start));
     const id = [...LIVE].reverse().find(k => t >= S[k].start) || 's2', sc = S[id];
     let f = Math.floor((t - sc.start)*30*sc.rate); f = Math.max(0, Math.min(f, sc.frames - 1));
     const src = `cap/${id}/${String(f).padStart(5, '0')}.jpg`;
@@ -154,7 +182,7 @@ window.render = async t => {
     const [s, fx, fy] = cam(CAM[id], f), k = 1568/1920;
     const tx = cl(784 - fx*k*s, 1568 - 1568*s, 0), ty = cl(441 - fy*k*s, 882 - 882*s, 0);
     $('live').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
-    const intro = eo(seg(t, S.s2.start - .4, S.s2.start + .6)), out = io(seg(t, S.end.start - .8, S.end.start));
+    const intro = eo(seg(t, S.s2.start - .4, S.s2.start + .6)), out = io(seg(t, S.price.start - .8, S.price.start));
     $('win').style.transform = `translateY(${60*(1 - intro)}px) scale(${(.96 + .04*intro)*(1 - .12*out)})`;
     // title: slide in at each scene start
     const [n, ttl] = titles[id], ti = eo(seg(t, sc.start + (id === 's2' ? -.2 : 0), sc.start + .7));
@@ -163,7 +191,16 @@ window.render = async t => {
     [...$('steps').children].forEach((e, i) => e.className = i === LIVE.indexOf(id) ? 'on' : '');
   }
 
-    // ---------- S6 closing ----------
+    // ---------- pricing (proposal, not a site screen) ----------
+  if (t >= S.price.start - .4 && t < S.end.start + .4) {
+    const a = S.price.start; $('L7').style.opacity = seg(t, a - .4, a + .3) * (1 - seg(t, S.end.start - .5, S.end.start + .2));
+    const h = eo(seg(t, a, a + .8)); $('phead').style.opacity = h; $('phead').style.transform = `translateY(${20*(1 - h)}px)`; $('pchip').style.opacity = eo(seg(t, a + .2, a + 1));
+    [['pc1', .5, 260], ['pc2', .9, 740], ['pc3', 1.3, 1220]].forEach(([id, d, x]) => { const v = eo(seg(t, a + d, a + d + .9));
+      $(id).style.left = x + 'px'; $(id).style.opacity = v; $(id).style.transform = `translateY(${60*(1 - v)}px) scale(${id === 'pc3' ? 1 + .03*io(seg(t, a + 4.2, a + 5.2)) : 1})`; });
+    $('pnote').style.opacity = eo(seg(t, a + 2.2, a + 3));
+  }
+
+  // ---------- S6 closing ----------
   if (t >= S.end.start - .4) {
     const a = S.end.start, L = $('L6'); L.style.opacity = seg(t, a - .4, a + .2);
     const z = io(seg(t, a + .6, a + 3.4)), fade = seg(t, a + 2.4, a + 3.6);

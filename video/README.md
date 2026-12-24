@@ -1,9 +1,11 @@
 # "How FinSight Works" explainer video
 
-`finsight-how-it-works.mp4`: 1920×1080, 30 fps, 73 s, H.264 + AAC, narrated, subtitles burned in.
+`finsight-how-it-works.mp4`: 1920×1080, 30 fps, 75.5 s, H.264 + AAC, narrated, subtitles burned in.
 `finsight-how-it-works.srt`: the same subtitles as a separate file (for players and video sites).
 
-Story: 01 upload and confirm a statement → 02 know what's safe to spend → 03 set a goal and see when you'll get there → 04 ask "what if?" → 05 advice you can trust (product questions are referred to a SEBI-registered investment adviser).
+Story: 01 upload and confirm a statement → 02 know what's safe to spend → 03 set a goal and see when you'll get there → 04 ask "what if?" → 05 advice you can trust (product questions are referred to a SEBI-registered investment adviser) → pricing → closing.
+
+The pricing scene is a designed card, not a site screen (the site has no Pricing page yet). It shows the proposed launch pricing (Free ₹0, Plus ₹149/month or ₹999/year), labelled as proposed and pending approval, with Plus marked Coming soon. Update it when the team approves or changes prices.
 
 Every screen in the video is the live site (https://finsight-intake-scenario.vercel.app), recorded frame by frame in a headless browser:
 demo-mode sign-in → setup → real upload of `sample_statements/01_salaried_stable.pdf` → snapshot check → dashboard → "How much can I spend safely this month?" → a car goal (₹8,00,000 by December 2028) → "What if my salary increases by ₹10,000?" → the Compliance Guard page with "Which mutual fund should I start a SIP in?".

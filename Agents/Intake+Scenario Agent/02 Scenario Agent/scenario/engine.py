@@ -1,4 +1,6 @@
 """Deterministic scenario engine: all the maths, no AI. Same inputs, same numbers, every time."""
+import re
+
 from . import config as C
 
 QUESTION_TYPES = ["monthly_change", "family_increase", "home_loan", "job_switch", "restart_sip", "pause_sip_for_ef", "safe_to_spend",
@@ -58,17 +60,18 @@ def _is_ef(goal):
 
 
 def ef_start(p):
-    """(amount, source) the emergency fund starts from. The user's confirmed savings if given; otherwise the
-    closing balance of this one statement (the existing method), which may not be all of their savings."""
+    """(amount, source) the emergency fund starts from: only what the user gave or confirmed. A bank balance is
+    never assumed to be emergency savings; until the user says, it is (None, "not_confirmed")."""
     ef = p.get("emergency_fund") or {}
     if ef.get("amount") is not None:
         return float(ef["amount"]), "user"
-    return float(p["balances"]["closing"]), "statement_balance"
+    return None, "not_confirmed"
 
 
 def goal_timeline(p, phases):
     """phases: [(start_offset_months, budget), ...]. Surplus funds goals one at a time, earliest
-    target date first; leftovers roll into the next goal. The emergency-fund goal starts from the bank balance."""
+    target date first; leftovers roll into the next goal. A goal with no saved amount on record starts from 0
+    and says so (saved_on_record: False)."""
     r = C.GOAL_RETURN_PCT / 1200
     start = _mi(p["period"]["end"]) + 1
     goals = sorted(p["goals"], key=lambda g: g["target_date"])
@@ -101,6 +104,7 @@ def goal_timeline(p, phases):
             "reached": None if reached is None else _ym(reached),
             "status": "unreachable" if reached is None else "on_track" if late <= 0 else "late",
             "months_late": None if late is None else max(late, 0),
+            "saved_on_record": _goal_saved(p, g)[0] is not None,
         })
     return out
 
@@ -110,38 +114,49 @@ def emergency_fund(p, b, goals):
     never shows two targets), else EMERGENCY_FUND_MONTHS x monthly outflow."""
     current, source = ef_start(p)
     goal = next((g for g in p["goals"] if _is_ef(g)), None)
-    target = goal["target_amount"] if goal else C.EMERGENCY_FUND_MONTHS * b["outflow"]
+    guide = C.EMERGENCY_FUND_MONTHS * round(b["outflow"])   # months x the rounded monthly cost shown: the parts multiply exactly
+    target = goal["target_amount"] if goal else guide
     timeline = next((g for g in goals if goal and g["goal"] == goal["name"]), None)
     return {
-        "target": round(target),
+        "target": round(target),   # the user's own goal target is never replaced by the rule
         "target_basis": {"months": C.EMERGENCY_FUND_MONTHS, "monthly_outflow": round(b["outflow"]),
                          "from": "goal" if goal else "rule"},
-        "current": round(current),
-        "current_source": source,   # user | statement_balance
-        "cover_months": round(current / b["outflow"], 1) if b["outflow"] else None,
-        "remaining": round(max(target - current, 0)),
+        "guide": guide,   # the rule of thumb, shown next to a goal target
+        "current": None if current is None else round(current),   # None: the user hasn't said ("Not confirmed")
+        "current_source": source,   # user | not_confirmed
+        "cover_months": round(current / b["outflow"], 1) if b["outflow"] and current is not None else None,
+        "remaining": round(max(target - (current or 0), 0)),   # counted from 0 while savings are not confirmed
         "target_date": goal["target_date"] if goal else None,
         "reached": timeline["reached"] if timeline else None,
         "status": timeline["status"] if timeline else None,
     }
 
 
+FIXED_COSTS = ("rent", "emis", "family", "credit_card_bill")   # paid every month whatever happens
+
+
 def breakdown(b):
-    """Facts for the explanation, all from the monthly budget: what comes in, what is committed, what is left."""
-    obligations = b["rent"] + b["emis"] + b["family"] + b["credit_card_bill"]
-    parts = [("rent", b["rent"]), ("emis", b["emis"]), ("family", b["family"]),
-             ("credit_card_bill", b["credit_card_bill"]), ("spending", b["spending"]), ("sip", b["sip"])]
+    """The one calculation chain every screen and answer shows, in whole rupees. Each part is rounded once and every
+    total is the sum of the rounded parts, so the parts shown always add up exactly:
+      income - fixed costs (rent, EMIs, money sent home, card bill) = left after fixed costs
+      left after fixed costs - SIP - day-to-day spending           = left over (surplus; negative = shortfall)"""
+    r = {k: round(b[k]) for k in ("income", *FIXED_COSTS, "spending", "sip")}
+    obligations = sum(r[k] for k in FIXED_COSTS)
+    left = r["income"] - obligations
+    surplus = left - r["sip"] - r["spending"]
+    parts = [(k, r[k]) for k in (*FIXED_COSTS, "spending", "sip")]
     return {
-        "income": round(b["income"]),
-        "obligations": round(obligations),
-        "rent_and_emis": round(b["rent"] + b["emis"]),
-        "left_after_obligations": round(b["income"] - obligations),
-        "spending": round(b["spending"]),
-        "sip": round(b["sip"]),
-        "outflow": round(b["outflow"]),
-        "surplus": round(b["surplus"]),
-        "shortfall": round(max(-b["surplus"], 0)),
-        "largest": [{"item": k, "amount": round(v)} for k, v in sorted(parts, key=lambda x: -x[1]) if v > 0][:3],
+        "income": r["income"],
+        "fixed": [{"item": k, "amount": r[k]} for k in FIXED_COSTS if r[k]],   # each deduction, labelled
+        "obligations": obligations,
+        "rent_and_emis": r["rent"] + r["emis"],
+        "left_after_obligations": left,
+        "spending": r["spending"],
+        "sip": r["sip"],
+        "outflow": obligations + r["spending"],
+        "surplus": surplus,
+        "shortfall": max(-surplus, 0),
+        "largest": [{"item": k, "amount": v} for k, v in sorted(parts, key=lambda x: -x[1]) if v > 0][:3],
     }
 
 
@@ -154,9 +169,14 @@ def _side(p, phases):
         "goals": goals,
     }
     if len(phases) > 1:
-        side["monthly_from_month"] = {"starts_in_months": phases[1][0],
+        side["monthly_from_month"] = {"starts_in_months": phases[1][0], "starts_ym": start_ym(p, phases[1][0]),
                                       "monthly": {k: round(v) for k, v in phases[1][1].items()}}
     return side
+
+
+def start_ym(p, offset):
+    """The calendar month a change that starts `offset` months into the plan takes effect ("2027-12")."""
+    return _ym(_mi(p["period"]["end"]) + 1 + offset)
 
 
 def periods_until(p, ym):
@@ -186,6 +206,61 @@ def required_monthly_saving(p):
     return total
 
 
+# Hindi for every note the engine or the statement reader writes. Numbers and goal names are carried over as they are.
+NOTES_HI = {
+    "Emergency savings are not confirmed, so the emergency fund is counted from ₹0 until you say how much you have set aside.":
+        "इमरजेंसी बचत की पुष्टि नहीं हुई है, इसलिए जब तक आप नहीं बताते कि कितना अलग रखा है, इमरजेंसी फंड ₹0 से गिना गया है।",
+    "Paying more towards a loan is shown as a bigger monthly payment; the shorter loan or the interest saved is not worked out.":
+        "लोन में ज़्यादा भुगतान को बड़ी मासिक किस्त के रूप में दिखाया गया है; लोन कितना जल्दी खत्म होगा या कितना ब्याज बचेगा, इसका हिसाब नहीं लगाया गया।",
+    "The change is applied to take-home pay; tax changes are not modelled.":
+        "बदलाव हाथ में आने वाली सैलरी पर लगाया गया है; टैक्स में बदलाव नहीं गिना गया।",
+    "Rent continues after the loan starts; down payment and tax benefits are not modelled.":
+        "लोन शुरू होने के बाद भी किराया जारी माना गया है; डाउन पेमेंट और टैक्स लाभ नहीं गिने गए।",
+    "The hike is applied to take-home pay; tax changes are not modelled.":
+        "बढ़ोतरी हाथ में आने वाली सैलरी पर लगाई गई है; टैक्स में बदलाव नहीं गिना गया।",
+    "No rent today, so none is assumed after the move.": "अभी कोई किराया नहीं है, इसलिए नई जगह पर भी कोई किराया नहीं माना गया।",
+    "The SIP is already running, so restarting it changes nothing.": "SIP पहले से चल रही है, इसलिए उसे फिर शुरू करने से कुछ नहीं बदलता।",
+    "SIP money is not counted toward the listed goals.": "SIP का पैसा आपके लिखे लक्ष्यों में नहीं गिना गया।",
+    "No SIP is running now, so there is nothing to pause.": "अभी कोई SIP नहीं चल रही, इसलिए रोकने को कुछ नहीं है।",
+    "Income does not cover fixed costs plus the saving every goal needs; some goal dates must move.":
+        "आमदनी तय खर्चों और हर लक्ष्य की ज़रूरी बचत को पूरा नहीं करती; कुछ लक्ष्यों की तारीख आगे करनी होगी।",
+    "The deadline is not after the statement month; choose a later month.":
+        "समय-सीमा स्टेटमेंट के महीने के बाद की नहीं है; कोई बाद का महीना चुनें।",
+    "The higher contribution is more than this month's surplus allows.": "बढ़ा हुआ योगदान इस महीने की बची रकम से ज़्यादा है।",
+    # statement notes (01 Intake Agent/intake/snapshot.py)
+    "Salary was paid more than once in a month; the monthly salary is an average, please check it.":
+        "एक महीने में वेतन एक से ज़्यादा बार आया; महीने का वेतन औसत है, कृपया जाँच लें।",
+    "Credit-card bills count as one outflow; what was bought on the card is not broken down.":
+        "क्रेडिट कार्ड बिल एक ही खर्च गिना जाता है; कार्ड से क्या खरीदा गया, वह अलग से नहीं दिखाया जाता।",
+    "Cash withdrawals count as spending. If you also added cash expenses by hand, they are counted twice.":
+        "नकद निकासी खर्च में गिनी जाती है। अगर आपने नकद खर्च हाथ से भी जोड़े हैं, तो वे दो बार गिने जाएँगे।",
+    "Refunds are not counted as income, and are not subtracted from spending.": "रिफ़ंड आमदनी में नहीं गिने जाते, और खर्च में से घटाए भी नहीं जाते।",
+    "Transfers between your own accounts and loan credits are not counted as income or spending.":
+        "आपके अपने खातों के बीच ट्रांसफ़र और लोन क्रेडिट आमदनी या खर्च में नहीं गिने जाते।",
+    "Failed payments and the reversals that returned them are left out: no money moved.":
+        "असफल भुगतान और उन्हें लौटाने वाली वापसी छोड़ दी गई हैं: कोई पैसा नहीं गया।",
+    "One-off items you marked are left out of the monthly figures.": "आपके चिह्नित एक-बार के खर्च महीने के आँकड़ों में नहीं गिने गए।",
+}
+NOTES_HI_PATTERNS = [   # notes that carry a number or names
+    (r"The change lasts (\d+) months; after that the month is as it is today\.",
+     r"यह बदलाव \1 महीने चलता है; उसके बाद महीना आज जैसा ही रहता है।"),
+    (r"(?:Other goals|Goals) with no saved amount on record are counted as starting from nothing: (.+)\.",
+     r"जिन लक्ष्यों की बचत दर्ज नहीं है, उन्हें शून्य से शुरू माना गया: \1।"),
+    (r"The statement covers (\d+) days, so monthly figures are the totals divided by ([\d.]+)\.",
+     r"स्टेटमेंट \1 दिनों का है, इसलिए मासिक आँकड़े कुल रकम को \2 से भाग देकर निकाले गए हैं।"),
+]
+
+
+def note_hi(note):
+    """The Hindi of an engine or statement note; a note with no Hindi yet stays in English rather than being guessed."""
+    if note in NOTES_HI:
+        return NOTES_HI[note]
+    for en, hi in NOTES_HI_PATTERNS:
+        if re.fullmatch(en, note):
+            return re.sub(en, hi, note)
+    return note
+
+
 def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
                  rate_pct=None, years=None, start_in_months=None, changes=None, for_months=None, **goal):
     """goal: goal_plan inputs (see goal_plan). changes / for_months: monthly_change inputs, e.g.
@@ -197,6 +272,9 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
                    "inflation": "ignored", "plan_starts": _ym(_mi(p["period"]["end"]) + 1)}
     params, extra, notes = {}, {}, []
     phases = None
+    if ef_start(p)[0] is None:
+        notes.append("Emergency savings are not confirmed, so the emergency fund is counted from ₹0 until you say how much "
+                     "you have set aside.")
 
     if question_type == "monthly_change":   # any monthly amount up or down, now or for a number of months
         ch = {k: float(v) for k, v in (changes or {}).items() if k in _FIELDS and k != "credit_card_bill" and v}
@@ -276,7 +354,7 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
             notes.append("No SIP is running now, so there is nothing to pause.")
         phases = [(0, monthly_budget(p, sip=0))]
         target = emergency_fund(p, base, [])["target"]
-        start = ef_start(p)[0]
+        start = ef_start(p)[0] or 0.0   # not confirmed: counted from 0 (the note below says so)
         extra = {"emergency_fund_target": round(target),
                  "months_to_emergency_fund_with_sip": months_to_reach(start, target, base["surplus"]),
                  "months_to_emergency_fund_without_sip": months_to_reach(start, target, phases[0][1]["surplus"])}
@@ -293,17 +371,19 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
             assumptions["goal_plan_return_pct"] = plan["returns_pct"]
 
     elif question_type == "safe_to_spend":
-        need = required_monthly_saving(p)
-        fixed = base["rent"] + base["emis"] + base["family"] + base["credit_card_bill"] + base["sip"]
-        safe = base["income"] - fixed - need
+        # safe to spend = left after fixed costs - SIP - goal saving (the goal allocation), from the same rounded
+        # parts as breakdown(), so income - fixed - SIP - goals = safe to spend exactly as shown
+        bd, need = breakdown(base), round(required_monthly_saving(p))
+        fixed = bd["obligations"] + bd["sip"]
+        safe = bd["income"] - fixed - need
         # ADR-0001: never show money that obligations and goal saving have already claimed; say why it is zero
-        why = ([] if safe > 0 else ["obligations_exceed_income"] if base["income"] - fixed <= 0
+        why = ([] if safe > 0 else ["obligations_exceed_income"] if bd["income"] - fixed <= 0
                else ["goal_saving_exceeds_what_is_left"])
-        extra = {"required_monthly_saving": round(need), "fixed_monthly": round(fixed),
-                 "left_after_fixed": round(base["income"] - fixed),
-                 "safe_to_spend": round(max(safe, 0)), "safe_to_spend_before_floor": round(safe),
-                 "why_zero": why, "current_spending": round(base["spending"]),
-                 "spending_gap": round(base["spending"] - max(safe, 0))}
+        extra = {"required_monthly_saving": need, "fixed_monthly": fixed, "fixed_costs": bd["obligations"], "sip": bd["sip"],
+                 "left_after_fixed_costs": bd["left_after_obligations"], "left_after_fixed_and_sip": bd["income"] - fixed,
+                 "safe_to_spend": max(safe, 0), "safe_to_spend_before_floor": safe,
+                 "why_zero": why, "current_spending": bd["spending"],
+                 "spending_gap": bd["spending"] - max(safe, 0)}
         if safe <= 0:
             notes.append("Income does not cover fixed costs plus the saving every goal needs; some goal dates must move.")
         phases = [(0, monthly_budget(p, spending=max(safe, 0)))]
@@ -325,6 +405,7 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
         "extra": extra,
         "notes": notes + list(p.get("notes") or []),
     }
+    result["notes_hi"] = [note_hi(n) for n in result["notes"]]   # the same notes, same figures, for the Hindi screen
     q = p.get("quality") or {}
     status = q.get("status") or ("reconciled" if p["reconciles"] else "unreconciled")
     if status != "reconciled" or "balance_mismatch" in p["flags"]:
@@ -360,6 +441,7 @@ def _change(p, qtype, params, base, after, phases):
         "surplus_before": round(base["surplus"]), "surplus_after": round(after["surplus"]),
         "difference": round(after["surplus"] - base["surplus"]),
         "starts_in_months": 0 if qtype == "monthly_change" else phases[-1][0],
+        "starts_ym": None if qtype == "monthly_change" or not phases[-1][0] else start_ym(p, phases[-1][0]),
         "for_months": params.get("for_months") if qtype == "monthly_change" else None,
         "snapshot": {"period_end": p["period"]["end"], "source": p.get("case_id") or "custom",
                      "quality": (p.get("quality") or {}).get("status")},
@@ -373,10 +455,10 @@ def _change(p, qtype, params, base, after, phases):
 
 def _goal_saved(p, g):
     """(amount, source) saved towards this goal. Only what the user confirmed: the bank balance is not assumed
-    to belong to a goal. The emergency fund keeps its existing rule (ef_start)."""
+    to belong to a goal. The emergency fund: only the emergency savings the user gave (ef_start)."""
     if g.get("saved_amount") is not None:
         return float(g["saved_amount"]), "confirmed"
-    if _is_ef(g):
+    if _is_ef(g) and ef_start(p)[0] is not None:
         return ef_start(p)
     return None, None
 

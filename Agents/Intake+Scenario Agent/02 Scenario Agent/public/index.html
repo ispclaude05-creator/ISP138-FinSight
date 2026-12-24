@@ -196,6 +196,7 @@ input.flash,select.flash,.goal.flash{animation:flash 1.6s var(--ease)}
     </div></fieldset>
     <fieldset><legend>Savings</legend><div class="grid">
       <label>Bank balance today<input inputmode="decimal" name="balances.closing"></label>
+      <label>Emergency savings, all accounts<input inputmode="decimal" name="emergency_fund.amount" placeholder="Not given"></label>
       <label>SIP<select name="sip.status"><option value="none">No SIP</option><option value="active">Running</option><option value="paused">Paused</option></select></label>
       <label>SIP amount<input inputmode="decimal" name="sip.monthly"></label>
       <label>Mutual funds value<input inputmode="decimal" name="investments.mf_total_value"></label>
@@ -216,6 +217,8 @@ input.flash,select.flash,.goal.flash{animation:flash 1.6s var(--ease)}
 <script>
 const $ = s => document.querySelector(s), esc = FS.esc;
 const CHG = {income: "Income", rent: "Rent", emis: "EMIs", family: "Family", credit_card_bill: "Card bill", spending: "Spending", sip: "SIP"};
+const CHG_HI = {income: "आमदनी", rent: "किराया", emis: "EMI", family: "परिवार", credit_card_bill: "कार्ड बिल", spending: "खर्च", sip: "SIP"};
+const T = (en, hi) => FS.lang() === "hi" ? hi : en;   // sentences built with numbers or names: no dictionary lookup can catch them
 const EXAMPLES = [["My spending", "How much did I spend on food last month?", "पिछले महीने मैंने खाने पर कितना खर्च किया?"],
   ["Am I on track?", "Am I spending too much?", "क्या मैं बहुत ज़्यादा खर्च कर रहा हूँ?"],
   ["A goal", "I want to buy a car in two years. Can I afford it?", "मैं दो साल में कार खरीदना चाहता हूँ। क्या यह संभव है?"],
@@ -237,6 +240,7 @@ const HI = {
   "Numbers I'm using": "इस्तेमाल हो रहे आँकड़े", "Monthly amounts in ₹. Change anything here and your next question uses it.": "मासिक रकम ₹ में। यहाँ कुछ भी बदलें, आपका अगला सवाल यही आँकड़े लेगा।",
   "Whose numbers": "किसके आँकड़े", "Type my own numbers": "अपने आँकड़े खुद लिखें", "Your uploaded statement": "आपका अपलोड किया स्टेटमेंट", "Your saved snapshot": "आपके सेव किए आँकड़े",
   "Money in": "आमदनी", "Take-home salary": "हाथ में आने वाली सैलरी", "Other income": "अन्य आमदनी", "Money out": "खर्च", "Rent": "किराया", "Loan EMIs": "लोन की EMI",
+  "Emergency savings, all accounts": "इमरजेंसी बचत, सभी खाते", "Not given": "नहीं बताया", "Emergency savings": "इमरजेंसी बचत",
   "Sent to family": "परिवार को भेजे", "Credit-card bill": "क्रेडिट कार्ड बिल", "Day-to-day spending": "रोज़ का खर्च", "Savings": "बचत", "Bank balance today": "आज बैंक में बैलेंस",
   "No SIP": "कोई SIP नहीं", "Running": "चालू", "Paused": "रुकी हुई", "SIP amount": "SIP की रकम", "Mutual funds value": "म्यूचुअल फंड की कीमत", "Goals": "लक्ष्य", "+ Add goal": "+ लक्ष्य जोड़ें",
   "Goal": "लक्ष्य", "Amount (₹)": "रकम (₹)", "By": "कब तक", "Remove goal": "लक्ष्य हटाएँ", "e.g. Down payment for a flat": "जैसे: फ्लैट का डाउन पेमेंट", "e.g. 300000": "जैसे: 300000",
@@ -275,7 +279,7 @@ const HI = {
 const HIL = Object.fromEntries(Object.entries(HI).map(([k, v]) => [k.toLowerCase(), v]));   // labels also appear lower-cased ("Got it: send more money…")
 const hiWord = w => HIL[w.toLowerCase()] || w;
 const HI_RE = [
-  [/^(\d+(?:\.\d+)?) months$/, "$1 महीने"], [/^(\d+) months late$/, "$1 महीने देर से"], [/^From month (\d+)$/, "महीना $1 से"],
+  [/^(\d+(?:\.\d+)?) months$/, "$1 महीने"], [/^(\d+) months late$/, "$1 महीने देर से"], [/^From month (\d+)$/, "महीना $1 से"], [/^From (\S+ \d{4})$/, "$1 से"],
   [/^With this change · from month (\d+)$/, "इस बदलाव के साथ · महीना $1 से"], [/^Hi (.*)!$/, "नमस्ते $1!"], [/^Hi!$/, "नमस्ते!"], [/^default (.+)$/, "डिफ़ॉल्ट $1"],
   [/^I need (.+) to calculate this\.$/, (_, x) => `इसकी गणना के लिए मुझे ${x.split(" and ").map(hiWord).join(" और ")} चाहिए।`],
 ];
@@ -311,7 +315,8 @@ function loadSample(p) {
   flags = p.flags || []; periodEnd = p.period?.end || lastMonth();
   // statement facts the form can't show travel with the profile: quality, notes, overdraft, savings source
   goalMeta = Object.fromEntries((p.goals || []).map(g => [g.name, {saved_amount: g.saved_amount, monthly_contribution: g.monthly_contribution, sip_linked: g.sip_linked}]));
-  carried = p.case_id === "upload" ? {quality: p.quality, notes: p.notes, emergency_fund: p.emergency_fund, overdrawn_by: p.balances?.overdrawn_by} : {};
+  carried = p.case_id === "upload" ? {quality: p.quality, notes: p.notes, emergency_fund: p.emergency_fund, overdrawn_by: p.balances?.overdrawn_by,
+    first_day: p.period?.first_day, last_day: p.period?.last_day} : {};
   $("#flagNote").hidden = !(flags.includes("balance_mismatch") || ["unreconciled", "incomplete"].includes(p.quality?.status));
   setLang(FS.lang());
 }
@@ -323,10 +328,9 @@ function setLang(l) {
 }
 const num = v => v === "" || v == null ? 0 : Number(String(v).replace(/[,₹\s]/g, ""));
 function profile() {
-  const p = {flags, period: {end: periodEnd}, language: lang, goals: editor.read().map(g => ({...goalMeta[g.name], ...g})), quality: carried.quality, notes: carried.notes,
-    emergency_fund: carried.emergency_fund};
+  const p = {flags, period: {end: periodEnd, first_day: carried.first_day, last_day: carried.last_day}, language: lang, goals: editor.read().map(g => ({...goalMeta[g.name], ...g})), quality: carried.quality, notes: carried.notes};
   for (const el of document.querySelectorAll("#f [name]")) {
-    const ks = el.name.split("."); (p[ks[0]] ??= {})[ks[1]] = el.tagName === "SELECT" ? el.value : num(el.value);
+    const ks = el.name.split("."); (p[ks[0]] ??= {})[ks[1]] = el.tagName === "SELECT" ? el.value : blankNull(el) !== undefined ? null : num(el.value);
   }
   if (carried.overdrawn_by) p.balances.overdrawn_by = carried.overdrawn_by;
   return p;
@@ -391,8 +395,10 @@ function show(out) {
   if (out.updates?.length) applyUpdates(out.updates, b);
   if (out.goal_update?.action === "add") addGoal(out.goal_update.goal, b);
   if (out.suggestions?.length) {
-    b.insertAdjacentHTML("beforeend", `<div class="qchips">${out.suggestions.map(x => `<button type="button" class="chip sug">${esc(x)}</button>`).join("")}</div>`);
-    b.querySelectorAll(".sug").forEach(c => c.onclick = () => ask(c.textContent));
+    // the chip shows the question in the chosen language and sends the English one the server reads exactly
+    const shown = out.suggestions_shown || out.suggestions;
+    b.insertAdjacentHTML("beforeend", `<div class="qchips" lang="${FS.lang()}">${out.suggestions.map((x, i) => `<button type="button" class="chip sug" data-q="${esc(x)}">${esc(shown[i] || x)}</button>`).join("")}</div>`);
+    b.querySelectorAll(".sug").forEach(c => c.onclick = () => ask(c.dataset.q, c.textContent));
   }
 }
 
@@ -402,11 +408,11 @@ function goalResult(out) {
   const g = out.engine.extra.goal_plan;
   const acts = [];
   if (!g.new_goal) {   // a saved goal: changes only when the user presses the button
-    if (g.goal && g.proposed?.includes("deadline")) acts.push(["deadline", `Make ${mname(g.deadline)} my goal's deadline`]);
-    if (g.goal && g.proposed?.includes("target_amount")) acts.push(["target", `Make ${rupee(g.target_amount)} my goal's target`]);
-    if (g.goal && g.saved_source === "stated_now") acts.push(["saved", `Save ${rupee(g.saved)} as already saved for ${g.goal}`]);
+    if (g.goal && g.proposed?.includes("deadline")) acts.push(["deadline", T(`Make ${mname(g.deadline)} my goal's deadline`, `${FS.fdate(g.deadline)} को मेरे लक्ष्य की समय-सीमा बनाएँ`)]);
+    if (g.goal && g.proposed?.includes("target_amount")) acts.push(["target", T(`Make ${rupee(g.target_amount)} my goal's target`, `${rupee(g.target_amount)} को मेरे लक्ष्य की रकम बनाएँ`)]);
+    if (g.goal && g.saved_source === "stated_now") acts.push(["saved", T(`Save ${rupee(g.saved)} as already saved for ${g.goal}`, `${g.goal} के लिए ${rupee(g.saved)} जमा के रूप में दर्ज करें`)]);
   }
-  const b = bot(`${g.hypothetical ? '<span class="pill">Hypothetical: your saved goal is unchanged</span>' : ""}
+  const b = bot(`${g.hypothetical ? `<span class="pill">${T("Hypothetical: your saved goal is unchanged", "काल्पनिक: आपका सहेजा लक्ष्य नहीं बदला")}</span>` : ""}
     <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>${FS.guardTrace(out)}
     ${acts.length ? `<div class="qchips">${acts.map(([k, l]) => `<button type="button" class="chip upd" data-u="${k}">${esc(l)}</button>`).join("")}</div>` : ""}`, true);
   b.querySelectorAll(".upd").forEach(x => x.onclick = () => updateGoal(g, x.dataset.u, x));
@@ -417,43 +423,74 @@ async function updateGoal(g, what, btn) {
   editor.set(editor.read().map(x => x.name === g.goal ? {...x, ...(patch.saved_amount === undefined ? patch : {})} : x));
   if (patch.saved_amount !== undefined) goalMeta[g.goal] = {...goalMeta[g.goal], saved_amount: patch.saved_amount};
   btn.disabled = true; persist();
-  bot(`<p>Updated <strong>${esc(g.goal)}</strong>: ${what === "deadline" ? `deadline is now ${esc(mname(g.deadline))}` : what === "target" ? `target is now ${rupee(g.target_amount)}` : `${rupee(g.saved)} recorded as already saved`}.</p>`);
+  bot(T(`<p>Updated <strong>${esc(g.goal)}</strong>: ${what === "deadline" ? `deadline is now ${esc(mname(g.deadline))}` : what === "target" ? `target is now ${rupee(g.target_amount)}` : `${rupee(g.saved)} recorded as already saved`}.</p>`,
+    `<p><strong>${esc(g.goal)}</strong> बदला गया: ${what === "deadline" ? `समय-सीमा अब ${esc(FS.fdate(g.deadline))} है` : what === "target" ? `लक्ष्य रकम अब ${rupee(g.target_amount)} है` : `${rupee(g.saved)} जमा के रूप में दर्ज हुआ`}।</p>`));
 }
 function addGoal(g, b) {   // the user said yes to adding it
   const rows = editor.read();
   editor.set([...rows.filter(x => x.name), {name: g.name, target_amount: g.target_amount, target_date: g.target_date, kind: "custom", category: "Custom"}]);
   goalMeta[g.name] = {saved_amount: g.saved_amount};
   persist(); flash(document.querySelector("#goals .goal:last-child"));
-  undoChip(b, () => { editor.set(rows); delete goalMeta[g.name]; persist(); }, `Added goal: ${g.name}`);
+  undoChip(b, () => { editor.set(rows); delete goalMeta[g.name]; persist(); }, T(`Added goal: ${g.name}`, `लक्ष्य जोड़ा: ${g.name}`));
 }
 
 // ---------- the numbers panel: every value says where it came from ----------
 const FIELDS = {"income.salary_monthly": "Take-home salary", "income.other_income_monthly": "Other income", "fixed.rent_monthly": "Rent",
   "fixed.emi_monthly_total": "Loan EMIs", "fixed.family_monthly_total": "Sent to family", "fixed.credit_card_bill_monthly": "Credit-card bill",
   "spending.monthly_total": "Day-to-day spending", "balances.closing": "Bank balance today", "sip.status": "SIP status", "sip.monthly": "SIP amount",
-  "investments.mf_total_value": "Mutual funds value"};
+  "investments.mf_total_value": "Mutual funds value", "emergency_fund.amount": "Emergency savings"};
+// Every value carries where it came from (source), whether it is confirmed (status), when (at) and, for a statement,
+// which period. "You told me" is only ever said about a value the user typed (chat or panel), never a statement figure.
 const STATUS = {statement: ["From statement · to confirm", "st-stmt"], confirmed: ["Confirmed by you", "st-ok"], edited: ["Edited by you", "st-edit"],
-  profile: ["From your profile", "st-prof"], missing: ["Not found yet", "st-miss"]};
-let meta = {};   // field -> {source, status, value, at, period}
+  profile: ["From your profile", "st-prof"], missing: ["Not found yet", "st-miss"], stmt_ok: ["From statement · confirmed", "st-ok"],
+  said: ["You told me", "st-edit"]};
+const STATUS_HI = {statement: "स्टेटमेंट से · पुष्टि बाकी", confirmed: "आपने पुष्टि की", edited: "आपने बदला", profile: "आपकी प्रोफ़ाइल से",
+  missing: "अभी नहीं मिला", stmt_ok: "स्टेटमेंट से · पुष्टि हुई", said: "आपने बताया"};
+const USER_SAID = ["manual", "conversation"];   // sources that are the user's own words
+const USER_GAVE = [...USER_SAID, "profile"];      // ...or a value they chose from their profile
+let meta = {};   // field -> {v: 2, source: statement | profile | manual | conversation, status, value, at, period}
 const fieldEl = f => document.querySelector(`#f [name="${f}"]`);
-const valOf = f => { const el = fieldEl(f); return el.tagName === "SELECT" ? el.value : num(el.value); };
+const valOf = f => { const el = fieldEl(f); return el.tagName === "SELECT" ? el.value : blankNull(el) ?? num(el.value); };
+const blankNull = el => el.name === "emergency_fund.amount" && el.value.trim() === "" ? null : undefined;   // not given is not ₹0
 function badge(f) {
   const el = fieldEl(f); let s = el.parentElement.querySelector(".fst");
   if (!s) { s = document.createElement("small"); s.className = "fst"; s.id = "st-" + f.replace(".", "-"); el.before(s); el.setAttribute("aria-describedby", s.id); }
-  const [txt, cls] = STATUS[meta[f]?.status] || STATUS.missing;
-  s.textContent = txt; s.className = "fst " + cls;
+  const m = meta[f] || {}, key = m.status === "missing" || !m.status ? "missing" : m.status === "statement" ? "statement"
+    : m.source === "statement" ? "stmt_ok" : m.source === "profile" ? "profile" : m.source === "conversation" ? "said" : m.status === "edited" ? "edited" : "confirmed";
+  const [en, cls] = STATUS[key];
+  const txt = f === "emergency_fund.amount" && key === "missing" ? (FS.lang() === "hi" ? "पुष्टि नहीं" : "Not confirmed") : FS.lang() === "hi" ? STATUS_HI[key] : en;
+  s.textContent = txt + (key === "missing" ? "" : m.period && m.source === "statement" ? ` (${m.period})` : m.at && key !== "stmt_ok" && key !== "statement" ? `, ${FS.fdate(m.at.slice(0, 10))}` : "");
+  s.className = "fst " + cls;
   const n = Object.values(meta).filter(m => m.status === "statement").length;
-  $("#toConfirm").textContent = n ? `${n} to confirm` : "All confirmed"; $("#toConfirm").classList.toggle("done", !n);
+  $("#toConfirm").textContent = FS.lang() === "hi" ? (n ? `${n} की पुष्टि बाकी` : "सब पक्का") : n ? `${n} to confirm` : "All confirmed"; $("#toConfirm").classList.toggle("done", !n);
 }
-function initMeta(p, saved, snapAt) {   // saved: the account's field_meta; user values beat older statement values
+const periodOf = p => p.period?.first_day ? `${FS.fdate(p.period.first_day)} – ${FS.fdate(p.period.last_day)}` : p.period?.end ? FS.fdate(p.period.end) : null;
+// saved: the account's field_meta; snapAt: when this statement was confirmed; takeHome: the profile's take-home pay.
+// Returns the disagreements to ask about. Nothing is overwritten silently: a value the user typed beats an older
+// statement and is asked about; a statement figure the user confirmed on upload counts as confirmed.
+function initMeta(p, saved, snapAt, takeHome) {
   meta = {}; const conflicts = [];
+  const confirmedSnap = p.quality?.confirmed_by_user === true, period = periodOf(p);
   for (const f of Object.keys(FIELDS)) {
     const [a, k] = f.split("."), v = p[a]?.[k], m = saved?.[f];
-    if (m && ["confirmed", "edited"].includes(m.status) && m.value !== undefined) {
-      if (snapAt && m.at && snapAt > m.at && v !== undefined && String(v) !== String(m.value)) conflicts.push({f, statement: v, mine: m.value});
+    // only entries that say where they came from (v: 2) are reused; older ones can't be traced, so they are dropped
+    const mine = m?.v === 2 && USER_GAVE.includes(m.source) && ["confirmed", "edited"].includes(m.status) && m.value !== undefined && m.at;
+    if (mine && !(snapAt && snapAt > m.at && v !== undefined && String(v) === String(m.value))) {
+      if (snapAt && snapAt > m.at && v !== undefined && v !== "none" && v !== 0 && String(v) !== String(m.value)) conflicts.push({f, statement: v, mine: m.value, at: m.at, how: m.source});   // how: manual | conversation | profile
       (p[a] ??= {})[k] = m.value; meta[f] = m; continue;
     }
-    meta[f] = {source: "statement", status: v && v !== "none" ? "statement" : "missing", value: v, period: p.period ? `${p.period.start || ""} to ${p.period.end || ""}` : null};
+    if (f === "emergency_fund.amount") {   // only ever the user's figure: typed at upload, here, or said in the chat
+      meta[f] = v == null ? {v: 2, source: "manual", status: "missing", value: null} : {v: 2, source: "manual", status: "confirmed", value: v, at: snapAt};
+      continue;
+    }
+    const have = v !== undefined && v !== "none" && v !== 0 && v !== null;
+    meta[f] = {v: 2, source: "statement", status: !have ? "missing" : confirmedSnap ? "confirmed" : "statement", value: v, period,
+      at: confirmedSnap ? snapAt : undefined, profile_seen: m?.profile_seen};
+  }
+  const sal = meta["income.salary_monthly"];   // the profile's take-home pay is a user value too: ask if the statement disagrees
+  if (takeHome && !USER_GAVE.includes(sal.source) && sal.value && Math.round(sal.value) !== Math.round(takeHome) && sal.profile_seen !== takeHome) {
+    sal.status = "statement";   // not settled until the user picks one
+    conflicts.push({f: "income.salary_monthly", statement: sal.value, mine: takeHome, how: "profile"});
   }
   return conflicts;
 }
@@ -464,14 +501,14 @@ function flash(el) { if (!el) return; el.classList.remove("flash"); void el.offs
 function applyUpdates(ups, b) {   // from the chat: confirmed by what the user said
   const before = ups.map(u => [u.field, valOf(u.field), meta[u.field]]);
   const at = new Date().toISOString();
-  for (const u of ups) setField(u.field, u.value, {source: u.source, status: u.status, at});
+  for (const u of ups) setField(u.field, u.value, {v: 2, source: u.source, status: u.status, at});
   persist();
-  undoChip(b, () => { for (const [f, v, m] of before) setField(f, v, m); persist(); }, "Updated: " + ups.filter(u => u.field !== "sip.status" || u.value === "none").map(u => u.label).join(", "));
+  undoChip(b, () => { for (const [f, v, m] of before) setField(f, v, m); persist(); }, T("Updated: ", "बदला गया: ") + ups.filter(u => u.field !== "sip.status" || u.value === "none").map(u => u.label).join(", "));
 }
 function undoChip(b, undo, what) {
-  b.insertAdjacentHTML("beforeend", `<p class="upd-note"><span>✓ ${esc(what)} in Numbers I'm using.</span> <button type="button" class="link undo">Undo</button></p>`);
+  b.insertAdjacentHTML("beforeend", `<p class="upd-note"><span>✓ ${esc(what)}${T(" in Numbers I'm using.", " (इस्तेमाल हो रहे आँकड़ों में)।")}</span> <button type="button" class="link undo">${T("Undo", "वापस लें")}</button></p>`);
   const btn = b.querySelector(".upd-note:last-of-type .undo");
-  btn.onclick = () => { undo(); btn.closest(".upd-note").innerHTML = "<span>Change undone.</span>"; };
+  btn.onclick = () => { undo(); btn.closest(".upd-note").innerHTML = `<span>${T("Change undone.", "बदलाव वापस लिया गया।")}</span>`; };
 }
 // Saved as the user's confirmed snapshot: this tab, and the account when signed in. Never the statement itself.
 let saveT;
@@ -492,27 +529,29 @@ function persist() {
 function result(out) {
   const e = out.engine;
   const b0 = e.baseline.monthly, s = e.scenario.monthly, later = e.scenario.monthly_from_month, after = (later || {monthly: s}).monthly.surplus, x = e.extra || {};
-  const k = [["Emergency fund cover", `${e.scenario.emergency_fund.cover_months} months`]];
+  const cover = e.scenario.emergency_fund.cover_months;   // null while emergency savings are not confirmed
+  const k = [["Emergency fund cover", cover == null ? T("Not confirmed", "पुष्टि नहीं") : T(`${cover} months`, `${cover} महीने`)]];
   if (x.new_emi != null) k.push(["New EMI", rupee(x.new_emi)], ["EMIs ÷ income after", `${x.emi_to_income_pct_after}%`]);
   if (x.safe_to_spend != null) k.push(["Safe to spend this month", rupee(x.safe_to_spend)]);
   if (x.months_to_emergency_fund_without_sip !== undefined) k.push(["Months to emergency fund, SIP paused", x.months_to_emergency_fund_without_sip ?? "never"]);
   const rows = [["Income", "income"], ["Rent", "rent"], ["EMIs", "emis"], ["Family", "family"], ["Card bill", "credit_card_bill"], ["Spending", "spending"], ["SIP", "sip"], ["Left over", "surplus"]];
-  const cols = [["Now", b0], [e.change?.is_what_if === false ? "At safe spend" : "After", s]]; if (later) cols.push([`From month ${later.starts_in_months}`, later.monthly]);
+  const cols = [["Now", b0], [e.change?.is_what_if === false ? T("At safe spend", "सुरक्षित खर्च पर") : "After", s]]; if (later) cols.push([`From ${FS.fdate(later.starts_ym)}`, later.monthly]);
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
   const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g]));
   const c = e.change || {}, whatIf = c.is_what_if !== false;
-  const afterLabel = whatIf ? `With this change${later ? ` · from month ${later.starts_in_months}` : ""}` : "If you spend exactly the safe amount";
-  const changed = (c.changed || []).map(d => `${CHG[d.field] || d.field}: ${rupee(d.before)} → ${rupee(d.after)}`).join(" · ");
+  const afterLabel = whatIf ? (later ? `From ${FS.fdate(later.starts_ym)}` : "With this change") : T("If you spend exactly the safe amount", "अगर आप ठीक सुरक्षित रकम खर्च करें");
+  const changed = (c.changed || []).map(d => `${(FS.lang() === "hi" ? CHG_HI : CHG)[d.field] || d.field}: ${rupee(d.before)} → ${rupee(d.after)}`).join(" · ");
   const b = bot(`<div class="pair"><div class="tilt"><small>Now · left over each month</small><strong>${rupee(b0.surplus)}</strong></div>
       <div class="with tilt${after < 0 ? " neg" : ""}"><small>${afterLabel}</small><strong>${rupee(after)}</strong></div></div>
-    ${whatIf && changed ? `<p class="hint" style="margin:8px 0 0">What changed: ${esc(changed)}. Difference: <b>${rupee(c.difference)}</b> a month. Your saved snapshot is not changed.</p>` : ""}
+    ${whatIf && changed ? `<p class="hint" style="margin:8px 0 0">${T(`What changed: ${esc(changed)}. Difference: <b>${rupee(c.difference)}</b> a month. Your saved snapshot is not changed.`,
+      `क्या बदला: ${esc(changed)}। अंतर: <b>${rupee(c.difference)}</b> हर महीने। आपका सहेजा स्नैपशॉट नहीं बदला।`)}</p>` : ""}
 
     <div class="kpis">${k.map(([l, v]) => `<div class="kpi tilt"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("")}</div>
     <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>
     <details class="more"><summary>Every month, before and after</summary><div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">Per month</th>${cols.map(c => `<th scope="col">${c[0]}</th>`).join("")}</tr></thead><tbody>${
       rows.map(([l, key]) => `<tr><th scope="row">${l}</th>${cols.map(c => `<td class="${c[1][key] < 0 ? "neg" : ""}">${rupee(c[1][key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
     <details class="more"><summary>Your goals</summary><div class="tablewrap"><table><thead><tr><th scope="col">Goal</th><th scope="col">Target</th><th scope="col">By</th><th scope="col">Now</th><th scope="col">After</th></tr></thead><tbody>${
-      e.scenario.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td><td><span class="badge ${before[g.goal].status}">${status(before[g.goal])}</span></td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("")}</tbody></table></div></details>
+      e.scenario.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(FS.fdate(g.target_date))}</td><td><span class="badge ${before[g.goal].status}">${status(before[g.goal])}</span></td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("")}</tbody></table></div></details>
     ${FS.guardTrace(out)}`, true);
   requestAnimationFrame(() => requestAnimationFrame(() => msgs.scrollTop += b.parentElement.getBoundingClientRect().top - msgs.getBoundingClientRect().top - 12));   // show the result from its top
   return b;
@@ -520,7 +559,7 @@ function result(out) {
 
 function greet() {   // a new conversation: the server writes the welcome and the first follow-up question
   msgs.innerHTML = ""; ctx = {};
-  turn("");
+  return turn("");
 }
 
 // ---------- wiring ----------
@@ -550,29 +589,37 @@ editor = FS.goalIdeas($("#ideas"), $("#goals"), [], m => { $("#goalMsg").textCon
 $("#sample").onchange = () => { const p = samples.find(x => x.case_id === $("#sample").value); if (p) loadSample(p); else { flags = []; carried = {}; periodEnd = lastMonth(); $("#flagNote").hidden = true; } };
 document.querySelectorAll("#f [name]").forEach(el => el.addEventListener("change", () => {   // a hand edit wins over the statement
   if (!FIELDS[el.name]) return;
-  meta[el.name] = {source: "manual", status: "edited", value: valOf(el.name), at: new Date().toISOString()}; badge(el.name); persist();
+  meta[el.name] = {v: 2, source: "manual", status: "edited", value: valOf(el.name), at: new Date().toISOString()}; badge(el.name); persist();
 }));
 $("#goals").addEventListener("change", () => persist());
 if (matchMedia("(max-width:1100px)").matches) $("#numbers").open = false;   // phones: the panel folds under the chat
-Promise.all([FS.snapshot().catch(() => null), FS.load().catch(() => null)]).then(([mine, acct]) => {
+Promise.all([FS.snapshot().catch(() => null), FS.load().catch(() => null)]).then(async ([mine, acct]) => {
   // the numbers come from the statement uploaded on Get your analysis, or the snapshot saved to the account
   if (mine) {
     const up = {...mine.profile, case_id: "upload", from_upload: mine.source === "upload"};
-    const conflicts = initMeta(up, acct?.field_meta, mine.source === "upload" ? new Date().toISOString() : acct?.snapshot_at);
+    const conflicts = initMeta(up, acct?.field_meta, mine.source === "upload" ? (mine.at || new Date().toISOString()) : acct?.snapshot_at, acct?.take_home);
     samples = [up];
     $("#sample").insertAdjacentHTML("afterbegin", `<option value="upload">${mine.source === "upload" ? "Your uploaded statement" : "Your saved snapshot"}</option>`);
     $("#sample").value = "upload"; loadSample(up);
     for (const f of Object.keys(FIELDS)) badge(f);
-    greet();
-    for (const c of conflicts) {   // a newer statement disagrees with what the user told us: ask, don't overwrite
-      const b = bot(`<p>Your latest statement shows <b>${esc(FIELDS[c.f].toLowerCase())}</b> as ${typeof c.statement === "number" ? rupee(c.statement) : esc(c.statement)}, but you told me ${typeof c.mine === "number" ? rupee(c.mine) : esc(c.mine)}. I'm still using yours. Which should I use?</p>
-        <div class="qchips"><button type="button" class="chip keep">Keep mine</button><button type="button" class="chip use">Use the statement's</button></div>`);
-      b.querySelector(".keep").onclick = e => { e.target.parentElement.innerHTML = "<span>Keeping your number.</span>"; };
-      b.querySelector(".use").onclick = e => { setField(c.f, c.statement, {source: "statement", status: "statement", at: new Date().toISOString()}); persist(); e.target.parentElement.innerHTML = "<span>Switched to the statement's number.</span>"; };
+    await greet();   // the welcome first, then what needs the user's choice, last and in view
+    for (const c of conflicts) {   // a statement disagrees with what the user gave us: show both, ask, don't overwrite
+      const T = (en, hi) => FS.lang() === "hi" ? hi : en, r = v => typeof v === "number" ? rupee(v) : esc(v);
+      const label = T(FIELDS[c.f].toLowerCase(), HI[FIELDS[c.f]] || FIELDS[c.f]);
+      const theirs = c.how === "profile" ? T(`Your profile says <b>${r(c.mine)}</b>.`, `आपकी प्रोफ़ाइल में <b>${r(c.mine)}</b> है।`)
+        : T(`On ${esc(FS.fdate(c.at.slice(0, 10)))} you ${c.how === "manual" ? "entered" : "told me"} <b>${r(c.mine)}</b>.`,
+            `${esc(FS.fdate(c.at.slice(0, 10)))} को आपने <b>${r(c.mine)}</b> ${c.how === "manual" ? "भरा था" : "बताया था"}।`);
+      const which = c.how === "profile" ? T("Which should I use?", "मैं कौन-सा इस्तेमाल करूँ?") : T("I'm still using yours. Which should I use?", "अभी मैं आपका आँकड़ा इस्तेमाल कर रहा हूँ। कौन-सा इस्तेमाल करूँ?");
+      const b = bot(`<p lang="${FS.lang()}">${T(`Your latest statement shows <b>${esc(label)}</b> as <b>${r(c.statement)}</b>.`, `आपके नए स्टेटमेंट में <b>${esc(label)}</b> <b>${r(c.statement)}</b> है।`)} ${theirs} ${which}</p>
+        <div class="qchips" lang="${FS.lang()}"><button type="button" class="chip keep">${T(`Use ${r(c.mine)} (${c.how === "profile" ? "profile" : "yours"})`, `${r(c.mine)} लें (${c.how === "profile" ? "प्रोफ़ाइल" : "आपका"})`)}</button><button type="button" class="chip use">${T(`Use ${r(c.statement)} (statement)`, `${r(c.statement)} लें (स्टेटमेंट)`)}</button></div>`);
+      const at = () => new Date().toISOString(), seen = c.how === "profile" ? {profile_seen: c.mine} : {};
+      b.addEventListener("click", e => { if (e.target.closest(".chip") && ctx.pending?.field === c.f) ctx.pending = null; }, true);   // answered: no longer asked
+      b.querySelector(".keep").onclick = e => { setField(c.f, c.mine, {v: 2, source: c.how === "profile" ? "profile" : c.how, status: "confirmed", at: at(), ...seen}); persist(); e.target.parentElement.innerHTML = `<span>${T(`Using ${r(c.mine)}.`, `${r(c.mine)} इस्तेमाल हो रहा है।`)}</span>`; };
+      b.querySelector(".use").onclick = e => { setField(c.f, c.statement, {v: 2, source: "statement", status: "confirmed", at: at(), period: periodOf(up), ...seen}); persist(); e.target.parentElement.innerHTML = `<span>${T(`Using the statement's ${r(c.statement)}.`, `स्टेटमेंट का ${r(c.statement)} इस्तेमाल हो रहा है।`)}</span>`; };
     }
   } else {
     editor.set(acct?.goals?.length ? acct.goals : [{name: "", target_amount: "", target_date: ""}]);
-    initMeta({}, acct?.field_meta); for (const f of Object.keys(FIELDS)) badge(f);
+    initMeta({}, acct?.field_meta, null, null); for (const f of Object.keys(FIELDS)) badge(f);
     greet();
   }
 });
@@ -583,7 +630,9 @@ const $ = s => document.querySelector(s), esc = FS.esc;
 const rupee = n => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
 const Q = {en: "Explain my month in plain words: what comes in, what goes out, what is left over, how my emergency fund and goals are doing, and how much I can safely spend.",
   hi: "मेरे महीने को आसान शब्दों में समझाइए: कितना आता है, कितना जाता है, कितना बचता है, मेरा इमरजेंसी फंड और लक्ष्य कैसे चल रहे हैं, और मैं कितना सुरक्षित खर्च कर सकता हूँ।"};
-let mine = null;
+let mine = null, lastOut = null;
+// the explanation is written in the language it was asked in: ask again (same numbers) in the new one
+document.addEventListener("fs-lang", () => { if (lastOut) { render(lastOut); $("#x-go").click(); } });
 const fail = m => { $("#x-err").textContent = m; $("#x-err").hidden = !m; };
 
 async function ask(body) {
@@ -600,40 +649,51 @@ function render(out) {
   const e = out.engine, b = e.baseline.monthly, x = e.extra || {}, bd = e.breakdown, ef = e.baseline.emergency_fund;
   $("#x-quality").innerHTML = FS.qualityPanel(mine.profile);
   const kpi = ([l, v, sub, neg]) => `<div class="kpi tilt"><small>${l}</small><strong class="${neg ? "neg" : ""}">${esc(v)}</strong>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
-  const WHY0 = {obligations_exceed_income: "Fixed payments already take more than your income",
-    goal_saving_exceeds_what_is_left: "What is left is needed for your goal saving"};
-  $("#x-kpis").innerHTML = [["Comes in", rupee(b.income)], ["Goes out", rupee(b.outflow)],
-    [b.surplus < 0 ? "Short each month" : "Left over", rupee(b.surplus), "", b.surplus < 0],
-    ["Safe to spend this month", x.safe_to_spend != null ? rupee(x.safe_to_spend) : "—", x.safe_to_spend === 0 ? (x.why_zero || []).map(w => WHY0[w]).join("; ") : `For day-to-day spending; you now spend ${rupee(x.current_spending)}`]]
+  const T = (en, hi) => FS.lang() === "hi" ? hi : en;   // built sentences can't be looked up in a dictionary
+  const WHY0 = {obligations_exceed_income: T("Fixed payments already take more than your income", "तय भुगतान आमदनी से ज़्यादा हैं"),
+    goal_saving_exceeds_what_is_left: T("What is left is needed for your goal saving", "बची रकम लक्ष्यों की बचत में चली जाती है")};
+  // one chain, from the engine's breakdown (every total is the sum of the parts shown): see engine.breakdown
+  $("#x-kpis").innerHTML = [[T("Comes in", "आता है"), rupee(bd.income)], [T("Goes out", "जाता है"), rupee(bd.outflow + bd.sip), bd.sip ? T("Including your SIP", "SIP समेत") : ""],
+    [bd.surplus < 0 ? T("Short each month", "हर महीने कमी") : T("Left over", "बचता है"), rupee(bd.surplus), T("After everything you spent", "सारे खर्च के बाद"), bd.surplus < 0],
+    [T("Safe to spend this month", "इस महीने सुरक्षित खर्च"), x.safe_to_spend != null ? rupee(x.safe_to_spend) : "—", x.safe_to_spend === 0 ? (x.why_zero || []).map(w => WHY0[w]).join("; ") : T(`Budget for day-to-day spending; you now spend ${rupee(x.current_spending)}`, `रोज़ के खर्च का बजट; अभी आप ${rupee(x.current_spending)} खर्च करते हैं`)]]
     .map(kpi).join("");
-  const name = {rent: "Rent", emis: "Loan EMIs", family: "Sent to family", credit_card_bill: "Card bill", spending: "Day-to-day spending", sip: "SIP"};
+  const name = {rent: T("Rent", "किराया"), emis: T("Loan EMIs", "लोन की EMI"), family: T("Money sent home", "घर भेजे पैसे"), credit_card_bill: T("Card bill", "कार्ड बिल"), spending: T("Day-to-day spending", "रोज़ का खर्च"), sip: "SIP"};
+  const fixed = bd.fixed.map(f => `${name[f.item]} ${rupee(f.amount)}`).join(", ");
   $("#x-facts").innerHTML = [
-    `${rupee(bd.income)} comes in each month.`,
-    `Rent and EMIs take ${rupee(bd.rent_and_emis)}${bd.obligations > bd.rent_and_emis ? `; with family and card payments, fixed payments are ${rupee(bd.obligations)}` : ""}. That leaves ${rupee(bd.left_after_obligations)}.`,
-    `Day-to-day spending is ${rupee(bd.spending)}${bd.sip ? ` and the SIP ${rupee(bd.sip)}` : ""}, so ${bd.surplus < 0 ? `you are short by <b>${rupee(bd.shortfall)}</b> a month` : `<b>${rupee(bd.surplus)}</b> is left each month`}.`,
-    bd.largest.length && `Biggest outgoings: ${bd.largest.map(i => `${name[i.item]} ${rupee(i.amount)}`).join(", ")}.`,
-    e.overdrawn_by && `Your account is overdrawn by <b>${rupee(e.overdrawn_by)}</b> at the end of the statement.`,
+    T(`Money in <b>${rupee(bd.income)}</b>. ${fixed ? `${fixed}, so <b>${rupee(bd.left_after_obligations)}</b> is left after fixed costs.` : "No fixed costs."}`,
+      `आमदनी <b>${rupee(bd.income)}</b>। ${fixed ? `${fixed}, यानी तय खर्चों के बाद <b>${rupee(bd.left_after_obligations)}</b> बचते हैं।` : "कोई तय खर्च नहीं।"}`),
+    T(`Day-to-day spending ${rupee(bd.spending)}${bd.sip ? ` and SIP ${rupee(bd.sip)}` : ""}, so ${bd.surplus < 0 ? `you are short by <b>${rupee(bd.shortfall)}</b> a month` : `<b>${rupee(bd.surplus)}</b> is left over each month`}.`,
+      `रोज़ का खर्च ${rupee(bd.spending)}${bd.sip ? ` और SIP ${rupee(bd.sip)}` : ""}, तो ${bd.surplus < 0 ? `हर महीने <b>${rupee(bd.shortfall)}</b> कम पड़ते हैं` : `हर महीने <b>${rupee(bd.surplus)}</b> बचते हैं`}।`),
+    x.safe_to_spend != null && T(`Safe to spend: ${rupee(bd.left_after_obligations)} left after fixed costs${x.sip ? ` − SIP ${rupee(x.sip)}` : ""} − goal saving ${rupee(x.required_monthly_saving)} = <b>${rupee(x.safe_to_spend_before_floor)}</b>${x.safe_to_spend_before_floor < 0 ? ", so nothing is safe to spend" : ""}. This is a budget for day-to-day spending, not what is left over.`,
+      `सुरक्षित खर्च: तय खर्चों के बाद ${rupee(bd.left_after_obligations)}${x.sip ? ` − SIP ${rupee(x.sip)}` : ""} − लक्ष्यों की बचत ${rupee(x.required_monthly_saving)} = <b>${rupee(x.safe_to_spend_before_floor)}</b>${x.safe_to_spend_before_floor < 0 ? ", यानी सुरक्षित खर्च शून्य है" : ""}। यह रोज़ के खर्च का बजट है, बची रकम नहीं।`),
+    e.overdrawn_by && T(`Your account is overdrawn by <b>${rupee(e.overdrawn_by)}</b> at the end of the statement.`, `स्टेटमेंट के अंत में खाता <b>${rupee(e.overdrawn_by)}</b> से ओवरड्रॉन है।`),
   ].filter(Boolean).map(t => `<li>${t}</li>`).join("");   // all figures from the engine; text is fixed, not AI
-  const SRC = {user: "Savings you told us about", statement_balance: "This statement's closing balance"};
-  $("#x-ef").innerHTML = [["Saved now", rupee(ef.current), SRC[ef.current_source]],
-    ["Target", rupee(ef.target), `${ef.target_basis.months} months × ${rupee(ef.target_basis.monthly_outflow)} costs`],
-    ["Still needed", rupee(ef.remaining), ef.target_date ? `by ${ef.target_date}` : ""],
-    ["Covers", `${ef.cover_months ?? "—"} months`, ef.status === "on_track" ? `Reached ${ef.reached}` : ef.status === "late" ? `Reached ${ef.reached}, late` : ef.status ? "Not reachable at the current surplus" : ""]].map(kpi).join("");
-  $("#x-efNote").textContent = ef.current_source === "statement_balance"
-    ? "FinSight only sees this one account. If you keep savings elsewhere, enter them on Get Analysis before confirming." : "";
+  const SRC = {user: T("Savings you told us about", "आपकी बताई बचत"), not_confirmed: T("Counted as ₹0 until you say how much is set aside", "जब तक आप नहीं बताते, ₹0 गिना गया")};
+  const fd = FS.fdate, EFST = {on_track: T("On track", "समय पर"), late: T("Late", "देर से"), unreachable: T("Out of reach", "पहुँच से बाहर")};
+  $("#x-ef").innerHTML = [[T("Saved now", "अभी जमा"), ef.current == null ? T("Not confirmed", "पुष्टि नहीं") : rupee(ef.current), SRC[ef.current_source]],
+    [T("Target", "लक्ष्य"), rupee(ef.target), ef.target_basis.from === "goal"
+      ? T(`Your goal · guide: ${ef.target_basis.months} months × ${rupee(ef.target_basis.monthly_outflow)} = ${rupee(ef.guide)}`, `आपका लक्ष्य · सुझाव: ${ef.target_basis.months} महीने × ${rupee(ef.target_basis.monthly_outflow)} = ${rupee(ef.guide)}`)
+      : T(`Guide: ${ef.target_basis.months} months × ${rupee(ef.target_basis.monthly_outflow)} costs`, `सुझाव: ${ef.target_basis.months} महीने × ${rupee(ef.target_basis.monthly_outflow)} खर्च`)],
+    [T("Still needed", "अभी चाहिए"), rupee(ef.remaining), ef.target_date ? T(`by ${fd(ef.target_date)}`, `${fd(ef.target_date)} तक`) : ""],
+    [T("Covers", "कितने महीने चलेगा"), ef.cover_months == null ? "—" : T(`${ef.cover_months} months`, `${ef.cover_months} महीने`),
+      ef.status ? `${EFST[ef.status]}${ef.reached ? T(` · reached ${fd(ef.reached)}`, ` · ${fd(ef.reached)} तक`) : ""}` : ""]].map(kpi).join("");   // the same status as the goals table
+  $("#x-efNote").textContent = ef.current_source === "not_confirmed"
+    ? T("Your emergency savings are not confirmed. FinSight doesn't treat your bank balance as emergency savings, so the emergency fund and its goal are counted from ₹0. Enter Emergency savings in Numbers I'm using, or tell the assistant.", "आपकी इमरजेंसी बचत की पुष्टि नहीं हुई है। FinSight आपके बैंक बैलेंस को इमरजेंसी बचत नहीं मानता, इसलिए इमरजेंसी फंड और उसका लक्ष्य ₹0 से गिने गए हैं। ‘इमरजेंसी बचत’ भरें या असिस्टेंट को बताएँ।") : "";
   $("#x-answer").innerHTML = FS.md(out.answer || ""); $("#x-answer").lang = FS.lang();
   $("#x-trace").innerHTML = FS.guardTrace(out);
-  const rows = [["Rent", b.rent], ["Loan EMIs", b.emis], ["Sent to family", b.family], ["Card bill", b.credit_card_bill], ["Spending", b.spending], ["SIP", b.sip]];
-  const top = Math.max(b.income, 1);   // bar widths only; every figure shown is the engine's
-  $("#x-bars").innerHTML = rows.filter(r => r[1]).concat([["Left over", b.surplus]]).map(([l, v], i, a) =>
+  const rows = [["Rent", bd.fixed.find(f => f.item === "rent")?.amount], ["Loan EMIs", bd.fixed.find(f => f.item === "emis")?.amount],
+    ["Sent to family", bd.fixed.find(f => f.item === "family")?.amount], ["Card bill", bd.fixed.find(f => f.item === "credit_card_bill")?.amount], ["Spending", bd.spending], ["SIP", bd.sip]];
+  const top = Math.max(bd.income, 1);   // bar widths only; every figure shown is the engine's
+  $("#x-bars").innerHTML = rows.filter(r => r[1]).concat([["Left over", bd.surplus]]).map(([l, v], i, a) =>
     `<div class="bar${i === a.length - 1 ? (v < 0 ? " neg" : " left") : ""}"><span>${l}</span><i style="width:${Math.min(100, Math.abs(v) / top * 100)}%"></i><strong>${rupee(v)}</strong></div>`).join("");
-  drawPie([["Rent", b.rent], ["Loan EMIs", b.emis], ["Sent to family", b.family], ["Card bill", b.credit_card_bill],
-    ["Spending", b.spending], ["SIP", b.sip], ["Left over", b.surplus]]);
+  drawPie(rows.map(r => [r[0], r[1] || 0]).concat([["Left over", bd.surplus]]));
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
   $("#x-goals").innerHTML = `<thead><tr><th>Goal</th><th>Target</th><th>By</th><th>Reached</th><th>Status</th></tr></thead><tbody>` +
-    e.baseline.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(g.target_date)}</td><td>${esc(g.reached || "—")}</td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("") + "</tbody>";
+    e.baseline.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(fd(g.target_date))}</td><td>${esc(g.reached ? fd(g.reached) : "—")}</td><td><span class="badge ${g.status}">${status(g)}</span>${g.saved_on_record === false ? `<br><small class="muted">${T("Saved so far not confirmed: counted from ₹0", "अब तक की बचत की पुष्टि नहीं: ₹0 से गिना")}</small>` : ""}</td></tr>`).join("") + "</tbody>";
   const a = e.assumptions;
-  $("#x-assume").textContent = `Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${a.plan_starts}. ` + (e.notes || []).join(" ");
+  $("#x-assume").textContent = T(`Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${fd(a.plan_starts)}. `,
+    `मान्यताएँ: बचत ${a.goal_return_pct}% सालाना बढ़ती है, महँगाई नहीं गिनी गई, इमरजेंसी फंड = ${a.emergency_fund_months} महीने का खर्च, योजना ${fd(a.plan_starts)} से शुरू। `)
+    + ((FS.lang() === "hi" ? e.notes_hi : e.notes) || e.notes || []).join(" ");
 }
 
 // Pie of the month: each part's share of everything shown. Colour follows the part, never its size.
@@ -660,9 +720,14 @@ $("#x-go").onclick = async () => {
   if ($("#x-code").value) localStorage.setItem("fs_code", $("#x-code").value);
   const btn = $("#x-go"), old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Working…';
   try {
-    const out = await ask({action: "run", profile: {...mine.profile, language: FS.lang()}, question: Q[FS.lang()], question_type: "safe_to_spend", params: {}});
+    // the statement, with what the user confirmed in Numbers I'm using on top: the chat and this card use the same figures
+    const run = {...mine.profile};
+    if ($("#sample").value === "upload")
+      for (const [k, v] of Object.entries(profile())) run[k] = v && typeof v === "object" && !Array.isArray(v) ? {...mine.profile[k], ...v} : v;
+    run.language = FS.lang();   // the language just chosen, not the panel's
+    const out = await ask({action: "run", profile: run, question: Q[FS.lang()], question_type: "safe_to_spend", params: {}});
     FS.logGuard("Check your financial future: explain my month", out.guard, out.fallback);
-    render(out); $("#x-empty").hidden = true; $("#x-res").hidden = false; $("#x-h").focus();
+    render(lastOut = out); $("#x-empty").hidden = true; $("#x-res").hidden = false; $("#x-h").focus();
   } catch (e) { fail(e.message === "Failed to fetch" ? "Can't reach the FinSight server." : e.message); }
   finally { btn.disabled = false; btn.innerHTML = old; }
 };
@@ -671,7 +736,7 @@ $("#x-go").onclick = async () => {
   mine = await FS.snapshot().catch(() => null);
   if (!mine) { $("#x-src").innerHTML = 'No statement yet. <a href="/upload">Upload your bank statement</a> and confirm it, then come back here.'; $("#x-go").disabled = true; }
   else $("#x-src").textContent = mine.source === "saved" && mine.at
-    ? `From your saved statement, ${new Date(mine.at).toLocaleDateString("en-IN")}. Upload a newer one any time.` : "From the statement you just confirmed.";
+    ? `From your saved statement, ${FS.fdate(new Date(mine.at).toISOString().slice(0, 10))}. Upload a newer one any time.` : "From the statement you just confirmed.";
 })();
 })();
 </script>

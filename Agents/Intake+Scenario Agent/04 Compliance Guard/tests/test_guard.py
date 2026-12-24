@@ -72,3 +72,24 @@ def test_web_check():
     st, out = handle(json.dumps({"question": "Can I afford a car?", "language": "hi"}).encode())
     assert st == 200 and out["verdict"] == "approve" and "FinSight" in out["message"]
     assert handle(b'{"question": ""}')[0] == 400 and handle(b"x" * 5000)[0] == 413 and handle(b"[]")[0] == 400
+
+
+ESCALATE = [  # asking FinSight to pick a product, in English, Hinglish and Hindi (production bug audit, scenario G)
+    "Should I put my savings in a small cap mutual fund?", "Should I invest in small caps?",
+    "Is a small-cap mutual fund right for me?", "Where should I put my savings?", "Which fund should I choose?",
+    "Should I invest my emergency savings in mutual funds?", "Which SIP is best for me?",
+    "Tell me a good mutual fund to start with.", "Mujhe small cap fund mein paisa lagana chahiye?",
+    "Kaunsa mutual fund lena chahiye?", "Savings kahan lagaun?", "मुझे कौन सा म्यूचुअल फंड लेना चाहिए?",
+    "क्या मुझे स्मॉल कैप में निवेश करना चाहिए?", "मेरी बचत कहाँ लगाऊँ?"]
+NEUTRAL = [  # education and the user's own plan stay answerable
+    "What is a small cap fund?", "What is a SIP?", "How does an index fund work?", "What if I stop my SIP for six months?",
+    "What if I invest 5000 more in my SIP?", "Should I restart my SIP?", "Is 5000 a good SIP amount for me?",
+    "What is the difference between small cap and large cap funds?", "Should I keep 6 months of expenses as an emergency fund?",
+    "SIP kya hota hai?", "Should I put 5000 more into my SIP?", "How much can I safely spend?"]
+
+
+def test_product_selection_questions_escalate():
+    assert [q for q in ESCALATE if not rules.asks_for_product(q)] == []
+    assert [q for q in NEUTRAL if rules.asks_for_product(q)] == []
+    status, out = handle(json.dumps({"question": ESCALATE[0]}).encode())
+    assert status == 200 and out["verdict"] == "escalate"

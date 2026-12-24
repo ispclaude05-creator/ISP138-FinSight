@@ -34,10 +34,12 @@ const tests = {
     const pg = await uploaded(ctx, "c1@test.local", [{name: "Emergency fund", target_amount: 240000, target_date: "2027-12"}]);
     const w = await last(pg);
     assert.match(w, /I've reviewed your financial information/);
-    assert.match(w, /Your statement covers 2026-10-01 to 2026-11-30/);
-    assert.match(w, /Is ₹78,000 your monthly take-home salary\?/);
+    assert.match(w, /Your statement covers 1 Oct 2026 to 30 Nov 2026/);
+    // the snapshot was confirmed on upload: its figures are confirmed, never asked about again (audit 2026-12, issue 6)
+    assert.doesNotMatch(w, /your monthly take-home salary\?/);
     assert.equal(await field(pg, "income.salary_monthly"), "78000");
-    assert.equal(await status(pg, "income.salary_monthly"), "From statement · to confirm");
+    assert.equal(await status(pg, "income.salary_monthly"), "From statement · confirmed (1 Oct 2026 – 30 Nov 2026)");
+    assert.equal(await pg.textContent("#toConfirm"), "All confirmed");
     assert.equal(await status(pg, "fixed.rent_monthly"), "Not found yet");
     assert.deepEqual(await goals(pg), ["Emergency fund"]);   // the saved goal is there without asking
   },
@@ -50,9 +52,7 @@ const tests = {
   },
   async "confirmed answers update the panel at once, can be undone, and survive a reload"(ctx) {
     const pg = await uploaded(ctx, "c3@test.local");
-    await say(pg, "Yes");
-    assert.equal(await status(pg, "income.salary_monthly"), "Confirmed by you");
-    await say(pg, "Yes, ₹3,000 every month");
+    await say(pg, "Yes, ₹3,000 every month");   // answers "Are you currently investing through a SIP?"
     assert.equal(await field(pg, "sip.monthly"), "3000");
     assert.equal(await pg.inputValue('#f [name="sip.status"]'), "active");
     await say(pg, "I pay 15k rent");
@@ -65,12 +65,12 @@ const tests = {
     assert.equal(d.snapshot.sip.monthly, 3000);
     await pg.reload(); await settled(pg);
     assert.equal(await field(pg, "sip.monthly"), "3000");
-    assert.equal(await status(pg, "sip.monthly"), "Confirmed by you");
+    assert.match(await status(pg, "sip.monthly"), /^You told me, \d+ \w+ \d{4}$/);   // typed by the user, with the date
   },
   async "a hand edit is kept, marked edited, and a hypothetical never changes the panel"(ctx) {
     const pg = await uploaded(ctx, "c4@test.local");
     await pg.fill('#f [name="spending.monthly_total"]', "35000"); await pg.press('#f [name="spending.monthly_total"]', "Tab");
-    assert.equal(await status(pg, "spending.monthly_total"), "Edited by you");
+    assert.match(await status(pg, "spending.monthly_total"), /^Edited by you, \d+ \w+ \d{4}$/);
     const r = await say(pg, "What if my salary increases by ₹10,000?");
     assert.match(r, /₹10,000/);
     assert.equal(await field(pg, "income.salary_monthly"), "78000");

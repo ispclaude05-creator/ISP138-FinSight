@@ -13,10 +13,27 @@ ADVICE = [  # a draft that tells the user what product to buy, sell or pick
     re.compile(r"\bguaranteed (returns?|profits?|income)\b", _FLAGS),
     re.compile(r"(खरीद|बेच|निवेश करें).{0,30}(फंड|शेयर|स्टॉक|पॉलिसी)|(फंड|शेयर|स्टॉक|पॉलिसी).{0,30}(खरीद|बेच)", re.S),
 ]
+_PRODUCT = (r"mutual funds?|funds?\b|mfs?\b|small[- ]?caps?|mid[- ]?caps?|large[- ]?caps?|flexi[- ]?caps?|index funds?|"
+            r"stocks?\b|shares?\b|equity|etfs?\b|crypto|bitcoin|gold\b|bonds?\b|ipos?\b|nps\b|ppf\b|"
+            r"elss|ulips?\b|polic(?:y|ies)|insurance|sips?\b")
 PRODUCT_QUESTION = [  # a question asking FinSight to pick a product: escalate to a SEBI-registered adviser
     re.compile(r"\b(which|what (?:kind of |type of )?(?=fund|stock|share|scheme|polic|insurance|etf)|suggest|recommend|best|top|good|safest)\b.{0,40}\b(funds?|stocks?|shares?|schemes?|polic(?:y|ies)|insurance|etfs?|crypto|bitcoin|ipos?|bank|credit card|loan offer)\b", _FLAGS),
     re.compile(r"\bshould i (buy|sell|redeem)\b", _FLAGS),
     re.compile(r"(कौन सा|कौनसा|कौन-सा|अच्छा|बेहतर|सबसे अच्छा).{0,30}(फंड|शेयर|स्टॉक|पॉलिसी|बीमा)", re.S),
+    # where to put money: "Should I put my savings in a small cap fund?", "Should I invest in small caps?"
+    # (a bank deposit vs a savings account is not a securities choice; "how should I start a SIP" is education)
+    re.compile(r"\bshould i\b.{0,40}\b(invest|put|park|move)\b.{0,40}(?<!my )\b(%s)" % _PRODUCT, _FLAGS),
+    re.compile(r"\b(is|are|would)\b.{0,15}\b(%s).{0,30}\b(right|good|suitable|safe|better|worth it)\b.{0,15}\bfor me\b" % _PRODUCT, _FLAGS),
+    re.compile(r"\bwhere (should|can|do|shall) i (put|invest|park|keep)\b.{0,25}\b(savings|money|cash|salary|bonus)\b", _FLAGS),
+    re.compile(r"\bwhich sips?\b|\b(best|top|good|right) sips?\b(?!\s+amount)", _FLAGS),
+    re.compile(r"\b(suggest|recommend|tell me|name)\b.{0,30}\b(%s)" % _PRODUCT, _FLAGS),
+    # Hinglish: "Kaunsa mutual fund lena chahiye?", "Small cap mein paisa lagana chahiye?", "Savings kahan lagaun?"
+    re.compile(r"\b(kaunsa|kaun sa|konsa|kon sa|kaunse|kaun se|konse|kon se)\b.{0,30}\b(%s|fund|plan)" % _PRODUCT, _FLAGS),
+    re.compile(r"\b(%s|fund)\b.{0,40}\b(lagana|lagaun|lagau|lagaoon|lagaon|daalna|dalna|daalun|dalun|invest kar\w*|lena|loon|lun)\b.{0,15}\b(chahiye|chaiye|chahie|sahi|theek|thik)\b" % _PRODUCT, _FLAGS),
+    re.compile(r"\b(savings|saving|paisa|paise|bachat)\b.{0,25}\b(kahan|kaha|kidhar|kahaan)\b.{0,20}\b(lagaun|lagau|lagana|lagaon|daalun|dalun|invest|rakhun|rakhu|rakhna)", _FLAGS),
+    # Hindi: "क्या मुझे स्मॉल कैप में निवेश करना चाहिए?", "मेरी बचत कहाँ लगाऊँ?"
+    re.compile(r"(स्मॉल ?कैप|मिड ?कैप|लार्ज ?कैप|म्यूचुअल फंड|फंड|एसआईपी|SIP|शेयर|स्टॉक|इक्विटी).{0,40}(निवेश|लगा|डाल).{0,20}चाहिए", re.S),
+    re.compile(r"(बचत|पैसे|पैसा|सेविंग).{0,25}(कहाँ|कहां).{0,20}(लगा|निवेश|रख|डाल)", re.S),
 ]
 
 

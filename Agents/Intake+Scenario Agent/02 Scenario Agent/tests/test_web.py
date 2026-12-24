@@ -56,3 +56,21 @@ def test_sarvam_without_key_keeps_question(monkeypatch):
     from scenario import sarvam
     monkeypatch.delenv("SARVAM_API_KEY", raising=False)
     assert sarvam.to_english("नमस्ते") == "नमस्ते"
+
+
+def test_sarvam_refusal_keeps_the_question_and_logs_no_secret(monkeypatch, capsys):
+    import io
+    import urllib.error
+    from scenario import sarvam
+    secret = "sk-test-value-that-must-never-be-logged"
+    monkeypatch.setenv("SARVAM_API_KEY", secret)
+    def refuse(req, timeout):
+        assert req.get_header("Api-subscription-key") == secret and req.full_url == "https://api.sarvam.ai/translate"
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(
+            b'{"error":{"message":"Invalid or missing authentication credentials","code":"invalid_api_key_error"}}'))
+    monkeypatch.setattr(sarvam.urllib.request, "urlopen", refuse)
+    assert sarvam.to_english("मेरा किराया 18000 है") == "मेरा किराया 18000 है"   # the fallback: used as typed
+    err = capsys.readouterr().err
+    assert "HTTP 403 invalid_api_key_error" in err and secret not in err and "किराया" not in err
+    monkeypatch.setattr(sarvam.urllib.request, "urlopen", lambda req, timeout: (_ for _ in ()).throw(TimeoutError()))
+    assert sarvam.to_english("नमस्ते") == "नमस्ते" and "translate failed: TimeoutError" in capsys.readouterr().err

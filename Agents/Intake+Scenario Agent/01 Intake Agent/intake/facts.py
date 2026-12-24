@@ -11,14 +11,14 @@ FIELDS = {
     "fixed.rent_monthly": "Rent", "fixed.emi_monthly_total": "Loan EMIs", "fixed.family_monthly_total": "Sent to family",
     "fixed.credit_card_bill_monthly": "Credit-card bill", "spending.monthly_total": "Day-to-day spending",
     "balances.closing": "Bank balance today", "sip.status": "SIP status", "sip.monthly": "SIP amount",
-    "investments.mf_total_value": "Mutual funds value",
+    "investments.mf_total_value": "Mutual funds value", "emergency_fund.amount": "Emergency savings",
 }
 HYPOTHETICAL = re.compile(
     r"\b(what if|what happens|if i|if my|suppose|imagine|assume|would|could|can i|should i|let'?s say|"
     r"increases?|rises?|goes up|go up|drops?|cut|hike|more than now|was to|were to)\b", re.I)
 QUESTION = re.compile(r"\?\s*$|^\s*(how|what|why|when|where|which|is|are|am|do|does|can|should)\b", re.I)
 
-_AMT = r"(?:₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|l|lakh|lakhs|lac|cr|crore)?"
+_AMT = r"(?:₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:(k|thousand|l|lakh|lakhs|lac|cr|crore)\b)?"   # "29000 credit card": not crore
 _MULT = {"k": 1e3, "thousand": 1e3, "l": 1e5, "lakh": 1e5, "lakhs": 1e5, "lac": 1e5, "cr": 1e7, "crore": 1e7}
 # (field, cue words before the amount). First match wins; an amount must follow the cue within a few words.
 RULES = [
@@ -28,9 +28,12 @@ RULES = [
     ("fixed.emi_monthly_total", r"\bemis?\b|loan (?:payment|repayment|instal+ment)"),
     ("fixed.family_monthly_total", r"\b(send|sent|give|transfer)\b.{0,20}\b(home|family|parents|mom|dad|mother|father)\b|\bfamily\b"),
     ("fixed.credit_card_bill_monthly", r"credit[- ]card|card bill"),
+    ("emergency_fund.amount", r"\bemergency (fund|savings?)\b|\bfor emergencies\b"),   # what is saved, not the goal target
     ("balances.closing", r"\b(bank )?balance\b|\bin (my|the) (bank|account)\b|\bsavings account\b"),
-    ("income.other_income_monthly", r"\b(other|side|freelance|extra|rental) income\b|\bside hustle\b"),
-    ("income.salary_monthly", r"\b(salary|take[- ]home|in[- ]hand|earn|earning|paid|income)\b"),
+    ("income.other_income_monthly", r"\b(other|side|freelance|extra|rental) income\b|\bside hustle\b|\bfreelanc\w*"),
+    # only the user's own pay: "I paid 29000 for a laptop" or "my wife earns 29000" is not a salary
+    ("income.salary_monthly", r"\b(salary|take[- ]home|in[- ]hand|my income|monthly income)\b|\bi (earn|make|get)\b|"
+                              r"\b(i get|i'?m|i am|get) paid\b|\bmy (pay|earnings)\b"),
     ("spending.monthly_total", r"\b(spend|spending|expenses)\b"),
 ]
 NO_SIP = re.compile(r"\b(no|don'?t have (an?|any)|not (doing|running|investing in) (an?|any)|stopped (my|the)) sips?\b|"
@@ -69,7 +72,7 @@ def extract(text):
             if field in used:
                 continue
             c = re.search(cue, clause, re.I)
-            if not c:
+            if not c or field == "emergency_fund.amount" and re.search(r"\b(target|goal|need|want|plan)\b", clause, re.I):
                 continue
             v = amount(clause[c.start():]) if amount(clause[c.start():]) is not None else amount(clause)
             if v is None:

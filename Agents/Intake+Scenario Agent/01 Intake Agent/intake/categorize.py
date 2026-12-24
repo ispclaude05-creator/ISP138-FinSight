@@ -57,15 +57,21 @@ def categorize(line: dict):
     return None
 
 
+def _day(d):
+    return f"{int(d[8:])} {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][int(d[5:7]) - 1]}"
+
+
 def one_off_question(line: dict):
     """A large spending line, or a bonus-like / large non-salary credit, may be one-time. Ask; never decide."""
     amt, cat = line["amount"], line.get("category")
     if amt < 0 and cat in C.SPEND and cat != "bank_charges" and -amt >= C.ONE_OFF_MIN:
-        return {"kind": "one_off", "text": "Is this a one-off, or does it happen every month?", "default": "monthly",
+        return {"kind": "one_off", "text": f"₹{-amt:,.0f} to {name(line['description'])}, {_day(line['date'])}. Every month, or a one-off?",
+                "default": "monthly",
                 "options": [{"label": "Every month", "value": "monthly"}, {"label": "One-off", "value": "one_off"}]}
     if amt > 0 and cat in ("salary", "other_income") and (BONUS.search(line["description"].upper())
                                                         or (cat == "other_income" and amt >= C.ONE_OFF_MIN)):
-        return {"kind": "one_off", "text": "Is this regular income, or a one-off (bonus, gift, reimbursement)?",
+        return {"kind": "one_off", "text": f"₹{amt:,.0f} from {name(line['description'])}, {_day(line['date'])}. "
+                                           "Regular income, or a one-off (bonus, gift, reimbursement)?",
                 "default": "one_off" if BONUS.search(line["description"].upper()) else "monthly",
                 "options": [{"label": "Regular", "value": "monthly"}, {"label": "One-off", "value": "one_off"}]}
     return None
@@ -75,7 +81,35 @@ def one_off_question(line: dict):
 FAILED = re.compile(r"\b(FAILED|FAILURE|FAIL|DECLINED|UNSUCCESSFUL|REVERSED|REVERSAL|REV|RETURN|RETURNED|BOUNCED?)\b")
 FAMILY_WORDS = re.compile(r"\b(FAMILY|HOME|PARENTS?|MOM|MUMMY|MOTHER|MAA|DAD|PAPA|FATHER|BROTHER|BHAI|SISTER|DIDI|"
                           r"WIFE|HUSBAND|SON|DAUGHTER|GHAR)\b")
-NOT_REGROUPED = {"rent", "emi", "sip", "credit_card_bill", "investment", "transfer", "reversed", "salary", "family"}
+NOT_REGROUPED = {"emi", "sip", "credit_card_bill", "investment", "transfer", "reversed", "salary", "family"}
+
+
+CHANNEL = re.compile(r"^(UPI|DR|CR|NEFT( CR| DR)?|IMPS|RTGS|P2[AMP]|POS|ACH( [DC])?|NACH|BILLPAY|ATM|CARD|XX\d*|PAYMENT|AUTOPAY)$")
+
+
+def parts(desc):
+    """The readable pieces of a narration: channel names, reference numbers and UPI handles removed."""
+    out = []
+    for p in re.split(r"/", desc):
+        p = re.sub(r"\s+", " ", p).strip()
+        if p and not CHANNEL.match(p.upper()) and "@" not in p and not re.search(r"\d{5,}|^TESTN\d+$", p.upper()):
+            out.append(p.title() if p.isupper() else p)
+    return out
+
+
+GENERIC = {"RENT", "FAMILY", "SALARY", "EMI", "SIP", "HOME", "TRANSFER", "SELF", "BILL"}
+
+
+def name(desc):
+    """Who a payment is to or from, for people: "UPI/DR/0079.../SURESH T/suresht@testupi/HOUSE RENT" -> "Suresh T"."""
+    p = [x for x in parts(desc) if x.upper() not in GENERIC] or parts(desc)
+    return p[0] if p and "/" in desc else payee(desc).title() or desc[:40]
+
+
+def clean(desc):
+    """The narration for people, kept apart from the original: "Suresh T · House Rent". Never used to classify."""
+    p = parts(desc)
+    return " · ".join(p) if "/" in desc and p else re.sub(r"\s\d{6,}\b", "", desc).strip()
 
 
 def payee(desc):
@@ -116,9 +150,9 @@ def recurring_groups(lines, tolerance=0.10):
     by = {}
     for i, l in enumerate(lines):
         if l.get("manual") or l.get("category") in NOT_REGROUPED or not payee(l["description"]) \
-                or not (l.get("basis") == "guess" or l.get("category") in ("other", "other_income")):   # a shop a rule knows is not a person
+                or not (l.get("basis") == "guess" or l.get("category") in ("other", "other_income", "rent")):   # a shop a rule knows is not a person
             continue
-        by.setdefault((payee(l["description"]), l["amount"] > 0), []).append(i)
+        by.setdefault((name(l["description"]).upper(), l["amount"] > 0), []).append(i)   # card and UPI to one shop: one payee
     out = []
     for idx in by.values():
         amts = sorted(abs(lines[i]["amount"]) for i in idx)
@@ -129,22 +163,37 @@ def recurring_groups(lines, tolerance=0.10):
     return out
 
 
+def looks_like_rent(lines, idx):
+    """Strong rent pattern: one payment a month, every month, of the same amount (within 2%), at least ₹3,000.
+    Only a suggestion: the user answers."""
+    amts = [-lines[i]["amount"] for i in idx]
+    months = {lines[i]["date"][:7] for i in idx}
+    return len(idx) >= 2 and len(months) == len(idx) and min(amts) >= 3000 and max(amts) <= 1.02 * min(amts)
+
+
 def group_question(lines, idx):
     """One question for a group of repeating lines, asked once and applied to every line in it."""
     first, n = lines[idx[0]], len(idx)
-    total = sum(abs(lines[i]["amount"]) for i in idx)
-    name = payee(first["description"]).title()
+    amts = [abs(lines[i]["amount"]) for i in idx]
+    total, who = sum(amts), name(first["description"])
+    days = ", ".join(_day(lines[i]["date"]) for i in idx[:4]) + (" …" if n > 4 else "")
     cat = first["category"]
     if first["amount"] < 0:
-        return {"kind": "category", "line": idx[0], "lines": idx, "recurring": True,
-                "text": f"{n} payments to “{name}”, ₹{total:,.0f} in all. " + (
-                    "Is this money you send home?" if FAMILY_WORDS.search(first["description"].upper()) else "What are these?"),
-                "default": "family" if FAMILY_WORDS.search(first["description"].upper()) else cat,
-                "options": [{"label": "Yes, money sent home", "value": "family"},
-                            {"label": "No, to my own account", "value": "transfer"},
-                            {"label": "No, everyday spending", "value": cat if cat != "family" else "other"}]}
-    return {"kind": "category", "line": idx[0], "lines": idx, "recurring": True,
-            "text": f"{n} payments from “{name}”, ₹{total:,.0f} in all. Is this regular income?",
+        words = " ".join(lines[i]["description"].upper() for i in idx)
+        family = bool(FAMILY_WORDS.search(words))
+        rent = not family and (cat == "rent" or looks_like_rent(lines, idx))
+        each = f"₹{amts[0]:,.0f} to {who} every month ({days}), ₹{total:,.0f} in all" if max(amts) - min(amts) < 1 and len({lines[i]["date"][:7] for i in idx}) == n \
+            else f"{n} payments to {who}, ₹{total:,.0f} in all ({days})"
+        ask = "Is this your rent?" if rent else "Is this money you send home?" if family else "What are these?"
+        return {"kind": "category", "line": idx[0], "lines": idx, "recurring": True, "total": round(total, 2),
+                "text": f"{each}. {ask}", "suggested": "rent" if rent else "family" if family else None,
+                "default": "rent" if rent else "family" if family else (cat if cat != "rent" else "other"),
+                "options": [{"label": "This is my rent", "value": "rent"},
+                            {"label": "Money sent home", "value": "family"},
+                            {"label": "To my own account", "value": "transfer"},
+                            {"label": "Everyday spending", "value": "other" if cat in ("rent", "family") else cat}]}
+    return {"kind": "category", "line": idx[0], "lines": idx, "recurring": True, "total": round(total, 2),
+            "text": f"{n} payments from {who}, ₹{total:,.0f} in all ({days}). Is this regular income?",
             "default": cat,
             "options": [{"label": "Yes, regular income", "value": "other_income"},
                         {"label": "No, from my own account or a loan", "value": "transfer"},

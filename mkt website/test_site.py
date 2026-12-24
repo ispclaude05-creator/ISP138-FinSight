@@ -66,4 +66,28 @@ expect = {"raise": (now, left(raise_), reached(raise_["scenario"], "Trip to Japa
 for key, (a, after, when) in expect.items():
     line = next(l for l in js.splitlines() if re.match(rf"\s*{key}:\s*{{", l))
     assert f"a: {a}, b: {after}," in line and when in line, f"what-if '{key}' should be {a} -> {after}, {when}"
-print("ok: links, assets, app URL and engine figures")
+# ---------- pricing page: proposed launch prices, honest about what is not on sale or not built ----------
+pricing = (HERE / "pricing.html").read_text()
+for page in (html, pricing):   # in the menu and the footer of both pages
+    assert len(re.findall(r'<a href="pricing.html"', page)) == 2, "Pricing link missing from the menu or footer"
+pids = re.findall(r'\bid="([^"]+)"', pricing)
+assert len(pids) == len(set(pids)), "duplicate id on pricing.html"
+for ref in re.findall(r'href="#([^"]*)"', pricing):
+    assert ref in pids, f"pricing.html #{ref} points nowhere"
+for ref in re.findall(r'href="index.html#([^"]*)"', pricing):
+    assert ref in ids, f"pricing.html -> index.html#{ref} points nowhere"
+for path in re.findall(r'(?:src|href)="((?:assets/|styles|pricing\.js)[^"]+)"', pricing):
+    assert (HERE / path).is_file(), f"missing {path}"
+ext = re.findall(r'href="(https?://[^"]+)"([^>]*)', pricing)
+assert ext and all(u == APP and 'target="_blank"' in rest for u, rest in ext), ext
+monthly, yearly = 149, 999
+per_month, saving = round(yearly / 12), monthly * 12 - yearly
+for text in ("₹</span>0<", f"₹</span>{monthly}<", f"₹</span>{yearly}<", f"About ₹{per_month} a month", f"save ₹{saving} a year",
+             f"₹{monthly * 12:,}", f"{round(saving / (monthly * 12) * 100)}% less", "Simple pricing. <em>Clearer finances.</em>",
+             "Start free. Upgrade when you're ready to take a deeper look at your money.", "Proposed launch prices."):
+    assert text in pricing, f"pricing page no longer shows {text}"
+assert pricing.count('class="btn soon" aria-disabled="true">Coming soon<') == 2   # paid plans: not a working checkout
+low = pricing.lower()
+assert not re.search(r"<form|<input|unlimited(?! uploads\.)|checkout|subscribe now|buy now|card number|upi id", low), "pricing must not sell or collect payment"
+assert "neither plan offers unlimited uploads." in low   # the only time "unlimited" appears, it is denied
+print("ok: links, assets, app URL and engine figures; pricing page links, prices and honesty checks")

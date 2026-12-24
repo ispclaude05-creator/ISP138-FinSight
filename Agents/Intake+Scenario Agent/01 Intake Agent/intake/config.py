@@ -51,7 +51,7 @@ DEBIT_RULES = [
     ("emi", [" EMI", "/EMI", "EMI/", "LOAN",   # not bare "EMI": it is inside "PREMIUM"
              "BNPL", "PAYLATER", "INSTALMENT", "LEASE", "MORTGAGE", "STUDENTAID",
              "ADVANCE REPAY"]),
-    ("rent", ["RENT", "PG ACCOMMODATION", "HALLS", "APARTMENTS"]),
+    ("rent", [" RENT", "/RENT", "-RENT", "PG ACCOMMODATION", "HALLS", "APARTMENTS"]),   # not bare "RENT": "PARENTS", "CURRENT"
     ("investment", ["FD BOOKING", "LUMPSUM", "PPF", "NPS ", "RD INSTALMENT", "DEMAT", "GOLD BOND",
                     "MUTUAL FUND"]),
     ("cash_withdrawal", ["ATM WDL", "ATM CASH", "CASH WDL", "CASH WITHDRAWAL"]),

@@ -148,6 +148,18 @@ def _amount_tokens(rest):
     return run
 
 
+def _continues(line, row):
+    """Is this line the rest of the row's narration? In layout text it starts exactly under the narration column
+    and holds no amount, date or page furniture. Page footers and headers between are skipped, not joined."""
+    body = line.strip()
+    if not body or len(body) > 60 or MONEY_RE.search(body) or DATE_RE.search(body) or PAGE_RE.search(body):
+        return False
+    return len(line) - len(line.lstrip(" ")) == row[4]
+
+
+PAGE_RE = re.compile(r"\bpage\s+\d+|\bof\s+\d+\s*$|statement|balance|narration|continued", re.I)
+
+
 def parse(text: str) -> dict:
     """Statement text -> {"header": {...}, "transactions": [{date, description, amount, balance}]}.
     amount is signed: money in is positive, money out negative."""
@@ -159,6 +171,9 @@ def parse(text: str) -> dict:
         cols = _columns(line) or cols
         m = ROW_RE.match(line)
         if not m:
+            if raw and _continues(line, raw[-1]):     # a narration wrapped onto the next line (or the next page)
+                d = raw[-1][1]
+                raw[-1] = (raw[-1][0], d + ("" if d.endswith("/") else " ") + line.strip()) + raw[-1][2:]
             continue
         rest_start = m.start(3)
         rest = m[3]

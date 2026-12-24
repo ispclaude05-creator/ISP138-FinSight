@@ -197,7 +197,7 @@ def test_C_an_existing_goal_is_recognised_not_duplicated():
     p["goals"].append({"name": "Down payment for a house", "target_amount": 1_500_000, "target_date": "2029-12", "saved_amount": 300_000})
     r = Chat(p, lines).say("How much should I save every month for my house down payment?")
     g = r["engine"]["extra"]["goal_plan"]
-    assert (g["goal"], g["saved"], g["required_monthly"]) == ("Down payment for a house", 300000, 32432)   # 12,00,000 / 37
+    assert (g["goal"], g["saved"], g["required_monthly"]) == ("Down payment for a house", 300000, 32433)   # 12,00,000 / 37 = 32,432.43, rounded up
     assert r["goal_update"] is None
 
 

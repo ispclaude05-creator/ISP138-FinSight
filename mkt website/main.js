@@ -42,8 +42,8 @@ const WHATIF = {
   raise:  {setup: "A 15% raise, with a move to Bengaluru", metric: LEFT, a: 21000, b: 22950, so: "Rent and living costs rise too, so most of the raise is already spoken for. The Japan trip arrives in Jan 2028 instead of Mar."},
   loan:   {setup: "A ₹20 lakh loan at 8.5% over 20 years", metric: LEFT, a: 21000, b: 3644, so: "The new EMI takes most of what was left. The emergency fund slips from Jun 2027 to May 2029, 18 months past its date."},
   sip:    {setup: "Pausing a ₹7,500 monthly SIP", metric: LEFT, a: 21000, b: 28500, so: "Goals arrive sooner: the Japan trip moves from Mar 2028 to Nov 2027. The trade-off is what that SIP would have been building."},
-  buy:    {setup: "A ₹90,000 laptop by May 2027", metric: SAFE, a: 25018, b: 10236, so: "Hitting every date leaves far less to spend. At the current pace, the Japan trip lands in Jul 2028, a month late."},
-  target: {setup: "Raising the Japan fund to ₹2,50,000", metric: SAFE, a: 25018, b: 21524, so: "About ₹3,500 less to spend each month, and the trip is still reachable by its Jun 2028 date."},
+  buy:    {setup: "A ₹90,000 laptop by May 2027", metric: SAFE, a: 25018, b: 10235, so: "Hitting every date leaves far less to spend. At the current pace, the Japan trip lands in Jul 2028, a month late."},
+  target: {setup: "Raising the Japan fund to ₹2,50,000", metric: SAFE, a: 25018, b: 21523, so: "About ₹3,500 less to spend each month, and the trip is still reachable by its Jun 2028 date."},
 };
 const rupee = n => "₹" + n.toLocaleString("en-IN");
 $(".chips").onclick = e => {

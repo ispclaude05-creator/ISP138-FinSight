@@ -22,7 +22,8 @@ def _months(start, end):
 
 def _clean_name(desc):
     parts = [p.strip() for p in re.split(r"[/]", desc) if p.strip()]
-    keep = [p for p in parts if not re.fullmatch(r"(ACH|NEFT|IMPS|RTGS|UPI|NACH|SIP|EMI|SAL|PAYROLL|CARD)", p, re.I)]
+    keep = [p for p in parts if not re.fullmatch(r"(ACH|NEFT|IMPS|RTGS|UPI|NACH|SIP|EMI|SAL|PAYROLL|CARD|POS|BILLPAY|DR|CR)(\s(CR|DR|D|C))?"
+                                                 r"|TESTN\d+|\d{5,}|XX\d*", p, re.I)]   # "NEFT CR/TESTN000/ORBITRON DEMO SOFTWARE/..."
     return (keep[0] if keep else desc)[:60]
 
 
@@ -111,7 +112,8 @@ def build(header: dict, lines: list, goals: list | None = None, language="en", p
                                          "expected_closing", "difference", "days", "pages", "transactions",
                                          "added_by_user", "issues")},
                     "confirmed_by_user": True, "provisional": q["status"] != "reconciled",
-                    "unclassified_lines": unclear, "inferred_lines": inferred},
+                    "unclassified_lines": unclear, "inferred_lines": inferred,
+                    "other_lines": sum(1 for l in lines if l.get("category") == "other")},   # the count the upload page's filter shows
         "notes": notes,
         "one_off": {"spending_total": round(sum(v for c, v in one_off.items() if c in C.SPEND), 2),
                     "income_total": round(one_off["salary"] + one_off["other_income"], 2),

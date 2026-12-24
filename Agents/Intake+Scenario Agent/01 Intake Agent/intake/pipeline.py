@@ -6,7 +6,7 @@ import pypdf
 
 from . import reader_claude
 from . import quality
-from .categorize import categorize, group_question, link_reversals, one_off_question, recurring_groups
+from .categorize import categorize, clean, group_question, link_reversals, one_off_question, recurring_groups
 from .config import LABELS
 from .reconcile import compare_headers, reconcile
 from .reader_text import check_balances, open_pdf, parse
@@ -36,10 +36,14 @@ def classify(header, lines):
             questions.append({"line": i, **q})
     link_reversals(lines)   # a failed payment and its reversal: neither spending nor income, nothing to ask
     questions = [q for q in questions if lines[q["line"]]["category"] != "reversed"]
-    for idx in recurring_groups(lines):   # repeating payments to one person: one question for all of them
-        questions = [q for q in questions if not (q["kind"] == "category" and q["line"] in idx)]
+    for line in lines:
+        line["label"] = clean(line["description"])   # shown to people; the original narration stays in description
+    for idx in recurring_groups(lines):   # repeating payments to one payee: one question for all of them
+        questions = [q for q in questions if q["line"] not in idx or q["kind"] not in ("category", "one_off")]
         questions.append(group_question(lines, idx))
-    return questions + quality.questions(header, lines)   # misread amounts, swapped signs, rows read twice
+    # most important first (the page shows three, then "Show all"): statement problems, then by money involved
+    weight = lambda q: (q["kind"] in ("category", "one_off"), -(q.get("total") or abs(lines[q["line"]]["amount"])))
+    return sorted(quality.questions(header, lines) + questions, key=weight)
 
 
 def draft(pdf: bytes, password=None, ocr_text=None, use_claude=True, client=None) -> dict:

@@ -565,7 +565,7 @@ def asked_key(pending):
 
 
 def updates_for(items, source="conversation"):
-    return [{"field": u["field"], "value": u["value"], "label": F.FIELDS[u["field"]], "source": source,
+    return [{"field": u["field"], "value": u["value"], "label": T(F.FIELDS[u["field"]], FIELD_HI[u["field"]]), "source": source,
              "status": "confirmed"} for u in items]
 
 

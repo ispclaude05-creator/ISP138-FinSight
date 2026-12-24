@@ -178,6 +178,27 @@ const tests = {
     assert.equal(en.match(/₹[\d,]+/)[0], food.match(/₹[\d,]+/)[0]);
     assert.deepEqual(pg.errors, []);
   },
+  async "I: Hindi what-if: the card, the duration note and the update line are Hindi, with the English card's figures"(ctx) {
+    const pg = await ctx.newPage(); await upload(pg, "a9@test.local", "hi");
+    await pg.click("#confirm"); await pg.waitForURL("**/future#whatif"); await settled(pg);
+    await pg.locator(".chip.use").click();
+    const q = "What if my rent increases by ₹5,000 for 6 months?";
+    const hi = await say(pg, q);
+    assert.match(hi, /क्या बदला: किराया: ₹18,000 → ₹23,000। अंतर: −₹5,000 हर महीने। आपका सहेजा स्नैपशॉट नहीं बदला।/);
+    assert.match(hi, /इमरजेंसी फंड कितने महीने का\s*पुष्टि नहीं/); assert.doesNotMatch(hi, /null/);
+    assert.match(hi, /इस बदलाव के साथ \(6 महीनों के लिए\): ₹18,386 \(अंतर: −₹5,000\)/);
+    assert.match(hi, /ध्यान दें: [\s\S]*यह बदलाव 6 महीने चलता है; उसके बाद महीना आज जैसा ही रहता है।/);
+    assert.doesNotMatch(hi, /The change lasts|What changed|Difference|months|Notes:|tax changes/);
+    assert.match(await say(pg, "My rent is 19000"), /✓ बदला गया: किराया \(इस्तेमाल हो रहे आँकड़ों में\)।\s*वापस लें/);
+    await pg.click(".msg.bot:last-child .undo"); assert.match(await lastBot(pg), /बदलाव वापस लिया गया।/);
+    // the same question in English: the same figures, in the same order
+    await pg.locator('[data-lang="en"]').first().click();
+    const en = await say(pg, q);
+    assert.match(en, /The change lasts 6 months; after that the month is as it is today\./);
+    const nums = t => (t.match(/−?₹[\d,]+/g) || []);
+    assert.deepEqual(nums(en), nums(hi));
+    assert.deepEqual(pg.errors, []);
+  },
   async "mobile: Log in shows, the table scrolls inside its box, nothing overflows the page"() {
     const b = await chromium.launch(); const ctx = await b.newContext({...devices["iPhone 13"]});
     const pg = await ctx.newPage();

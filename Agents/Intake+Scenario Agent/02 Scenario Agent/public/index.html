@@ -217,6 +217,8 @@ input.flash,select.flash,.goal.flash{animation:flash 1.6s var(--ease)}
 <script>
 const $ = s => document.querySelector(s), esc = FS.esc;
 const CHG = {income: "Income", rent: "Rent", emis: "EMIs", family: "Family", credit_card_bill: "Card bill", spending: "Spending", sip: "SIP"};
+const CHG_HI = {income: "आमदनी", rent: "किराया", emis: "EMI", family: "परिवार", credit_card_bill: "कार्ड बिल", spending: "खर्च", sip: "SIP"};
+const T = (en, hi) => FS.lang() === "hi" ? hi : en;   // sentences built with numbers or names: no dictionary lookup can catch them
 const EXAMPLES = [["My spending", "How much did I spend on food last month?", "पिछले महीने मैंने खाने पर कितना खर्च किया?"],
   ["Am I on track?", "Am I spending too much?", "क्या मैं बहुत ज़्यादा खर्च कर रहा हूँ?"],
   ["A goal", "I want to buy a car in two years. Can I afford it?", "मैं दो साल में कार खरीदना चाहता हूँ। क्या यह संभव है?"],
@@ -406,11 +408,11 @@ function goalResult(out) {
   const g = out.engine.extra.goal_plan;
   const acts = [];
   if (!g.new_goal) {   // a saved goal: changes only when the user presses the button
-    if (g.goal && g.proposed?.includes("deadline")) acts.push(["deadline", `Make ${mname(g.deadline)} my goal's deadline`]);
-    if (g.goal && g.proposed?.includes("target_amount")) acts.push(["target", `Make ${rupee(g.target_amount)} my goal's target`]);
-    if (g.goal && g.saved_source === "stated_now") acts.push(["saved", `Save ${rupee(g.saved)} as already saved for ${g.goal}`]);
+    if (g.goal && g.proposed?.includes("deadline")) acts.push(["deadline", T(`Make ${mname(g.deadline)} my goal's deadline`, `${FS.fdate(g.deadline)} को मेरे लक्ष्य की समय-सीमा बनाएँ`)]);
+    if (g.goal && g.proposed?.includes("target_amount")) acts.push(["target", T(`Make ${rupee(g.target_amount)} my goal's target`, `${rupee(g.target_amount)} को मेरे लक्ष्य की रकम बनाएँ`)]);
+    if (g.goal && g.saved_source === "stated_now") acts.push(["saved", T(`Save ${rupee(g.saved)} as already saved for ${g.goal}`, `${g.goal} के लिए ${rupee(g.saved)} जमा के रूप में दर्ज करें`)]);
   }
-  const b = bot(`${g.hypothetical ? '<span class="pill">Hypothetical: your saved goal is unchanged</span>' : ""}
+  const b = bot(`${g.hypothetical ? `<span class="pill">${T("Hypothetical: your saved goal is unchanged", "काल्पनिक: आपका सहेजा लक्ष्य नहीं बदला")}</span>` : ""}
     <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>${FS.guardTrace(out)}
     ${acts.length ? `<div class="qchips">${acts.map(([k, l]) => `<button type="button" class="chip upd" data-u="${k}">${esc(l)}</button>`).join("")}</div>` : ""}`, true);
   b.querySelectorAll(".upd").forEach(x => x.onclick = () => updateGoal(g, x.dataset.u, x));
@@ -421,14 +423,15 @@ async function updateGoal(g, what, btn) {
   editor.set(editor.read().map(x => x.name === g.goal ? {...x, ...(patch.saved_amount === undefined ? patch : {})} : x));
   if (patch.saved_amount !== undefined) goalMeta[g.goal] = {...goalMeta[g.goal], saved_amount: patch.saved_amount};
   btn.disabled = true; persist();
-  bot(`<p>Updated <strong>${esc(g.goal)}</strong>: ${what === "deadline" ? `deadline is now ${esc(mname(g.deadline))}` : what === "target" ? `target is now ${rupee(g.target_amount)}` : `${rupee(g.saved)} recorded as already saved`}.</p>`);
+  bot(T(`<p>Updated <strong>${esc(g.goal)}</strong>: ${what === "deadline" ? `deadline is now ${esc(mname(g.deadline))}` : what === "target" ? `target is now ${rupee(g.target_amount)}` : `${rupee(g.saved)} recorded as already saved`}.</p>`,
+    `<p><strong>${esc(g.goal)}</strong> बदला गया: ${what === "deadline" ? `समय-सीमा अब ${esc(FS.fdate(g.deadline))} है` : what === "target" ? `लक्ष्य रकम अब ${rupee(g.target_amount)} है` : `${rupee(g.saved)} जमा के रूप में दर्ज हुआ`}।</p>`));
 }
 function addGoal(g, b) {   // the user said yes to adding it
   const rows = editor.read();
   editor.set([...rows.filter(x => x.name), {name: g.name, target_amount: g.target_amount, target_date: g.target_date, kind: "custom", category: "Custom"}]);
   goalMeta[g.name] = {saved_amount: g.saved_amount};
   persist(); flash(document.querySelector("#goals .goal:last-child"));
-  undoChip(b, () => { editor.set(rows); delete goalMeta[g.name]; persist(); }, `Added goal: ${g.name}`);
+  undoChip(b, () => { editor.set(rows); delete goalMeta[g.name]; persist(); }, T(`Added goal: ${g.name}`, `लक्ष्य जोड़ा: ${g.name}`));
 }
 
 // ---------- the numbers panel: every value says where it came from ----------
@@ -500,12 +503,12 @@ function applyUpdates(ups, b) {   // from the chat: confirmed by what the user s
   const at = new Date().toISOString();
   for (const u of ups) setField(u.field, u.value, {v: 2, source: u.source, status: u.status, at});
   persist();
-  undoChip(b, () => { for (const [f, v, m] of before) setField(f, v, m); persist(); }, "Updated: " + ups.filter(u => u.field !== "sip.status" || u.value === "none").map(u => u.label).join(", "));
+  undoChip(b, () => { for (const [f, v, m] of before) setField(f, v, m); persist(); }, T("Updated: ", "बदला गया: ") + ups.filter(u => u.field !== "sip.status" || u.value === "none").map(u => u.label).join(", "));
 }
 function undoChip(b, undo, what) {
-  b.insertAdjacentHTML("beforeend", `<p class="upd-note"><span>✓ ${esc(what)} in Numbers I'm using.</span> <button type="button" class="link undo">Undo</button></p>`);
+  b.insertAdjacentHTML("beforeend", `<p class="upd-note"><span>✓ ${esc(what)}${T(" in Numbers I'm using.", " (इस्तेमाल हो रहे आँकड़ों में)।")}</span> <button type="button" class="link undo">${T("Undo", "वापस लें")}</button></p>`);
   const btn = b.querySelector(".upd-note:last-of-type .undo");
-  btn.onclick = () => { undo(); btn.closest(".upd-note").innerHTML = "<span>Change undone.</span>"; };
+  btn.onclick = () => { undo(); btn.closest(".upd-note").innerHTML = `<span>${T("Change undone.", "बदलाव वापस लिया गया।")}</span>`; };
 }
 // Saved as the user's confirmed snapshot: this tab, and the account when signed in. Never the statement itself.
 let saveT;
@@ -526,20 +529,22 @@ function persist() {
 function result(out) {
   const e = out.engine;
   const b0 = e.baseline.monthly, s = e.scenario.monthly, later = e.scenario.monthly_from_month, after = (later || {monthly: s}).monthly.surplus, x = e.extra || {};
-  const k = [["Emergency fund cover", `${e.scenario.emergency_fund.cover_months} months`]];
+  const cover = e.scenario.emergency_fund.cover_months;   // null while emergency savings are not confirmed
+  const k = [["Emergency fund cover", cover == null ? T("Not confirmed", "पुष्टि नहीं") : T(`${cover} months`, `${cover} महीने`)]];
   if (x.new_emi != null) k.push(["New EMI", rupee(x.new_emi)], ["EMIs ÷ income after", `${x.emi_to_income_pct_after}%`]);
   if (x.safe_to_spend != null) k.push(["Safe to spend this month", rupee(x.safe_to_spend)]);
   if (x.months_to_emergency_fund_without_sip !== undefined) k.push(["Months to emergency fund, SIP paused", x.months_to_emergency_fund_without_sip ?? "never"]);
   const rows = [["Income", "income"], ["Rent", "rent"], ["EMIs", "emis"], ["Family", "family"], ["Card bill", "credit_card_bill"], ["Spending", "spending"], ["SIP", "sip"], ["Left over", "surplus"]];
-  const cols = [["Now", b0], [e.change?.is_what_if === false ? "At safe spend" : "After", s]]; if (later) cols.push([`From ${FS.fdate(later.starts_ym)}`, later.monthly]);
+  const cols = [["Now", b0], [e.change?.is_what_if === false ? T("At safe spend", "सुरक्षित खर्च पर") : "After", s]]; if (later) cols.push([`From ${FS.fdate(later.starts_ym)}`, later.monthly]);
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
   const before = Object.fromEntries(e.baseline.goals.map(g => [g.goal, g]));
   const c = e.change || {}, whatIf = c.is_what_if !== false;
-  const afterLabel = whatIf ? (later ? `From ${FS.fdate(later.starts_ym)}` : "With this change") : "If you spend exactly the safe amount";
-  const changed = (c.changed || []).map(d => `${CHG[d.field] || d.field}: ${rupee(d.before)} → ${rupee(d.after)}`).join(" · ");
+  const afterLabel = whatIf ? (later ? `From ${FS.fdate(later.starts_ym)}` : "With this change") : T("If you spend exactly the safe amount", "अगर आप ठीक सुरक्षित रकम खर्च करें");
+  const changed = (c.changed || []).map(d => `${(FS.lang() === "hi" ? CHG_HI : CHG)[d.field] || d.field}: ${rupee(d.before)} → ${rupee(d.after)}`).join(" · ");
   const b = bot(`<div class="pair"><div class="tilt"><small>Now · left over each month</small><strong>${rupee(b0.surplus)}</strong></div>
       <div class="with tilt${after < 0 ? " neg" : ""}"><small>${afterLabel}</small><strong>${rupee(after)}</strong></div></div>
-    ${whatIf && changed ? `<p class="hint" style="margin:8px 0 0">What changed: ${esc(changed)}. Difference: <b>${rupee(c.difference)}</b> a month. Your saved snapshot is not changed.</p>` : ""}
+    ${whatIf && changed ? `<p class="hint" style="margin:8px 0 0">${T(`What changed: ${esc(changed)}. Difference: <b>${rupee(c.difference)}</b> a month. Your saved snapshot is not changed.`,
+      `क्या बदला: ${esc(changed)}। अंतर: <b>${rupee(c.difference)}</b> हर महीने। आपका सहेजा स्नैपशॉट नहीं बदला।`)}</p>` : ""}
 
     <div class="kpis">${k.map(([l, v]) => `<div class="kpi tilt"><small>${l}</small><strong>${esc(v)}</strong></div>`).join("")}</div>
     <div class="answer" lang="${lang}">${FS.md(out.answer || "")}</div>
@@ -686,11 +691,9 @@ function render(out) {
   $("#x-goals").innerHTML = `<thead><tr><th>Goal</th><th>Target</th><th>By</th><th>Reached</th><th>Status</th></tr></thead><tbody>` +
     e.baseline.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(fd(g.target_date))}</td><td>${esc(g.reached ? fd(g.reached) : "—")}</td><td><span class="badge ${g.status}">${status(g)}</span>${g.saved_on_record === false ? `<br><small class="muted">${T("Saved so far not confirmed: counted from ₹0", "अब तक की बचत की पुष्टि नहीं: ₹0 से गिना")}</small>` : ""}</td></tr>`).join("") + "</tbody>";
   const a = e.assumptions;
-  const NOTE_HI = {"Emergency savings are not confirmed, so the emergency fund is counted from ₹0 until you say how much you have set aside.":
-    "इमरजेंसी बचत की पुष्टि नहीं हुई है, इसलिए जब तक आप नहीं बताते कि कितना अलग रखा है, इमरजेंसी फंड ₹0 से गिना गया है।"};
   $("#x-assume").textContent = T(`Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${fd(a.plan_starts)}. `,
     `मान्यताएँ: बचत ${a.goal_return_pct}% सालाना बढ़ती है, महँगाई नहीं गिनी गई, इमरजेंसी फंड = ${a.emergency_fund_months} महीने का खर्च, योजना ${fd(a.plan_starts)} से शुरू। `)
-    + (e.notes || []).map(n => FS.lang() === "hi" && (NOTE_HI[n] || window.FS_HI?.strings[n]) || n).join(" ");
+    + ((FS.lang() === "hi" ? e.notes_hi : e.notes) || e.notes || []).join(" ");
 }
 
 // Pie of the month: each part's share of everything shown. Colour follows the part, never its size.

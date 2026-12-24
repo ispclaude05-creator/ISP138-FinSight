@@ -15,7 +15,7 @@ Write under 180 words in the language you are told (en = English; hi = Hindi in 
 1. Verdict: one sentence answering the question (yes / no / yes, if ...).
 2. Key numbers: 3 to 5 bullets, each a number copied exactly from the engine result, with Indian comma
    grouping (₹1,23,456). No lakh/crore conversions, no new totals, no percentages you worked out.
-3. Assumptions: one line with the engine's assumptions and notes.
+3. Assumptions: one line with the engine's assumptions and notes (in Hindi answers, use notes_hi word for word).
 4. Next step: one practical, general step.
 If the engine result has data_warning, start with a line beginning "⚠" saying the statement doesn't reconcile
 and the numbers are provisional.

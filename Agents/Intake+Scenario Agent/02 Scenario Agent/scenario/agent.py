@@ -71,7 +71,7 @@ Devanagari script, with digits written 0-9). Structure:
 1. Verdict: one sentence answering the question (yes / no / yes, if ...).
 2. Key numbers: 3 to 5 bullets, each a number copied exactly from the engine result, written with digits and
    Indian comma grouping (₹1,23,456). No lakh/crore conversions, no new totals, no percentages you derived.
-3. Assumptions: one line listing the assumptions and notes from the engine result.
+3. Assumptions: one line listing the assumptions and notes from the engine result (in Hindi answers, use notes_hi word for word).
 4. Next step: one practical step the user can take.
 
 If the engine result has data_warning, start the answer with a line beginning "⚠" that says the statement
@@ -320,6 +320,10 @@ def template_answer(result, lang):
                   f"- Emergency fund: savings not confirmed (counted from ₹0), {rs(ef['target'])} target",
                   "- Goals not on track: " + (", ".join(late) or "none")]
         head = "Here is your month, from your numbers:"
+    # what-ifs: the engine's notes (how long the change lasts, what is not modelled), in the answer's language
+    notes = result.get("notes_hi" if hi else "notes") or []
+    if ch["is_what_if"] and notes:
+        lines += ["", ("_ध्यान दें: " if hi else "_Notes: ") + " ".join(notes) + "_"]
     return "\n".join(top + [head] + lines)
 
 

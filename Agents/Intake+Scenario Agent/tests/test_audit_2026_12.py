@@ -329,7 +329,10 @@ QUESTIONS = ["", "How much did I spend on food in October?", "What are my bigges
 @pytest.mark.parametrize("q", QUESTIONS)
 def test_hindi_reply_has_the_same_numbers_and_no_english(q):
     en, hi = audit_chat("en", goals=EF_45K).say(q), audit_chat("hi", goals=EF_45K).say(q)
-    assert en["kind"] == hi["kind"] and en["updates"] == hi["updates"]
+    # the same change in both languages; only the label shown on the undo line is in the user's language (2026-12 follow-up)
+    data = lambda r: [{k: v for k, v in u.items() if k != "label"} for u in r["updates"]]
+    assert en["kind"] == hi["kind"] and data(en) == data(hi)
+    assert all(re.search(r"[\u0900-\u097F]", u["label"]) for u in hi["updates"])
     assert sorted(NUM.findall(en["reply"])) == sorted(NUM.findall(hi["reply"])), (en["reply"], hi["reply"])
     assert re.search(r"[\u0900-\u097F]", hi["reply"]) and not EN_LEFT.search(hi["reply"]), hi["reply"]
     if hi["check"]:   # the Hindi wording goes through the same Guard rule check as the English
@@ -399,3 +402,74 @@ def test_every_suggestion_chip_has_hindi_and_english_is_kept_for_sending():
         assert r["suggestions_shown"] == (r["suggestions"] if lang == "en" else [A.SUGGEST_HI[q] for q in r["suggestions"]])
     r = audit_chat("hi").say("what's the weather?")   # a clarifying answer carries chips too
     assert r["kind"] == "clarify" and all(re.search(r"[\u0900-\u097F]", s) for s in r["suggestions_shown"])
+
+
+# ---------- what-if notes in Hindi: every note has Hindi, with the same numbers ----------
+import ast  # noqa: E402
+
+from scenario import engine as E  # noqa: E402
+
+DIGITS = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _written_notes(path):
+    """Every note the code can write, from its source: literal ones as they are, f-strings with sample values."""
+    out = []
+    for n in ast.walk(ast.parse(Path(path).read_text())):
+        if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "append" and getattr(n.func.value, "id", "") == "notes":
+            arg = n.args[0]
+            if isinstance(arg, ast.BinOp):   # "... from nothing: " + ", ".join(names) + "."
+                arg = arg.left.left
+                out.append(arg.value + "Car, Trip to Goa.")
+            elif isinstance(arg, ast.JoinedStr):
+                out.append("".join(v.value if isinstance(v, ast.Constant) else ("7" if i < 2 else "2.5")
+                                   for i, v in enumerate(arg.values)))
+            else:
+                out.append(arg.value)
+    return out
+
+
+def test_every_engine_and_statement_note_has_hindi_with_the_same_numbers():
+    root = Path(__file__).resolve().parents[1]
+    notes = _written_notes(root / "02 Scenario Agent/scenario/engine.py") + _written_notes(root / "01 Intake Agent/intake/snapshot.py")
+    assert len(notes) >= 22
+    for n in notes:
+        hi = E.note_hi(n)
+        assert hi != n and re.search(r"[\u0900-\u097F]", hi), n
+        assert DIGITS.findall(hi) == DIGITS.findall(n), (n, hi)   # numbers carried over exactly, in order
+    assert "Car, Trip to Goa" in E.note_hi("Goals with no saved amount on record are counted as starting from nothing: Car, Trip to Goa.")
+    assert E.note_hi("A note nobody has translated.") == "A note nobody has translated."   # never guessed
+
+
+WHATIFS = [("monthly_change", {"changes": {"rent": 5000}, "for_months": 6}), ("monthly_change", {"changes": {"income": 10000}}),
+           ("home_loan", {"amount": 2_000_000, "start_in_months": 0}), ("job_switch", {"hike_pct": 15, "city": "bengaluru"}),
+           ("pause_sip_for_ef", {}), ("restart_sip", {"amount": 5000}), ("family_increase", {"amount": 3000}), ("safe_to_spend", {})]
+
+
+@pytest.mark.parametrize("qtype,params", WHATIFS, ids=[q for q, _ in WHATIFS])
+def test_whatif_notes_and_fixed_wording_keep_every_number_in_hindi(qtype, params):
+    p = profile_85k()
+    r = run_scenario(p, qtype, **params)
+    assert len(r["notes_hi"]) == len(r["notes"])
+    for en, hi in zip(r["notes"], r["notes_hi"]):
+        assert re.search(r"[\u0900-\u097F]", hi) and DIGITS.findall(hi) == DIGITS.findall(en), (en, hi)
+    en, hi = template_answer(r, "en"), template_answer(r, "hi")
+    assert sorted(NUM.findall(en)) == sorted(NUM.findall(hi))   # same rupee figures and percentages in both
+    if r["change"]["is_what_if"]:
+        assert "_Notes: " in en and "_ध्यान दें: " in hi and all(n in hi for n in r["notes_hi"]) and all(n in en for n in r["notes"])
+    else:
+        assert "Notes:" not in en and "ध्यान दें" not in hi   # the explained month lists them under its assumptions
+    for g in p["goals"]:   # goal names are the user's own data, shown as written
+        hi = hi.replace(g["name"], "")
+    assert not re.search(r"\b(The|change|lasts|months|modelled|counted|Notes)\b", hi), hi
+
+
+def test_the_change_lasts_6_months_in_hindi_through_the_chat():
+    r = audit_chat("hi").say("What if my rent increases by ₹5,000 for 6 months?")
+    e = r["engine"]
+    assert "The change lasts 6 months; after that the month is as it is today." in e["notes"]
+    assert "यह बदलाव 6 महीने चलता है; उसके बाद महीना आज जैसा ही रहता है।" in e["notes_hi"] and e["notes_hi"][-1] != e["notes"][-1]
+    assert "यह बदलाव 6 महीने चलता है" in r["reply"] and "The change lasts" not in r["reply"]
+    en = audit_chat("en").say("What if my rent increases by ₹5,000 for 6 months?")
+    assert en["engine"]["change"] == e["change"] and en["engine"]["scenario"] == e["scenario"]   # language changes no figure
+    assert sorted(NUM.findall(en["reply"])) == sorted(NUM.findall(r["reply"]))

@@ -187,7 +187,7 @@ def answer_ledger(ask, text, lines, profile, context, today):
             text_.append(f"- {rs(inc['unclear'])} of this had no clear label; check it on Get your analysis")
     elif ask["what"] == "recurring":
         r = L.recurring(lines)
-        data = {"kind": "ledger", "period": f"{cov['first_day']} to {cov['last_day']}", "recurring": r}
+        data = {"kind": "ledger", "period": f"{L.nice(cov['first_day'])} to {L.nice(cov['last_day'])}", "recurring": r}
         if r["confirmed_by_repeats"]:
             text_ = [f"**Payments that repeat every month** (seen in {r['months_of_data']} months of data):"]
             text_ += [f"- {x['payee']} ({agent_label(x['category'])}): about {rs(x['monthly'])} a month"
@@ -212,13 +212,13 @@ def answer_ledger(ask, text, lines, profile, context, today):
             text_ = [f"**Where your money went, {lab}** (spending {rs(s['total'])}):"]
             text_ += [f"- {agent_label(c)}: {rs(v)} ({round(100 * v / s['total'])}%)" for c, v in top[:6]]
             text_.append("Largest single payments: " + "; ".join(
-                f"{x['description']} {rs(x['amount'])} ({x['date']})" for x in s["largest"][:3]))
+                f"{x['description']} {rs(x['amount'])} ({L.nice(x['date'])})" for x in s["largest"][:3]))
             data["shares_pct"] = {c: round(100 * v / s["total"]) for c, v in top[:6]}
         else:
             text_ = [f"**You spent {rs(s['total'])} {what}{when} in {lab}** ({s['count']} payments)."]
             if len(s["by_category"]) > 1:
                 text_ += [f"- {agent_label(c)}: {rs(v)}" for c, v in s["by_category"].items()]
-            text_.append("Largest: " + "; ".join(f"{x['description']} {rs(x['amount'])} ({x['date']})" for x in s["largest"][:3]))
+            text_.append("Largest: " + "; ".join(f"{x['description']} {rs(x['amount'])} ({L.nice(x['date'])})" for x in s["largest"][:3]))
         if s["unclassified"]["count"]:
             text_.append(f"{s['unclassified']['count']} payments ({rs(s['unclassified']['total'])}) had no clear "
                          "category, so they are counted as Other. Tell me what they were, or fix them on Get your analysis.")
@@ -256,7 +256,9 @@ def answer_overview(text, profile, meta, today, lines=()):
     if not b["income"]:
         return {"kind": "overview", "data": data, "text": "I don't know your take-home pay yet, so I can't tell how your month adds up. "
                 "What is your monthly take-home salary?", "pending": {"type": "ask_field", "field": "income.salary_monthly"}}
-    out = [f"**Your month:** {rs(b['income'])} comes in. " + (f"Fixed payments (rent, EMIs, family, card bill) take {rs(fixed)}, "
+    named = ", ".join(f"{n} {rs(b[k])}" for k, n in (("rent", "rent"), ("emis", "loan EMIs"), ("family", "money sent home"),
+                                                         ("credit_card_bill", "card bill")) if round(b[k]))
+    out = [f"**Your month:** {rs(b['income'])} comes in. " + (f"Fixed payments ({named}) take {rs(fixed)}, "
            if fixed else "There are no fixed payments like rent or EMIs in your numbers; ") + f"day-to-day spending is about {rs(b['spending'])}" + (f" and your SIP {rs(b['sip'])}" if b["sip"] else "") +
            f". That leaves **{rs(b['surplus'])} a month**" + (f", {rate}% of what comes in." if rate is not None else ".")]
     if "emergency" in t or "prepared" in t:
@@ -461,8 +463,8 @@ def handle_pending(pending, message, profile, meta, today):
     if kind in ("confirm_field", "ask_field", "confirm_sip", "ask_sip") and (F.HYPOTHETICAL.search(message) or F.QUESTION.search(message)):
         return None   # "What if my salary goes up by 10k?" is a new question, never the answer to "is this your salary?"
     if kind == "confirm_field":
-        if yn == "yes":
-            u = updates_for([{"field": pending["field"], "value": pending["value"]}])
+        if yn == "yes":   # the statement's figure, confirmed: its source stays the statement, never "you told me"
+            u = updates_for([{"field": pending["field"], "value": pending["value"]}], source="statement")
             return {"kind": "facts", "updates": u, "text": f"Thanks, I've marked {u[0]['label'].lower()} {rs(pending['value'])} as confirmed."}
         v = F.amount(message)
         if v is not None:
@@ -482,6 +484,9 @@ def handle_pending(pending, message, profile, meta, today):
         u = updates_for([{"field": pending["field"], "value": v}])
         return {"kind": "facts", "updates": u, "text": f"Got it: {u[0]['label'].lower()} is {rs(v)}. I've updated your numbers."}
     if kind in ("confirm_sip", "ask_sip"):
+        said = F.extract(message)
+        if said and all(not x["field"].startswith("sip.") for x in said):
+            return None   # "my take-home is 80k" while I asked about the SIP: a different fact, not a SIP amount
         v = F.amount(message)
         if yn == "no" or re.search(r"\b(no sip|don'?t have|stopped|not investing)\b", message.lower()):
             u = updates_for([{"field": "sip.status", "value": "none"}, {"field": "sip.monthly", "value": 0}])
@@ -491,7 +496,7 @@ def handle_pending(pending, message, profile, meta, today):
             return {"kind": "facts", "updates": u, "text": f"Noted: a SIP of {rs(v)} a month. I've updated your savings."}
         if yn == "yes":
             if kind == "confirm_sip":
-                u = updates_for([{"field": "sip.status", "value": "active"}, {"field": "sip.monthly", "value": pending["value"]}])
+                u = updates_for([{"field": "sip.status", "value": "active"}, {"field": "sip.monthly", "value": pending["value"]}], source="statement")
                 return {"kind": "facts", "updates": u, "text": f"Thanks, your SIP of {rs(pending['value'])} is confirmed."}
             return {"kind": "facts", "text": "How much do you invest through it each month?", "pending": {"type": "ask_sip"}}
         return None
@@ -607,7 +612,7 @@ def welcome(profile, lines, meta):
     if cov:
         text = ("Hi! I've reviewed your financial information. You can ask me anything about your spending, savings, goals or "
                 "financial decisions. I'll use your uploaded statement and the information you've shared to give you answers "
-                f"relevant to your situation.\n\n_Your statement covers {cov['first_day']} to {cov['last_day']}._")
+                f"relevant to your situation.\n\n_Your statement covers {L.nice(cov['first_day'])} to {L.nice(cov['last_day'])}._")
     elif profile["income"]["salary_monthly"] or profile["spending"]["monthly_total"]:
         text = ("Hi! I have the monthly totals from your saved snapshot and your goals. Ask me about your savings, goals or a "
                 "decision you're weighing. To ask about individual transactions, upload a statement on **Get your analysis**.")

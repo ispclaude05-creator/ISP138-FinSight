@@ -107,6 +107,16 @@ def _header(lines):
                     h["opening_balance"] = x
                 elif k in ("closing balance", "total amount due"):
                     h["closing_balance"] = x
+    for line in lines:   # "Opening Balance: Rs. 12,000.00" with the figure on the label's own line
+        low = line.lower()
+        for key, labels in (("opening_balance", ("opening balance", "previous balance", "balance b/f", "balance brought forward")),
+                            ("closing_balance", ("closing balance", "balance c/f", "balance carried forward"))):
+            at = next((low.index(w) + len(w) for w in labels if w in low), None)
+            if h[key] is not None or at is None or h["statement_type"] != "bank":
+                continue
+            m = MONEY_RE.search(re.sub(r"\b(Rs\.?|[A-Z]{3})\s+(?=[\d+-])", r"\1 ", line[at:]))
+            if m and not re.search(r"balance", line[at:m.start() + at], re.I):
+                h[key] = _money(m[2]) * (-1 if (m[1] == "-" or (m[3] or "").lower() == "dr") else 1)
     if h["currency"] is None:
         text = "\n".join(lines)
         h["currency"] = "USD" if "$" in text else "GBP" if "£" in text else "INR"

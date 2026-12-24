@@ -126,22 +126,31 @@ def emergency_fund(p, b, goals):
     }
 
 
+FIXED_COSTS = ("rent", "emis", "family", "credit_card_bill")   # paid every month whatever happens
+
+
 def breakdown(b):
-    """Facts for the explanation, all from the monthly budget: what comes in, what is committed, what is left."""
-    obligations = b["rent"] + b["emis"] + b["family"] + b["credit_card_bill"]
-    parts = [("rent", b["rent"]), ("emis", b["emis"]), ("family", b["family"]),
-             ("credit_card_bill", b["credit_card_bill"]), ("spending", b["spending"]), ("sip", b["sip"])]
+    """The one calculation chain every screen and answer shows, in whole rupees. Each part is rounded once and every
+    total is the sum of the rounded parts, so the parts shown always add up exactly:
+      income - fixed costs (rent, EMIs, money sent home, card bill) = left after fixed costs
+      left after fixed costs - SIP - day-to-day spending           = left over (surplus; negative = shortfall)"""
+    r = {k: round(b[k]) for k in ("income", *FIXED_COSTS, "spending", "sip")}
+    obligations = sum(r[k] for k in FIXED_COSTS)
+    left = r["income"] - obligations
+    surplus = left - r["sip"] - r["spending"]
+    parts = [(k, r[k]) for k in (*FIXED_COSTS, "spending", "sip")]
     return {
-        "income": round(b["income"]),
-        "obligations": round(obligations),
-        "rent_and_emis": round(b["rent"] + b["emis"]),
-        "left_after_obligations": round(b["income"] - obligations),
-        "spending": round(b["spending"]),
-        "sip": round(b["sip"]),
-        "outflow": round(b["outflow"]),
-        "surplus": round(b["surplus"]),
-        "shortfall": round(max(-b["surplus"], 0)),
-        "largest": [{"item": k, "amount": round(v)} for k, v in sorted(parts, key=lambda x: -x[1]) if v > 0][:3],
+        "income": r["income"],
+        "fixed": [{"item": k, "amount": r[k]} for k in FIXED_COSTS if r[k]],   # each deduction, labelled
+        "obligations": obligations,
+        "rent_and_emis": r["rent"] + r["emis"],
+        "left_after_obligations": left,
+        "spending": r["spending"],
+        "sip": r["sip"],
+        "outflow": obligations + r["spending"],
+        "surplus": surplus,
+        "shortfall": max(-surplus, 0),
+        "largest": [{"item": k, "amount": v} for k, v in sorted(parts, key=lambda x: -x[1]) if v > 0][:3],
     }
 
 
@@ -154,9 +163,14 @@ def _side(p, phases):
         "goals": goals,
     }
     if len(phases) > 1:
-        side["monthly_from_month"] = {"starts_in_months": phases[1][0],
+        side["monthly_from_month"] = {"starts_in_months": phases[1][0], "starts_ym": start_ym(p, phases[1][0]),
                                       "monthly": {k: round(v) for k, v in phases[1][1].items()}}
     return side
+
+
+def start_ym(p, offset):
+    """The calendar month a change that starts `offset` months into the plan takes effect ("2027-12")."""
+    return _ym(_mi(p["period"]["end"]) + 1 + offset)
 
 
 def periods_until(p, ym):
@@ -293,17 +307,19 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
             assumptions["goal_plan_return_pct"] = plan["returns_pct"]
 
     elif question_type == "safe_to_spend":
-        need = required_monthly_saving(p)
-        fixed = base["rent"] + base["emis"] + base["family"] + base["credit_card_bill"] + base["sip"]
-        safe = base["income"] - fixed - need
+        # safe to spend = left after fixed costs - SIP - goal saving (the goal allocation), from the same rounded
+        # parts as breakdown(), so income - fixed - SIP - goals = safe to spend exactly as shown
+        bd, need = breakdown(base), round(required_monthly_saving(p))
+        fixed = bd["obligations"] + bd["sip"]
+        safe = bd["income"] - fixed - need
         # ADR-0001: never show money that obligations and goal saving have already claimed; say why it is zero
-        why = ([] if safe > 0 else ["obligations_exceed_income"] if base["income"] - fixed <= 0
+        why = ([] if safe > 0 else ["obligations_exceed_income"] if bd["income"] - fixed <= 0
                else ["goal_saving_exceeds_what_is_left"])
-        extra = {"required_monthly_saving": round(need), "fixed_monthly": round(fixed),
-                 "left_after_fixed": round(base["income"] - fixed),
-                 "safe_to_spend": round(max(safe, 0)), "safe_to_spend_before_floor": round(safe),
-                 "why_zero": why, "current_spending": round(base["spending"]),
-                 "spending_gap": round(base["spending"] - max(safe, 0))}
+        extra = {"required_monthly_saving": need, "fixed_monthly": fixed, "fixed_costs": bd["obligations"], "sip": bd["sip"],
+                 "left_after_fixed_costs": bd["left_after_obligations"], "left_after_fixed_and_sip": bd["income"] - fixed,
+                 "safe_to_spend": max(safe, 0), "safe_to_spend_before_floor": safe,
+                 "why_zero": why, "current_spending": bd["spending"],
+                 "spending_gap": bd["spending"] - max(safe, 0)}
         if safe <= 0:
             notes.append("Income does not cover fixed costs plus the saving every goal needs; some goal dates must move.")
         phases = [(0, monthly_budget(p, spending=max(safe, 0)))]
@@ -360,6 +376,7 @@ def _change(p, qtype, params, base, after, phases):
         "surplus_before": round(base["surplus"]), "surplus_after": round(after["surplus"]),
         "difference": round(after["surplus"] - base["surplus"]),
         "starts_in_months": 0 if qtype == "monthly_change" else phases[-1][0],
+        "starts_ym": None if qtype == "monthly_change" or not phases[-1][0] else start_ym(p, phases[-1][0]),
         "for_months": params.get("for_months") if qtype == "monthly_change" else None,
         "snapshot": {"period_end": p["period"]["end"], "source": p.get("case_id") or "custom",
                      "quality": (p.get("quality") or {}).get("status")},

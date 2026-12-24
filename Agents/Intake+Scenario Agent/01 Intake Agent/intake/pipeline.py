@@ -6,7 +6,7 @@ import pypdf
 
 from . import reader_claude
 from . import quality
-from .categorize import categorize, one_off_question
+from .categorize import categorize, group_question, link_reversals, one_off_question, recurring_groups
 from .config import LABELS
 from .reconcile import compare_headers, reconcile
 from .reader_text import check_balances, open_pdf, parse
@@ -22,6 +22,24 @@ class Unreadable(Exception):
 
 def _money(x):
     return f"{x:,.2f}"
+
+
+def classify(header, lines):
+    """Categories for every line, and the questions for the user: per line, then across lines (a failed payment
+    and its reversal; payments that repeat to the same person, asked about once), then statement problems."""
+    questions = []
+    for i, line in enumerate(lines):
+        line.setdefault("id", i)
+        if q := categorize(line):
+            questions.append({"line": i, **q})
+        if q := one_off_question(line):
+            questions.append({"line": i, **q})
+    link_reversals(lines)   # a failed payment and its reversal: neither spending nor income, nothing to ask
+    questions = [q for q in questions if lines[q["line"]]["category"] != "reversed"]
+    for idx in recurring_groups(lines):   # repeating payments to one person: one question for all of them
+        questions = [q for q in questions if not (q["kind"] == "category" and q["line"] in idx)]
+        questions.append(group_question(lines, idx))
+    return questions + quality.questions(header, lines)   # misread amounts, swapped signs, rows read twice
 
 
 def draft(pdf: bytes, password=None, ocr_text=None, use_claude=True, client=None) -> dict:
@@ -47,15 +65,7 @@ def draft(pdf: bytes, password=None, ocr_text=None, use_claude=True, client=None
         lines, mode = reconcile(a["transactions"], None)
         header, _ = compare_headers(a["header"], None)
 
-    questions = []
-    for i, line in enumerate(lines):
-        line["id"] = i
-        q = categorize(line)
-        if q:
-            questions.append({"line": i, **q})
-        if q := one_off_question(line):
-            questions.append({"line": i, **q})
-    questions += quality.questions(header, lines)   # misread amounts, swapped signs, rows read twice
+    questions = classify(header, lines)
 
     problems = check_balances(header, lines)
     try:

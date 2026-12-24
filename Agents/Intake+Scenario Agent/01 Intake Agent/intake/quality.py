@@ -71,6 +71,12 @@ def assess(header, lines, pages=None):
     debits = _r(-sum(l["amount"] for l in stmt if l["amount"] < 0))
     o, c = header.get("opening_balance"), header.get("closing_balance")
     is_card = header.get("statement_type") == "credit_card"
+    source = "printed"   # where the opening and closing balances come from
+    if not is_card and o is None and c is None and stmt and all(l.get("balance") is not None for l in stmt):
+        # neither could be read (a layout we don't know, not a missing page: then one of them would still be
+        # there): the first and last running balances pin them down. Only one missing stays "incomplete".
+        o, c = _r(stmt[0]["balance"] - stmt[0]["amount"]), stmt[-1]["balance"]
+        header, source = {**header, "opening_balance": o}, "running_balances"
     expected = None if o is None else _r(o + credits - debits)
     diff = None if (expected is None or c is None or is_card) else _r(c - expected)
     breaks, dups = row_breaks(header, lines), duplicates(lines)
@@ -91,6 +97,9 @@ def assess(header, lines, pages=None):
         status = "unreconciled"
     else:
         status = "reconciled"
+    if source == "running_balances":
+        issues.append("The opening and closing balances weren't printed in a form FinSight could read, so they were "
+                      "worked out from the statement's running balances.")
     if diff is not None and abs(diff) > TOL:
         issues.append(f"Opening balance + credits − debits = {expected:,.2f}, but the statement's closing balance "
                       f"is {c:,.2f} (a difference of {diff:,.2f}).")
@@ -122,7 +131,7 @@ def assess(header, lines, pages=None):
         days = (date.fromisoformat(e) - date.fromisoformat(s)).days + 1
     return {
         "status": status,
-        "opening_balance": o, "closing_balance": c, "total_credits": credits, "total_debits": debits,
+        "opening_balance": o, "closing_balance": c, "balances_from": source, "total_credits": credits, "total_debits": debits,
         "expected_closing": expected, "difference": diff,
         "period_start": s, "period_end": e, "days": days, "pages": pages,
         "transactions": len(stmt), "added_by_user": len(lines) - len(stmt),

@@ -62,11 +62,11 @@ def build(header: dict, lines: list, goals: list | None = None, language="en", p
     employer = Counter(_clean_name(l["description"]) for l in salaries).most_common(1)
     pay_months = Counter(l["date"][:7] for l in salaries)
 
-    closing = header.get("closing_balance")
+    q = Q.assess(header, lines, header.get("pages"))
+    closing = q["closing_balance"]   # printed, or worked out from the running balances
     if closing is None:
         bal = [l["balance"] for l in sorted(lines, key=lambda l: l["date"]) if l.get("balance") is not None]
         closing = bal[-1] if bal else (header.get("opening_balance") or 0) + sum(l["amount"] for l in lines)
-    q = Q.assess(header, lines, header.get("pages"))
     flags = ["balance_mismatch"] if problems else []
     if q["status"] == "incomplete":
         flags.append("statement_incomplete")
@@ -95,25 +95,28 @@ def build(header: dict, lines: list, goals: list | None = None, language="en", p
         notes.append("Refunds are not counted as income, and are not subtracted from spending.")
     if tot["transfer"]:
         notes.append("Transfers between your own accounts and loan credits are not counted as income or spending.")
+    if tot["reversed"] or one_off["reversed"]:
+        notes.append("Failed payments and the reversals that returned them are left out: no money moved.")
     if sum(one_off.values()):
         notes.append("One-off items you marked are left out of the monthly figures.")
-    unclear = sum(1 for l in lines if l.get("basis") == "guess")
+    unclear = sum(1 for l in lines if l.get("basis") == "guess")   # no rule and no AI reading: unknown, filed under Other
+    inferred = sum(1 for l in lines if l.get("basis") == "ai")     # the AI reader's suggestion: inferred, not known
     return {
         "case_id": "upload",
         "period": {"start": start[:7], "end": end[:7], "months": months, "days": q["days"], "method": method,
                    "first_day": start, "last_day": end},
         "flags": flags,
         "reconciles": q["status"] == "reconciled" and not problems,
-        "quality": {**{k: q[k] for k in ("status", "opening_balance", "closing_balance", "total_credits", "total_debits",
+        "quality": {**{k: q[k] for k in ("status", "opening_balance", "closing_balance", "balances_from", "total_credits", "total_debits",
                                          "expected_closing", "difference", "days", "pages", "transactions",
                                          "added_by_user", "issues")},
                     "confirmed_by_user": True, "provisional": q["status"] != "reconciled",
-                    "unclassified_lines": unclear},
+                    "unclassified_lines": unclear, "inferred_lines": inferred},
         "notes": notes,
         "one_off": {"spending_total": round(sum(v for c, v in one_off.items() if c in C.SPEND), 2),
                     "income_total": round(one_off["salary"] + one_off["other_income"], 2),
                     "lines": sum(1 for l in lines if l.get("one_off"))},
-        "balances": {"opening": header.get("opening_balance") or 0, "closing": round(max(closing, 0), 2),
+        "balances": {"opening": q["opening_balance"] or 0, "closing": round(max(closing, 0), 2),
                      "closing_actual": round(closing_actual, 2), "overdrawn_by": round(max(-closing_actual, 0), 2)},
         "emergency_fund": {"amount": ef_saved, "source": "user" if ef_saved is not None else "statement_balance"},
         "income": {"salary_monthly": per("salary"), "salary_employer": employer[0][0] if employer else "",

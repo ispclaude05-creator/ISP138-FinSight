@@ -43,6 +43,12 @@ def label(ym):
     return f"{MONTHS[int(ym[5:]) - 1].title()} {ym[:4]}"
 
 
+def nice(d):
+    """A date for people: "2026-11-30" -> "30 Nov 2026". Data stays ISO; only shown text uses this."""
+    x = date.fromisoformat(d)
+    return f"{x.day} {MONTHS[x.month - 1][:3].title()} {x.year}"
+
+
 def coverage(lines):
     """Months with data, first and last day."""
     days = sorted(l["date"] for l in lines)
@@ -70,12 +76,12 @@ def period(text, lines, today=None):
                 asked = cands[-1:] or [f"{yr or today.year}-{i + 1:02d}"]
                 break
     if asked is None:
-        return {"months": cov["months"] if cov else [], "label": f"{cov['first_day']} to {cov['last_day']}" if cov else "",
+        return {"months": cov["months"] if cov else [], "label": f"{nice(cov['first_day'])} to {nice(cov['last_day'])}" if cov else "",
                 "whole_statement": True}
     have = [ym for ym in asked if cov and ym in cov["months"]]
     if not have:
         return {"unavailable": asked, "label": label(asked[0]),
-                "covered": f"{cov['first_day']} to {cov['last_day']}" if cov else None}
+                "covered": f"{nice(cov['first_day'])} to {nice(cov['last_day'])}" if cov else None}
     last = date.fromisoformat(cov["last_day"])
     part = (cov["first_day"][:7] in have and not cov["first_day"].endswith("-01")) or (
         cov["last_day"][:7] in have and date.fromordinal(last.toordinal() + 1).day != 1)
@@ -104,7 +110,7 @@ def spending(lines, months, cats=None, weekends=False, term=None):
     for l in ls:
         by[l["category"]] += -l["amount"]
     all_out = [l for l in _in(lines, months) if l["amount"] < 0]
-    left_out = Counter(l["category"] for l in all_out if l["category"] in ("transfer", *SAVING) or l.get("one_off"))
+    left_out = Counter(l["category"] for l in all_out if l["category"] in ("transfer", "reversed", *SAVING) or l.get("one_off"))
     return {"total": round(sum(by.values()), 2), "count": len(ls),
             "by_category": {k: round(v, 2) for k, v in by.most_common()},
             "largest": _top(ls),

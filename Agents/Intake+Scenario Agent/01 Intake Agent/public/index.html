@@ -46,7 +46,12 @@
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
 .tools input,.tools select{margin:0;width:auto;flex:1;min-width:150px;padding:8px 11px}
 .tools .go{padding:9px 14px}
-.txwrap{max-height:520px;overflow:auto;border:1px solid var(--line2);border-radius:16px;background:rgba(255,255,255,.88)}
+.txwrap{max-height:520px;overflow:auto;border:1px solid var(--line2);border-radius:16px;overscroll-behavior-x:contain;
+  /* scroll shadows: an edge darkens where there is more table to scroll to */
+  background:linear-gradient(90deg,#fff 30%,rgba(255,255,255,0)) left/36px 100% no-repeat local,linear-gradient(270deg,#fff 30%,rgba(255,255,255,0)) right/36px 100% no-repeat local,
+  radial-gradient(farthest-side at 0 50%,rgba(10,65,116,.22),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(10,65,116,.22),transparent) right/12px 100% no-repeat scroll,rgba(255,255,255,.88)}
+.swipe{display:none;margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--blue2)}
+.swipe.on{display:block}
 .txwrap thead th{position:sticky;top:0;z-index:1;background:var(--n50)}
 #txns td:first-child{white-space:nowrap}
 td.amt,th.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -164,7 +169,7 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
       <div id="questions"></div>
     </div>
     <section class="card" aria-labelledby="s2">
-      <h2 id="s2">Check your snapshot</h2>
+      <h2 id="s2">Your snapshot</h2>
       <p class="hint">Nothing is calculated until you confirm. Monthly amounts are averages over <span id="months">the statement period</span>.</p>
       <div id="quality" aria-live="polite"></div>
       <div class="snap" id="snap" aria-live="polite"></div>
@@ -192,6 +197,7 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
         <p class="note err" id="nErr" role="alert" hidden style="margin-top:10px"></p>
         <div class="row"><button type="button" id="nCancel">Cancel</button><button type="submit" class="go">Add line</button></div>
       </form>
+      <p class="swipe" id="swipe" aria-hidden="true">Swipe the table sideways to see Amount and Category →</p>
       <div class="txwrap" id="txwrap"><table id="txns"></table></div>
       <ul class="catlist" id="catList" role="listbox" hidden></ul>
       <div class="actions">
@@ -211,8 +217,8 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const SPEND = ["food_delivery", "groceries", "dining", "shopping", "transport", "fuel", "bills_utilities", "subscriptions", "health", "education", "cash_withdrawal", "bank_charges", "other"];
-const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund", "transfer"];
-const BOTH = ["transfer"];   // own-account moves and loan credits: money in or out
+const ORDER = ["salary", "other_income", "rent", "emi", "family", "sip", "credit_card_bill", ...SPEND, "investment", "refund", "transfer", "reversed"];
+const BOTH = ["transfer", "reversed"];   // own-account moves and loan credits: money in or out
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/";
 const TESSERACT = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
 let file = null, pdfB64 = "", draft = null, answers = {}, edits = {}, amounts = {}, names = {}, custom = [], added = [], editing = false, profile = null, timer = null;
@@ -305,10 +311,10 @@ function showDraft(d) {
 function renderQuestions() {
   const qs = draft.questions;
   $("#ask").hidden = !qs.length;
-  $("#askTitle").textContent = qs.length === 1 ? "1 line needs you." : `${qs.length} things need you.`;
+  $("#askTitle").textContent = qs.length === 1 ? "1 thing to check before your snapshot" : `${qs.length} things to check before your snapshot`;
   $("#questions").innerHTML = qs.map((q, i) => {
     const opts = q.options || catsFor(lineOf(q)?.amount).map(c => ({label: draft.labels[c], value: c}));
-    const l = lineOf(q), extra = l ? `“${esc(fdate(l.date))} · ${esc(l.description)} · ${money(l.amount)}” — ` : "";
+    const l = lineOf(q), extra = l && !q.lines ? `“${esc(fdate(l.date))} · ${esc(l.description)} · ${money(l.amount)}” — ` : "";
     return `<div class="q"><p>${extra}${esc(q.text)}</p><div class="opts" data-q="${i}">` + opts.map(o =>
       `<button type="button" data-v="${esc(o.value)}" aria-pressed="${String(answers[i]) === String(o.value)}">${esc(o.label)}${String(o.value) === String(q.default) ? ' <span class="def">(used if you skip)</span>' : ""}</button>`).join("") + "</div></div>";
   }).join("");
@@ -318,7 +324,7 @@ const lineOf = q => q.line !== undefined ? draft.lines[q.line] : null;
 $("#questions").onclick = e => {
   const b = e.target.closest("button[data-v]"); if (!b) return;
   const i = +b.parentElement.dataset.q; answers[i] = b.dataset.v;
-  const q = draft.questions[i]; if (q.kind === "category") delete edits[q.line];
+  const q = draft.questions[i]; if (q.kind === "category") (q.lines || [q.line]).forEach(n => delete edits[n]);
   if (q.kind === "amount") { answers[i] = Number(b.dataset.v); delete amounts[draft.lines[q.line].id]; }
   renderQuestions(); renderTxns(); refresh();
 };
@@ -326,7 +332,7 @@ $("#questions").onclick = e => {
 function finalLines() {   // the user's answers applied; unanswered questions keep their default
   const cat = {}, amt = {}, oneOff = {}, drop = new Set();
   draft.questions.forEach((q, i) => {   // the user's answer, or the default (which never changes what was read)
-    if (q.kind === "category") cat[q.line] = answers[i];
+    if (q.kind === "category") (q.lines || [q.line]).forEach(n => cat[n] = answers[i]);   // a repeating payment: one answer for every line
     if (q.kind === "amount") amt[q.line] = answers[i];
     if (q.kind === "one_off") oneOff[q.line] = answers[i] === "one_off";
     if (q.kind === "duplicate" && answers[i] === "remove") drop.add(q.line);
@@ -346,7 +352,7 @@ function finalHeader() {
 
 const IN_CATS = ["salary", "other_income", "refund"];   // money-in categories (transfer can be either way)
 const catsFor = amount => ORDER.filter(c => BOTH.includes(c) || (amount > 0) === IN_CATS.includes(c));
-const fdate = d => String(d).split("-").reverse().join("-");   // 2026-10-05 -> 05-10-2026
+const fdate = d => FS.fdate(d);   // 2026-10-05 -> 5 Oct 2026; data stays ISO
 const labelOf = l => l.label || draft.labels[l.category];
 const lineById = id => finalLines().find(l => l.id === id);
 function renderTxns() {
@@ -366,6 +372,9 @@ function renderTxns() {
   $("#show").innerHTML = `<option value="">All categories · ${lines.length} lines</option>` + ORDER.filter(c => counts[c]).map(c => `<option value="${c}">${esc(draft.labels[c])} · ${counts[c]}</option>`).join("");
   $("#show").value = counts[keep] ? keep : "";
 }
+const swipeCue = () => { const w = $("#txwrap"); $("#swipe").classList.toggle("on", w.scrollWidth > w.clientWidth + 4 && w.scrollLeft < 8); };
+$("#txwrap").addEventListener("scroll", swipeCue, {passive: true}); addEventListener("resize", swipeCue);
+new MutationObserver(swipeCue).observe($("#txns"), {childList: true});
 $("#txns").onclick = e => {
   const b = e.target.closest("[data-del]"); if (!b) return;
   added = added.filter(l => l.id !== +b.dataset.del); renderTxns(); refresh();
@@ -519,7 +528,8 @@ $("#confirm").onclick = async () => {
     if (ef !== null && !(Number.isFinite(ef) && ef >= 0)) { $("#efSaved").focus(); return fail("Emergency savings must be an amount in ₹, like 50000.", "#err2"); }
     const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l),
       ...(acct?.goals?.length ? {goals: acct.goals} : {}), language: FS.lang(), ...(ef !== null ? {emergency_savings: ef} : {})});
-    sessionStorage.setItem("fs_upload_profile", JSON.stringify(out.profile));
+    const who = (await FS.user().catch(() => null))?.email || "";   // whose upload this is: never shown to another account
+    sessionStorage.setItem("fs_upload_profile", JSON.stringify({...out.profile, owner: who, confirmed_at: new Date().toISOString()}));
     // this tab only, for the dashboard and the chat's questions about transactions; never saved to the account
     sessionStorage.setItem("fs_upload_lines", JSON.stringify(finalLines().map(l => ({date: l.date, description: l.description, amount: l.amount, category: l.category, label: labelOf(l) || l.category, basis: l.basis, one_off: !!l.one_off}))));
     if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement

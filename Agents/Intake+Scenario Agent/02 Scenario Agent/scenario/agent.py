@@ -269,45 +269,56 @@ def template_answer(result, lang):
     hi = lang == "hi"
     rs = lambda n: ("−" if n < 0 else "") + "₹" + inr(abs(n))
     bd, ch, x = result["breakdown"], result["change"], result["extra"]
-    ef = result["scenario" if ch["is_what_if"] else "baseline"]["emergency_fund"]   # safe_to_spend: today's fund
-    late = [g["goal"] for g in result["scenario"]["goals"] if g["status"] != "on_track"]
+    side = result["scenario" if ch["is_what_if"] else "baseline"]   # safe_to_spend changes nothing: today's month
+    ef = side["emergency_fund"]
+    late = [g["goal"] for g in side["goals"] if g["status"] != "on_track"]   # the same goal statuses the page shows
     top = (["⚠ " + result["data_warning"]] if result.get("data_warning") else [])
     if result.get("overdrawn_by"):
         top.append(f"⚠ खाता {rs(result['overdrawn_by'])} से ओवरड्रॉन है (बैलेंस शून्य से कम)।" if hi else
                    f"⚠ Your account is overdrawn by {rs(result['overdrawn_by'])} (the balance is below zero).")
+    # every deduction named, in the order of the one chain (engine.breakdown): nothing silently subtracted
+    FIX = {"rent": ("Rent", "किराया"), "emis": ("loan EMI", "लोन EMI"), "family": ("money sent home", "घर भेजे पैसे"),
+           "credit_card_bill": ("card bill", "कार्ड बिल")}
+    fixed = ", ".join(f"{FIX[f['item']][hi]} {rs(f['amount'])}" for f in bd.get("fixed", []))
+    when = month_name(ch.get("starts_ym"), lang) if ch.get("starts_ym") else None
     if hi:
-        lines = [f"- हर महीने आमदनी: {rs(bd['income'])}",
-                 f"- किराया और EMI: {rs(bd['rent_and_emis'])}; सभी तय भुगतानों के बाद बचता है: {rs(bd['left_after_obligations'])}",
-                 f"- अभी हर महीने बचत: {rs(bd['surplus'])}"]
+        lines = [f"- आमदनी {rs(bd['income'])}। " + (f"{fixed}, यानी तय खर्चों के बाद {rs(bd['left_after_obligations'])} बचते हैं।"
+                                                    if fixed else "कोई तय खर्च नहीं।"),
+                 f"- रोज़ का खर्च {rs(bd['spending'])}" + (f" और SIP {rs(bd['sip'])}" if bd["sip"] else "")
+                 + f", तो हर महीने {rs(bd['surplus'])} बचते हैं।"]
         if ch["is_what_if"]:
-            when = (f" ({ch['starts_in_months']} महीने बाद से)" if ch["starts_in_months"] else
-                    f" ({ch['for_months']} महीनों के लिए)" if ch.get("for_months") else "")
-            lines.append(f"- इस बदलाव के साथ{when}: {rs(ch['surplus_after'])} (अंतर: {rs(ch['difference'])})")
+            span = f" ({when} से)" if when else f" ({ch['for_months']} महीनों के लिए)" if ch.get("for_months") else ""
+            lines.append(f"- इस बदलाव के साथ{span}: {rs(ch['surplus_after'])} (अंतर: {rs(ch['difference'])})")
         else:
             why = {"obligations_exceed_income": " (तय भुगतान आमदनी से ज़्यादा हैं)",
                    "goal_saving_exceeds_what_is_left": " (बची रकम लक्ष्यों की बचत में चली जाती है)"}
-            lines.append(f"- इस महीने सुरक्षित खर्च: {rs(x['safe_to_spend'])}" + "".join(why[w] for w in x["why_zero"]))
+            lines.append(f"- इस महीने सुरक्षित खर्च: {rs(x['safe_to_spend'])} = {rs(bd['left_after_obligations'])}"
+                         + (f" − SIP {rs(x['sip'])}" if x.get("sip") else "") + f" − लक्ष्यों की बचत {rs(x['required_monthly_saving'])}"
+                         + "".join(why[w] for w in x["why_zero"]))
         src = "" if ef["current_source"] == "user" else " (इसी स्टेटमेंट के अंतिम बैलेंस से)"
         lines += [f"- इमरजेंसी फंड: {rs(ef['current'])}{src}, लक्ष्य {rs(ef['target'])}, यानी {ef['cover_months']} महीने का खर्च",
                   "- देर से पूरे होने वाले लक्ष्य: " + (", ".join(late) or "कोई नहीं")]
-        head = "FinSight इंजन के आँकड़े (AI व्याख्या उपलब्ध नहीं):"
+        head = "आपके आँकड़ों से आपका महीना:"
     else:
-        lines = [f"- Money in each month: {rs(bd['income'])}",
-                 f"- Rent and EMIs: {rs(bd['rent_and_emis'])}; left after all fixed payments: {rs(bd['left_after_obligations'])}",
-                 f"- Left over each month now: {rs(bd['surplus'])}"]
+        lines = [f"- Money in {rs(bd['income'])}. " + (f"{fixed}, so {rs(bd['left_after_obligations'])} is left after fixed costs."
+                                                      if fixed else "No fixed costs."),
+                 f"- Day-to-day spending {rs(bd['spending'])}" + (f" and SIP {rs(bd['sip'])}" if bd["sip"] else "")
+                 + (f", so {rs(bd['surplus'])} is left over each month." if bd["surplus"] >= 0
+                    else f", so you are short by {rs(bd['shortfall'])} each month.")]
         if ch["is_what_if"]:
-            when = (f" (from month {ch['starts_in_months']})" if ch["starts_in_months"] else
-                    f" (for {ch['for_months']} months)" if ch.get("for_months") else "")
-            lines.append(f"- With this change{when}: {rs(ch['surplus_after'])} a month (difference: {rs(ch['difference'])})")
+            span = f" (from {when})" if when else f" (for {ch['for_months']} months)" if ch.get("for_months") else ""
+            lines.append(f"- With this change{span}: {rs(ch['surplus_after'])} a month (difference: {rs(ch['difference'])})")
         else:
             why = {"obligations_exceed_income": " (fixed payments already take more than your income)",
                    "goal_saving_exceeds_what_is_left": " (what is left is needed for goal saving)"}
-            lines.append(f"- Safe to spend this month: {rs(x['safe_to_spend'])}" + "".join(why[w] for w in x["why_zero"]))
+            lines.append(f"- Safe to spend this month: {rs(x['safe_to_spend'])} = {rs(bd['left_after_obligations'])} left after fixed costs"
+                         + (f" − SIP {rs(x['sip'])}" if x.get("sip") else "") + f" − goal saving {rs(x['required_monthly_saving'])}"
+                         + "".join(why[w] for w in x["why_zero"]))
         src = "" if ef["current_source"] == "user" else " (this statement's closing balance)"
         lines += [f"- Emergency fund: {rs(ef['current'])}{src} of a {rs(ef['target'])} target, "
                   f"{ef['cover_months']} months of costs",
                   "- Goals not on track: " + (", ".join(late) or "none")]
-        head = "Calculated by FinSight's engine (no AI explanation):"
+        head = "Here is your month, from your numbers:"
     return "\n".join(top + [head] + lines)
 
 

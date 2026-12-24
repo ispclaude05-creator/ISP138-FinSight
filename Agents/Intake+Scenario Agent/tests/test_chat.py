@@ -90,7 +90,7 @@ def test_A_total_income_is_salary_only():
     p, lines = statement()
     r = Chat(p, lines).say("What was my total income?")
     salary = sum(l["amount"] for l in lines if l["category"] == "salary")
-    assert r["data"]["income"]["total"] == salary and f"Income, 2026-10-01 to 2026-11-30: {rs(salary)}" in r["reply"]
+    assert r["data"]["income"]["total"] == salary and f"Income, 1 Oct 2026 to 30 Nov 2026: {rs(salary)}" in r["reply"]
 
 
 def test_A_biggest_category():
@@ -152,8 +152,12 @@ def test_C_statement_salary_is_asked_about_then_confirmed():
     r = c.say("")
     assert "I've reviewed your financial information" in r["reply"] and "Is ₹78,000 your monthly take-home salary?" in r["reply"]
     r = c.say("Yes")
+    # a "yes" confirms the statement's figure: its source stays the statement. (Before the 2026-12 audit this was
+    # recorded as "conversation", which the chat later showed as "you told me ₹…": the provenance bug.)
     assert r["updates"] == [{"field": "income.salary_monthly", "value": 78000.0, "label": "Take-home salary",
-                             "source": "conversation", "status": "confirmed"}]
+                             "source": "statement", "status": "confirmed"}]
+    r = c.say("My take-home is 80k")   # typed by the user: that one is theirs
+    assert r["updates"][0]["source"] == "conversation" and r["updates"][0]["value"] == 80000
 
 
 def test_C_sip_only_from_evidence():
@@ -275,7 +279,7 @@ def test_E_tampered_conversation_state_is_rejected_or_ignored():
 def test_F_a_month_with_no_data_is_said_to_be_unavailable():
     p, lines = statement()
     r = Chat(p, lines).say("How much did I spend in March?")
-    assert "I don't have any transactions for March 2026" in r["reply"] and "2026-10-01 to 2026-11-30" in r["reply"]
+    assert "I don't have any transactions for March 2026" in r["reply"] and "1 Oct 2026 to 30 Nov 2026" in r["reply"]   # dates shown as 30 Nov 2026 (audit 2026-12)
     assert "₹" not in r["reply"].split("\n\n")[0] and "spending" not in r["data"]   # no figure for a month with no data
 
 

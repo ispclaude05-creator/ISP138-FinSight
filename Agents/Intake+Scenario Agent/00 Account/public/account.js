@@ -82,8 +82,12 @@ async function requireUser({setup = true} = {}) {
 
 // The snapshot the agents work on: this tab's fresh upload first, then the one saved to the account.
 async function snapshot() {
-  const up = JSON.parse(sessionStorage.getItem("fs_upload_profile") || "null");
-  if (up) return {profile: up, source: "upload"};
+  let up = JSON.parse(sessionStorage.getItem("fs_upload_profile") || "null");
+  const who = (await user().catch(() => null))?.email || "";
+  if (up?.owner && up.owner !== who) {   // uploaded under another account in this tab: never show it to this one
+    sessionStorage.removeItem("fs_upload_profile"); sessionStorage.removeItem("fs_upload_lines"); up = null;
+  }
+  if (up) return {profile: up, source: "upload", at: up.confirmed_at};
   const d = await load().catch(() => null);
   return d?.snapshot ? {profile: d.snapshot, source: "saved", at: d.snapshot_at} : null;
 }
@@ -293,32 +297,49 @@ function guardTrace(out) {
     : f === "escalated" ? "This needs a SEBI-registered investment adviser; FinSight only explains your own numbers."
     : g.verdict === "skipped" && !f ? "Some inputs were missing, so there was nothing to check." : "";
   const drafts = g.drafts ? `Explainer wrote ${g.drafts} draft${g.drafts > 1 ? "s" : ""}` : "No AI draft";
-  const src = out.source === "engine_template" ? ' <span class="verdict skipped">Fixed wording</span>' : "";
-  return `<p class="trace"><b>Engine</b> calculated → <b>${drafts}</b> → <b>Compliance Guard</b> <span class="verdict ${cls}">${esc(label)}</span>${src}</p>`
+  // fixed wording is still checked by the Guard's deterministic rules: say that, and never call it an AI approval
+  const rules = out.source === "engine_template" && Array.isArray(out.template_check)
+    ? ` <span class="verdict ${out.template_check.length ? "reject" : "approve"}">${out.template_check.length ? "Rule check failed" : "Rule check passed"}</span>` : "";
+  const src = out.source === "engine_template" ? ' <span class="verdict skipped">Fixed wording, no AI</span>' : ' <span class="verdict approve">AI explanation</span>';
+  return `<p class="trace"><b>Engine</b> calculated → <b>${drafts}</b> → <b>Compliance Guard</b> <span class="verdict ${cls}">${esc(gs === "not_run" && rules ? "AI review not run" : label)}</span>${rules}${src}</p>`
     + (why ? `<p class="disclaimer" style="margin-top:4px">${esc(why)}</p>` : "")
     + (gs === "rejected" && g.reasons?.length ? `<p class="disclaimer" style="margin-top:4px">Guard's reasons: ${esc(g.reasons.join("; "))}</p>` : "");
 }
 
 // Statement quality, from the confirmed snapshot (Intake agent). Shown before any number is relied on.
-const QSTATE = {reconciled: ["ok", "Statement checks out"], unreconciled: ["warn", "Statement doesn't add up"],
-  incomplete: ["warn", "Statement may be incomplete"], extraction_error: ["err", "Statement could not be read"]};
+// Built sentences carry their own Hindi (a dictionary can't match text with numbers in it).
 function qualityPanel(p) {
   const q = p?.quality; if (!q?.status) return "";
+  const T = (en, hi) => lang() === "hi" ? hi : en;
+  const QSTATE = {reconciled: ["ok", T("Reconciled", "मिलान हो गया")], unreconciled: ["warn", T("Statement doesn't add up", "स्टेटमेंट का हिसाब नहीं मिलता")],
+    incomplete: ["warn", T("Statement may be incomplete", "स्टेटमेंट अधूरा हो सकता है")], extraction_error: ["err", T("Statement could not be read", "स्टेटमेंट पढ़ा नहीं जा सका")]};
   const [cls, title] = QSTATE[q.status] || ["warn", q.status];
-  const r = n => n == null ? "—" : (n < 0 ? "−" : "") + "₹" + Math.abs(n).toLocaleString("en-IN", {maximumFractionDigits: 2});
-  const facts = [["Opening", q.opening_balance], ["Money in", q.total_credits], ["Money out", q.total_debits], ["Closing", q.closing_balance]]
+  const r = n => n == null ? T("not found", "नहीं मिला") : (n < 0 ? "−" : "") + "₹" + Math.abs(n).toLocaleString("en-IN", {maximumFractionDigits: 2});
+  const facts = [[T("Opening balance", "शुरुआती बैलेंस"), q.opening_balance], [T("Money in", "आया पैसा"), q.total_credits],
+    [T("Money out", "गया पैसा"), q.total_debits], [T("Closing balance", "अंतिम बैलेंस"), q.closing_balance]]
     .map(([l, v]) => `<span><small>${l}</small><b>${r(v)}</b></span>`).join("");
-  const meta = [q.transactions != null && `${q.transactions} transactions`, q.added_by_user && `${q.added_by_user} added by you`,
-    q.days && `${q.days} days`, q.pages && `${q.pages} page${q.pages > 1 ? "s" : ""}`, q.unclassified_lines && `${q.unclassified_lines} line${q.unclassified_lines > 1 ? "s" : ""} FinSight had to guess`].filter(Boolean).join(" · ");
-  const issues = (q.issues || []).map(i => `<li>${esc(i)}</li>`).join("");
-  const notes = (p.notes || []).map(i => `<li>${esc(i)}</li>`).join("");
+  const n = q.transactions, other = q.unclassified_lines, ai = q.inferred_lines;
+  const meta = [n != null && T(`${n} transactions`, `${n} लेन-देन`), q.added_by_user && T(`${q.added_by_user} added by you`, `${q.added_by_user} आपने जोड़े`),
+    q.days && T(`${q.days} days`, `${q.days} दिन`), q.pages && T(`${q.pages} page${q.pages > 1 ? "s" : ""}`, `${q.pages} पेज`),
+    other && T(`${other} transaction${other > 1 ? "s" : ""} in Other — please check`, `${other} लेन-देन ‘अन्य’ में — कृपया जाँचें`),
+    ai && T(`${ai} categor${ai > 1 ? "ies" : "y"} suggested by the AI reader`, `${ai} श्रेणियाँ AI रीडर ने सुझाईं`)].filter(Boolean).join(" · ");
+  const check = q.status === "reconciled"
+    ? T(`Opening ${r(q.opening_balance)} + money in ${r(q.total_credits)} − money out ${r(q.total_debits)} = closing ${r(q.closing_balance)}, and every running balance follows from the row before.`,
+        `शुरुआती ${r(q.opening_balance)} + आया ${r(q.total_credits)} − गया ${r(q.total_debits)} = अंतिम ${r(q.closing_balance)}, और हर पंक्ति का बैलेंस पिछली पंक्ति से मिलता है।`)
+    : q.difference ? T(`Opening + money in − money out should equal the closing balance; it is off by <b>${r(q.difference)}</b>.`,
+        `शुरुआती + आया − गया, अंतिम बैलेंस के बराबर होना चाहिए; इसमें <b>${r(q.difference)}</b> का अंतर है।`)
+    : q.status === "incomplete" ? T("FinSight couldn't find a balance it needs, so it can't check the statement. This is missing data, not a mistake in your figures.",
+        "FinSight को ज़रूरी बैलेंस नहीं मिला, इसलिए स्टेटमेंट की जाँच नहीं हो सकी। यह छूटी जानकारी है, आपके आँकड़ों की गलती नहीं।") : "";
+  const say = t => (lang() === "hi" && HI && tr(t)) || t;   // the Intake agent's sentences, in Hindi where known
+  const issues = (q.issues || []).map(i => `<li>${esc(say(i))}</li>`).join("");
+  const notes = (p.notes || []).map(i => `<li>${esc(say(i))}</li>`).join("");
   return `<div class="quality ${cls}" role="status"><p class="qtitle"><span class="verdict ${cls === "ok" ? "approve" : cls === "err" ? "reject" : "escalate"}">${esc(title)}</span>`
-    + (q.provisional ? ' <span class="qprov">Numbers are provisional</span>' : "") + `</p>`
+    + (q.provisional ? ` <span class="qprov">${T("Numbers are provisional", "आँकड़े अभी पक्के नहीं हैं")}</span>` : "") + `</p>`
     + `<div class="qfacts">${facts}</div>`
-    + (q.difference ? `<p class="qdiff">Opening + money in − money out should equal the closing balance; it is off by <b>${r(q.difference)}</b>.</p>` : "")
+    + (check ? `<p class="qdiff">${check}</p>` : "")
     + (meta ? `<p class="qmeta">${esc(meta)}</p>` : "")
     + (issues ? `<ul class="qlist">${issues}</ul>` : "")
-    + (notes ? `<details class="qnotes"><summary>How these numbers were worked out</summary><ul class="qlist">${notes}</ul></details>` : "")
+    + (notes ? `<details class="qnotes"><summary>${T("How these numbers were worked out", "ये आँकड़े कैसे निकाले गए")}</summary><ul class="qlist">${notes}</ul></details>` : "")
     + `</div>`;
 }
 
@@ -447,6 +468,16 @@ async function drawMe(box) {
 
 // ---------- site language: Hindi swaps every visible string, using the dictionary in /hi.js ----------
 const lang = () => localStorage.getItem("fs_lang") === "hi" ? "hi" : "en";
+// Dates for people: "2026-11-30" -> "30 Nov 2026", "2027-12" -> "December 2027" (Hindi month names in Hindi).
+// Stored and sent dates stay ISO; only what is displayed changes.
+const MON = {en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  hi: ["जन॰", "फ़र॰", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अग॰", "सित॰", "अक्टू॰", "नव॰", "दिस॰"]};
+const MONTH = {en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]};
+function fdate(d) {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(d ?? "")); if (!m) return d ? String(d) : "—";
+  return m[3] ? `${+m[3]} ${MON[lang()][m[2] - 1]} ${m[1]}` : `${MONTH[lang()][m[2] - 1]} ${m[1]}`;
+}
 const ORIG = new WeakMap(), ATTRS = ["placeholder", "aria-label", "title"];
 let HI = null, hiP = null, origTitle = document.title;
 const loadHI = () => hiP ||= new Promise(ok => {
@@ -492,6 +523,7 @@ async function applyLang() {
 }
 async function setLang(l) {
   localStorage.setItem("fs_lang", l === "hi" ? "hi" : "en"); await applyLang();
+  document.dispatchEvent(new CustomEvent("fs-lang"));   // pages redraw the sentences they build, in place: no reload, nothing lost
   if (await user().catch(() => null)) save({language: lang()}).catch(() => {});
 }
 // every English / हिन्दी switch on the site sets the site language (pages still read it for their answers)
@@ -506,7 +538,7 @@ function translate1(el, a) {   // an attribute the page changed after load
 if (lang() === "hi") { document.documentElement.classList.add("i18n-wait"); setTimeout(() => document.documentElement.classList.remove("i18n-wait"), 2000); }
 
 window.FS = {user, mode, signInWithGoogle, signOut, load, save, deleteAccount, requireUser, snapshot, logGuard,
-  goalEditor, goalIdeas, goalPicker, GOAL_CATALOGUE, goalMatches, ym, goalProblem, md, guardTrace, qualityPanel, esc, motionOn, setMotion, LOGO, lang, setLang, tr: t => (lang() === "hi" && HI && tr(t)) || t};
+  goalEditor, goalIdeas, goalPicker, GOAL_CATALOGUE, goalMatches, ym, goalProblem, md, guardTrace, qualityPanel, esc, fdate, motionOn, setMotion, LOGO, lang, setLang, tr: t => (lang() === "hi" && HI && tr(t)) || t};
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawShell(side);
 applyLang();

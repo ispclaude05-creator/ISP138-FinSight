@@ -69,3 +69,83 @@ def one_off_question(line: dict):
                 "default": "one_off" if BONUS.search(line["description"].upper()) else "monthly",
                 "options": [{"label": "Regular", "value": "monthly"}, {"label": "One-off", "value": "one_off"}]}
     return None
+
+
+# ---------- across lines: failed payments, and payments that repeat to the same person ----------
+FAILED = re.compile(r"\b(FAILED|FAILURE|FAIL|DECLINED|UNSUCCESSFUL|REVERSED|REVERSAL|REV|RETURN|RETURNED|BOUNCED?)\b")
+FAMILY_WORDS = re.compile(r"\b(FAMILY|HOME|PARENTS?|MOM|MUMMY|MOTHER|MAA|DAD|PAPA|FATHER|BROTHER|BHAI|SISTER|DIDI|"
+                          r"WIFE|HUSBAND|SON|DAUGHTER|GHAR)\b")
+NOT_REGROUPED = {"rent", "emi", "sip", "credit_card_bill", "investment", "transfer", "reversed", "salary", "family"}
+
+
+def payee(desc):
+    """The person or business a line is with: channel names, references and dates removed."""
+    d = re.sub(r"\b(UPI|NEFT|IMPS|RTGS|ACH|NACH|POS|CARD|BILLPAY|ATM|P2P|P2M|TO|FROM|DR|CR)\b", " ", desc.upper())
+    d = FAILED.sub(" ", re.sub(r"[^A-Z ]+", " ", d))
+    return " ".join(w for w in d.split() if len(w) > 1)[:40]
+
+
+def link_reversals(lines, days=10):
+    """A payment and the opposite line of the same amount within `days` (a failed UPI payment and its reversal, a
+    bounced cheque and its return), where either says it failed or was reversed, never moved money: both become
+    `reversed` (neither spending nor income), each naming the other. Returns the pairs [(first, second)]."""
+    from datetime import date as D
+    used, pairs = set(), []
+    for i, a in enumerate(lines):
+        if i in used or not a["amount"]:
+            continue
+        for j in range(i + 1, len(lines)):
+            b = lines[j]
+            if j in used or abs(a["amount"] + b["amount"]) > 0.005:
+                continue
+            gap = abs((D.fromisoformat(b["date"]) - D.fromisoformat(a["date"])).days)
+            if gap <= days and (FAILED.search(a["description"].upper()) or FAILED.search(b["description"].upper())):
+                for x, y in ((i, j), (j, i)):
+                    lines[x].update(category="reversed", basis="rule", reversal_of=lines[y].get("id", y),
+                                    why=f"failed or reversed: cancelled by the line of {lines[y]['date']}")
+                used |= {i, j}
+                pairs.append((i, j))
+                break
+    return pairs
+
+
+def recurring_groups(lines, tolerance=0.10):
+    """Lines that repeat with the same payee and a similar amount (within `tolerance` of the group's median),
+    in the same direction. Only lines no rule could place are grouped (a grocery shop paid every week is not asked about).
+    A different-sized payment to the same person is not part of the group. Returns [[line index, ...], ...]."""
+    by = {}
+    for i, l in enumerate(lines):
+        if l.get("manual") or l.get("category") in NOT_REGROUPED or not payee(l["description"]) \
+                or not (l.get("basis") == "guess" or l.get("category") in ("other", "other_income")):   # a shop a rule knows is not a person
+            continue
+        by.setdefault((payee(l["description"]), l["amount"] > 0), []).append(i)
+    out = []
+    for idx in by.values():
+        amts = sorted(abs(lines[i]["amount"]) for i in idx)
+        mid = amts[len(amts) // 2]
+        same = [i for i in idx if abs(abs(lines[i]["amount"]) - mid) <= tolerance * mid]
+        if len(same) >= 2:
+            out.append(same)
+    return out
+
+
+def group_question(lines, idx):
+    """One question for a group of repeating lines, asked once and applied to every line in it."""
+    first, n = lines[idx[0]], len(idx)
+    total = sum(abs(lines[i]["amount"]) for i in idx)
+    name = payee(first["description"]).title()
+    cat = first["category"]
+    if first["amount"] < 0:
+        return {"kind": "category", "line": idx[0], "lines": idx, "recurring": True,
+                "text": f"{n} payments to “{name}”, ₹{total:,.0f} in all. " + (
+                    "Is this money you send home?" if FAMILY_WORDS.search(first["description"].upper()) else "What are these?"),
+                "default": "family" if FAMILY_WORDS.search(first["description"].upper()) else cat,
+                "options": [{"label": "Yes, money sent home", "value": "family"},
+                            {"label": "No, to my own account", "value": "transfer"},
+                            {"label": "No, everyday spending", "value": cat if cat != "family" else "other"}]}
+    return {"kind": "category", "line": idx[0], "lines": idx, "recurring": True,
+            "text": f"{n} payments from “{name}”, ₹{total:,.0f} in all. Is this regular income?",
+            "default": cat,
+            "options": [{"label": "Yes, regular income", "value": "other_income"},
+                        {"label": "No, from my own account or a loan", "value": "transfer"},
+                        {"label": "No, refunds", "value": "refund"}]}

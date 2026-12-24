@@ -89,7 +89,8 @@ def test_01_rohit_as_printed():
     assert x["safe_to_spend"] == 0 and x["why_zero"] == ["goal_saving_exceeds_what_is_left"]
     assert out["engine"]["overdrawn_by"] == 14_610
     # one emergency-fund target: 6 x 44,749.93 = 2,68,499.58 -> goal rounded to 2,68,000, used everywhere
-    assert ef["target"] == p["goals"][0]["target_amount"] == 268_000 and ef["current_source"] == "statement_balance"
+    # 2026-12 audit follow-up: a bank balance is no longer assumed to be emergency savings (not confirmed until the user says)
+    assert ef["target"] == p["goals"][0]["target_amount"] == 268_000 and ef["current_source"] == "not_confirmed"
     assert "₹2,68,000 target" in out["answer"]     # Indian digit grouping, as on the page
     assert "After the change" not in out["answer"] and "overdrawn by ₹14,610" in out["answer"]
 
@@ -277,9 +278,14 @@ def test_18b_emergency_savings_input_is_validated():
 def test_19_emergency_fund_without_confirmed_savings_says_where_it_came_from():
     p = clean_profile()
     ef = run(p, "pause_sip_for_ef")["engine"]["baseline"]["emergency_fund"]
-    # closing 10,000 + 50,000 - 30,000 = 30,000 -> 1.0 month
-    assert (ef["current"], ef["current_source"], ef["cover_months"]) == (30_000, "statement_balance", 1.0)
-    assert ef["target"] == p["goals"][0]["target_amount"]
+    # 2026-12 audit follow-up: a bank balance is no longer assumed to be emergency savings (not confirmed until the user says)
+    assert (ef["current"], ef["current_source"], ef["cover_months"]) == (None, "not_confirmed", None)
+    assert ef["target"] == p["goals"][0]["target_amount"] and ef["remaining"] == ef["target"]   # counted from 0, and said so
+    assert any("Emergency savings are not confirmed" in n for n in run(p, "pause_sip_for_ef")["engine"]["notes"])
+    # once the user says 30,000: 30,000 / 30,000 a month of costs -> 1.0 month
+    p["emergency_fund"] = {"amount": 30_000}
+    ef = run(p, "pause_sip_for_ef")["engine"]["baseline"]["emergency_fund"]
+    assert (ef["current"], ef["current_source"], ef["cover_months"]) == (30_000, "user", 1.0)
 
 
 def test_20_safe_to_spend_never_says_after_the_change():
@@ -361,6 +367,8 @@ def test_scenario_api_keeps_overdraft_and_quality():
 def test_safe_to_spend_wording_uses_todays_emergency_fund():
     # found in the browser journey: the fixed wording used the "spend exactly the safe amount" side (0.7 months)
     # while the dashboard showed today's cover (0.4 months)
-    out = run(clean_profile(), "safe_to_spend")
+    p = clean_profile()
+    p["emergency_fund"] = {"amount": 30_000}   # cover months need confirmed savings (2026-12 audit follow-up)
+    out = run(p, "safe_to_spend")
     cover = out["engine"]["baseline"]["emergency_fund"]["cover_months"]
     assert f"{cover} months of costs" in out["answer"]

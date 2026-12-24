@@ -58,17 +58,18 @@ def _is_ef(goal):
 
 
 def ef_start(p):
-    """(amount, source) the emergency fund starts from. The user's confirmed savings if given; otherwise the
-    closing balance of this one statement (the existing method), which may not be all of their savings."""
+    """(amount, source) the emergency fund starts from: only what the user gave or confirmed. A bank balance is
+    never assumed to be emergency savings; until the user says, it is (None, "not_confirmed")."""
     ef = p.get("emergency_fund") or {}
     if ef.get("amount") is not None:
         return float(ef["amount"]), "user"
-    return float(p["balances"]["closing"]), "statement_balance"
+    return None, "not_confirmed"
 
 
 def goal_timeline(p, phases):
     """phases: [(start_offset_months, budget), ...]. Surplus funds goals one at a time, earliest
-    target date first; leftovers roll into the next goal. The emergency-fund goal starts from the bank balance."""
+    target date first; leftovers roll into the next goal. A goal with no saved amount on record starts from 0
+    and says so (saved_on_record: False)."""
     r = C.GOAL_RETURN_PCT / 1200
     start = _mi(p["period"]["end"]) + 1
     goals = sorted(p["goals"], key=lambda g: g["target_date"])
@@ -101,6 +102,7 @@ def goal_timeline(p, phases):
             "reached": None if reached is None else _ym(reached),
             "status": "unreachable" if reached is None else "on_track" if late <= 0 else "late",
             "months_late": None if late is None else max(late, 0),
+            "saved_on_record": _goal_saved(p, g)[0] is not None,
         })
     return out
 
@@ -118,10 +120,10 @@ def emergency_fund(p, b, goals):
         "target_basis": {"months": C.EMERGENCY_FUND_MONTHS, "monthly_outflow": round(b["outflow"]),
                          "from": "goal" if goal else "rule"},
         "guide": guide,   # the rule of thumb, shown next to a goal target
-        "current": round(current),
-        "current_source": source,   # user | statement_balance
-        "cover_months": round(current / b["outflow"], 1) if b["outflow"] else None,
-        "remaining": round(max(target - current, 0)),
+        "current": None if current is None else round(current),   # None: the user hasn't said ("Not confirmed")
+        "current_source": source,   # user | not_confirmed
+        "cover_months": round(current / b["outflow"], 1) if b["outflow"] and current is not None else None,
+        "remaining": round(max(target - (current or 0), 0)),   # counted from 0 while savings are not confirmed
         "target_date": goal["target_date"] if goal else None,
         "reached": timeline["reached"] if timeline else None,
         "status": timeline["status"] if timeline else None,
@@ -213,6 +215,9 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
                    "inflation": "ignored", "plan_starts": _ym(_mi(p["period"]["end"]) + 1)}
     params, extra, notes = {}, {}, []
     phases = None
+    if ef_start(p)[0] is None:
+        notes.append("Emergency savings are not confirmed, so the emergency fund is counted from ₹0 until you say how much "
+                     "you have set aside.")
 
     if question_type == "monthly_change":   # any monthly amount up or down, now or for a number of months
         ch = {k: float(v) for k, v in (changes or {}).items() if k in _FIELDS and k != "credit_card_bill" and v}
@@ -292,7 +297,7 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
             notes.append("No SIP is running now, so there is nothing to pause.")
         phases = [(0, monthly_budget(p, sip=0))]
         target = emergency_fund(p, base, [])["target"]
-        start = ef_start(p)[0]
+        start = ef_start(p)[0] or 0.0   # not confirmed: counted from 0 (the note below says so)
         extra = {"emergency_fund_target": round(target),
                  "months_to_emergency_fund_with_sip": months_to_reach(start, target, base["surplus"]),
                  "months_to_emergency_fund_without_sip": months_to_reach(start, target, phases[0][1]["surplus"])}
@@ -392,10 +397,10 @@ def _change(p, qtype, params, base, after, phases):
 
 def _goal_saved(p, g):
     """(amount, source) saved towards this goal. Only what the user confirmed: the bank balance is not assumed
-    to belong to a goal. The emergency fund keeps its existing rule (ef_start)."""
+    to belong to a goal. The emergency fund: only the emergency savings the user gave (ef_start)."""
     if g.get("saved_amount") is not None:
         return float(g["saved_amount"]), "confirmed"
-    if _is_ef(g):
+    if _is_ef(g) and ef_start(p)[0] is not None:
         return ef_start(p)
     return None, None
 

@@ -39,6 +39,19 @@ SUGGEST = {
     "goal": ["Can I afford a vacation this December?", "How much should I save every month for my goals?"],
     "whatif": ["What if my salary increases by ₹10,000?", "What if I stop my SIP for six months?"],
 }
+# what a suggestion chip shows in Hindi; clicking it still sends the English question above, which the rules read exactly
+SUGGEST_HI = {
+    "How much did I spend on food last month?": "पिछले महीने मैंने खाने पर कितना खर्च किया?",
+    "What are my biggest expenses?": "मेरे सबसे बड़े खर्च कौन-से हैं?",
+    "What are my recurring payments?": "हर महीने कौन-से भुगतान दोहराते हैं?",
+    "Am I spending too much?": "क्या मैं बहुत ज़्यादा खर्च कर रहा हूँ?",
+    "How much can I save every month?": "मैं हर महीने कितना बचा सकता हूँ?",
+    "Am I prepared for an emergency?": "क्या मैं इमरजेंसी के लिए तैयार हूँ?",
+    "Can I afford a vacation this December?": "क्या मैं इस दिसंबर छुट्टी पर जा सकता हूँ?",
+    "How much should I save every month for my goals?": "अपने लक्ष्यों के लिए मुझे हर महीने कितना बचाना चाहिए?",
+    "What if my salary increases by ₹10,000?": "अगर मेरी सैलरी ₹10,000 बढ़ जाए तो?",
+    "What if I stop my SIP for six months?": "अगर मैं छह महीने के लिए SIP रोक दूँ तो?",
+}
 
 
 def rs(n):
@@ -326,12 +339,16 @@ def answer_overview(text, profile, meta, today, lines=()):
         target = (T(f"your goal is {rs(ef['target'])} (6 months of costs would be {rs(ef['guide'])})",
                     f"आपका लक्ष्य {rs(ef['target'])} है (6 महीने का खर्च {rs(ef['guide'])} होगा)") if ef["target_basis"]["from"] == "goal"
                   else T(f"6 months of costs would be {rs(ef['target'])}", f"6 महीने का खर्च {rs(ef['target'])} होगा"))
+        if ef["current"] is None:   # never a bank balance: the user hasn't said, so ask
+            out.append(T(f"**Emergency fund:** {target}. You haven't told me how much you have set aside for emergencies, so "
+                         "I can't say how many months it covers; until you do, plans count it from ₹0. How much do you have "
+                         "set aside, across all your accounts?",
+                         f"**इमरजेंसी फंड:** {target}। आपने नहीं बताया कि इमरजेंसी के लिए कितना अलग रखा है, इसलिए मैं नहीं बता सकता कि "
+                         "वह कितने महीने चलेगा; जब तक आप नहीं बताते, योजनाएँ इसे ₹0 से गिनती हैं। आपने सभी खातों को मिलाकर कितना अलग रखा है?"))
+            return {"kind": "overview", "data": data, "text": "\n\n".join(out),
+                    "pending": {"type": "ask_field", "field": "emergency_fund.amount"}}
         out.append(T(f"**Emergency fund:** {rs(ef['current'])} set aside covers {ef['cover_months']} months of your costs; {target}.",
-                     f"**इमरजेंसी फंड:** अलग रखे {rs(ef['current'])} से {ef['cover_months']} महीने का खर्च चलेगा; {target}।")
-                   + (T(" (I counted this statement's closing balance as emergency savings because you haven't told me what you "
-                        "have set aside; tell me if part of it is for something else.)",
-                        " (आपने इमरजेंसी के लिए रखी रकम नहीं बताई, इसलिए मैंने इस स्टेटमेंट का अंतिम बैलेंस गिना है; अगर इसका कुछ "
-                        "हिस्सा किसी और काम के लिए है तो बताइए।)") if ef["current_source"] != "user" else ""))
+                     f"**इमरजेंसी फंड:** अलग रखे {rs(ef['current'])} से {ef['cover_months']} महीने का खर्च चलेगा; {target}।"))
         if ef["current"] < ef["target"] and b["surplus"] > 0:
             gap = ef["target"] - ef["current"]
             n = f"{-(-gap // b['surplus']):.0f}"
@@ -535,10 +552,10 @@ def next_question(profile, meta, context):
                  "need": ["name"], "soft": True})
     f = "emergency_fund.amount"   # never assume the bank balance is all set aside for emergencies: ask once
     if profile["emergency_fund"]["amount"] is None and (meta.get(f) or {}).get("status") not in OK and f not in asked:
-        return (T("How much do you have set aside for emergencies, across all your accounts? Until you tell me, I count this "
-                  f"statement's closing balance of {rs(profile['balances']['closing'])}, which may include money meant for other things.",
-                  "आपने सभी खातों को मिलाकर इमरजेंसी के लिए कितना अलग रखा है? जब तक आप नहीं बताते, मैं इस स्टेटमेंट का अंतिम "
-                  f"बैलेंस {rs(profile['balances']['closing'])} गिन रहा हूँ, जिसमें दूसरे कामों का पैसा भी हो सकता है।"),
+        return (T("How much do you have set aside for emergencies, across all your accounts? I don't count your bank balance "
+                  "as emergency savings, so until you tell me it shows as not confirmed and plans count it from ₹0.",
+                  "आपने सभी खातों को मिलाकर इमरजेंसी के लिए कितना अलग रखा है? मैं आपके बैंक बैलेंस को इमरजेंसी बचत नहीं मानता, "
+                  "इसलिए जब तक आप नहीं बताते, यह ‘पुष्टि नहीं’ दिखेगा और योजनाएँ इसे ₹0 से गिनेंगी।"),
                 {"type": "ask_field", "field": f})
     return None
 
@@ -828,4 +845,5 @@ def respond(profile, lines, meta, context, message, today=None, explain=None):
         new_ctx["asked"].append(asked_key(pend))
     return {"reply": reply, "kind": out["kind"], "updates": out.get("updates") or [], "goal_update": out.get("goal_update"),
             "engine": out.get("engine"), "data": out.get("data"), "context": new_ctx, "reader": reader_used,
-            "suggestions": out.get("suggestions") or [], "check": check}
+            "suggestions": out.get("suggestions") or [], "check": check,
+            "suggestions_shown": [T(q, SUGGEST_HI.get(q, q)) for q in out.get("suggestions") or []]}

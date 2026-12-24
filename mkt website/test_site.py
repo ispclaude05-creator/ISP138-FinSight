@@ -22,7 +22,8 @@ external = re.findall(r'href="(https?://[^"]+)"([^>]*)', html)
 assert len(external) == 3 and all(u == APP and 'target="_blank"' in rest for u, rest in external), external
 
 # the one synthetic person behind every illustrative number on the page
-P = {"period": {"end": "2026-11"}, "flags": [], "reconciles": True, "balances": {"closing": 190000},
+# the page says "₹1,90,000 saved" for the emergency fund: stated, since a bank balance is never assumed to be emergency savings
+P = {"period": {"end": "2026-11"}, "flags": [], "reconciles": True, "balances": {"closing": 190000}, "emergency_fund": {"amount": 190000},
      "income": {"salary_monthly": 85000, "other_income_monthly": 0},
      "fixed": {"rent_monthly": 18000, "emi_monthly_total": 6500, "family_monthly_total": 8000, "credit_card_bill_monthly": 0},
      "spending": {"monthly_total": 24000}, "sip": {"status": "active", "monthly": 7500},

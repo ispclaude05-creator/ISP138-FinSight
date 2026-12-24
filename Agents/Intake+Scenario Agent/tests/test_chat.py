@@ -128,9 +128,10 @@ def test_B_emergency_fund_says_what_it_assumed():
     p, lines = statement()
     r = Chat(p, lines).say("Am I financially prepared for an emergency?")
     ef = r["data"]["emergency_fund"]
-    assert rs(ef["target"]) in r["reply"] and f"{ef['cover_months']} months" in r["reply"]
-    # 2026-12 audit: the assumption is named exactly (this statement's closing balance), not "your whole bank balance"
-    assert "counted this statement's closing balance as emergency savings" in r["reply"]
+    # 2026-12 audit follow-up: no bank-balance default. The reply says savings are not known, how plans count them, and asks
+    assert rs(ef["target"]) in r["reply"] and ef["current"] is None and ef["cover_months"] is None
+    assert "You haven't told me how much you have set aside for emergencies" in r["reply"] and "count it from ₹0" in r["reply"]
+    assert r["context"]["pending"] == {"type": "ask_field", "field": "emergency_fund.amount"}
 
 
 def test_B_vacation_asks_for_the_cost_instead_of_guessing():

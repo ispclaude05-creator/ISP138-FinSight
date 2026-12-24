@@ -118,7 +118,7 @@ def build(header: dict, lines: list, goals: list | None = None, language="en", p
                     "lines": sum(1 for l in lines if l.get("one_off"))},
         "balances": {"opening": q["opening_balance"] or 0, "closing": round(max(closing, 0), 2),
                      "closing_actual": round(closing_actual, 2), "overdrawn_by": round(max(-closing_actual, 0), 2)},
-        "emergency_fund": {"amount": ef_saved, "source": "user" if ef_saved is not None else "statement_balance"},
+        "emergency_fund": {"amount": ef_saved, "source": "user" if ef_saved is not None else "not_confirmed"},
         "income": {"salary_monthly": per("salary"), "salary_employer": employer[0][0] if employer else "",
                    "other_income_monthly": per("other_income")},
         "fixed": {"rent_monthly": per("rent"), "emi_count": len(emis), "emi_monthly_total": per("emi"),

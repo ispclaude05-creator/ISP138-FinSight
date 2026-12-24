@@ -214,7 +214,8 @@ def test_all_goals_feasibility():
     # emergency fund: 2,40,000 by Nov 2027 from a 0 balance = 12 x 20,000; house 3,50,000 / 24 = 14,583 (saved unknown -> 0)
     assert [x["required_monthly"] for x in g["goals"]] == [20_000, 14_583]
     assert (g["required_monthly_total"], g["available_monthly"], g["gap_monthly"], g["status"]) == (34_583, 20_000, 14_583, "does_not_fit")
-    assert g["other_goals_unknown_saved"] == [HOUSE["name"]]
+    # 2026-12 audit follow-up: the emergency fund's savings are not on record either (no bank-balance default)
+    assert g["other_goals_unknown_saved"] == [g["goals"][0]["goal"], HOUSE["name"]]
 
 
 def test_returns_only_when_asked():

@@ -295,8 +295,9 @@ def template_answer(result, lang):
             lines.append(f"- इस महीने सुरक्षित खर्च: {rs(x['safe_to_spend'])} = {rs(bd['left_after_obligations'])}"
                          + (f" − SIP {rs(x['sip'])}" if x.get("sip") else "") + f" − लक्ष्यों की बचत {rs(x['required_monthly_saving'])}"
                          + "".join(why[w] for w in x["why_zero"]))
-        src = "" if ef["current_source"] == "user" else " (इसी स्टेटमेंट के अंतिम बैलेंस से)"
-        lines += [f"- इमरजेंसी फंड: {rs(ef['current'])}{src}, लक्ष्य {rs(ef['target'])}, यानी {ef['cover_months']} महीने का खर्च",
+        lines += [f"- इमरजेंसी फंड: {rs(ef['current'])}, लक्ष्य {rs(ef['target'])}, यानी {ef['cover_months']} महीने का खर्च"
+                  if ef["current"] is not None else
+                  f"- इमरजेंसी फंड: जमा रकम की पुष्टि नहीं हुई (₹0 से गिना गया), लक्ष्य {rs(ef['target'])}",
                   "- देर से पूरे होने वाले लक्ष्य: " + (", ".join(late) or "कोई नहीं")]
         head = "आपके आँकड़ों से आपका महीना:"
     else:
@@ -314,9 +315,9 @@ def template_answer(result, lang):
             lines.append(f"- Safe to spend this month: {rs(x['safe_to_spend'])} = {rs(bd['left_after_obligations'])} left after fixed costs"
                          + (f" − SIP {rs(x['sip'])}" if x.get("sip") else "") + f" − goal saving {rs(x['required_monthly_saving'])}"
                          + "".join(why[w] for w in x["why_zero"]))
-        src = "" if ef["current_source"] == "user" else " (this statement's closing balance)"
-        lines += [f"- Emergency fund: {rs(ef['current'])}{src} of a {rs(ef['target'])} target, "
-                  f"{ef['cover_months']} months of costs",
+        lines += [f"- Emergency fund: {rs(ef['current'])} of a {rs(ef['target'])} target, {ef['cover_months']} months of costs"
+                  if ef["current"] is not None else
+                  f"- Emergency fund: savings not confirmed (counted from ₹0), {rs(ef['target'])} target",
                   "- Goals not on track: " + (", ".join(late) or "none")]
         head = "Here is your month, from your numbers:"
     return "\n".join(top + [head] + lines)

@@ -280,14 +280,15 @@ def test_ef_goal_target_is_kept_and_the_guideline_is_shown_beside_it():
     r = c.say("Am I prepared for an emergency?")
     assert f"your goal is ₹45,000 (6 months of costs would be {A.rs(ef['guide'])})" in r["reply"]
     assert "6 months would be ₹45,000" not in r["reply"]   # the old wording called the goal "6 months"
-    # nothing told FinSight what is saved: the closing balance is used and said to be an assumption
-    assert ef["current_source"] == "statement_balance" and "counted this statement's closing balance" in r["reply"]
+    # nothing told FinSight what is saved: not confirmed, never the bank balance, and the chat asks
+    assert ef["current_source"] == "not_confirmed" and ef["current"] is None and "₹1,12,499" not in r["reply"]
+    assert r["context"]["pending"]["field"] == "emergency_fund.amount"
 
 
 def test_ef_savings_are_asked_once_and_then_used():
     c = audit_chat(goals=EF_45K)
     w = c.say("")["reply"]
-    assert "How much do you have set aside for emergencies, across all your accounts?" in w and "₹1,12,499" in w
+    assert "How much do you have set aside for emergencies, across all your accounts?" in w and "₹1,12,499" not in w
     r = c.say("about 60k")
     assert r["updates"] == [{"field": "emergency_fund.amount", "value": 60_000, "label": "Emergency savings",
                              "source": "conversation", "status": "confirmed"}]
@@ -356,3 +357,45 @@ def test_hindi_yes_confirms_and_product_questions_escalate_in_hindi():
     assert r["updates"][0]["field"] == "income.salary_monthly" and r["updates"][0]["source"] == "statement"
     r = audit_chat("hi").say("क्या मुझे स्मॉल कैप में निवेश करना चाहिए?")
     assert r["kind"] == "advice" and "SEBI-पंजीकृत निवेश सलाहकार" in r["reply"] and "सलाह या तुलना नहीं" in r["reply"]
+
+
+# ---------- emergency savings: no default from the bank balance ----------
+def test_ef_no_savings_given_is_not_confirmed_never_the_bank_balance():
+    c = audit_chat(goals=EF_45K)
+    p = scenario_web.clean_profile(c.p)
+    assert p["emergency_fund"]["amount"] is None and p["balances"]["closing"] == 112_499.33
+    r = run_scenario(p, "safe_to_spend")
+    ef = r["baseline"]["emergency_fund"]
+    assert (ef["current"], ef["current_source"], ef["cover_months"]) == (None, "not_confirmed", None)
+    assert ef["remaining"] == 45_000   # counted from 0, not "reached" on a bank balance of ₹1,12,499
+    assert any("Emergency savings are not confirmed" in n for n in r["notes"])
+    # the goals table says which goal has no saved amount on record
+    assert [(g["goal"], g["saved_on_record"]) for g in r["baseline"]["goals"]] == [("Emergency fund", False)]
+    for lang, said in (("en", "savings not confirmed (counted from ₹0)"), ("hi", "जमा रकम की पुष्टि नहीं हुई (₹0 से गिना गया)")):
+        t = template_answer(r, lang)
+        assert said in t and "1,12,499" not in t
+
+
+def test_ef_goal_plan_asks_for_the_saved_amount_instead_of_guessing():
+    p = scenario_web.clean_profile(audit_chat(goals=EF_45K).p)
+    assert run_scenario(p, "goal_plan", goal="Emergency fund", mode="required")["missing"] == ["saved"]
+    p["emergency_fund"] = {"amount": 20_000}
+    plan = run_scenario(p, "goal_plan", goal="Emergency fund", mode="required")["extra"]["goal_plan"]
+    assert (plan["saved"], plan["saved_source"]) == (20_000, "user")
+
+
+def test_ef_snapshot_records_not_confirmed_unless_the_user_typed_it():
+    d = audit_draft()
+    assert confirm(d)[0]["emergency_fund"] == {"amount": None, "source": "not_confirmed"}
+
+
+# ---------- suggestion chips: shown in Hindi, the English question is what gets sent ----------
+def test_every_suggestion_chip_has_hindi_and_english_is_kept_for_sending():
+    every = [q for qs in A.SUGGEST.values() for q in qs]
+    assert all(re.search(r"[\u0900-\u097F]", A.SUGGEST_HI[q]) for q in every)
+    for lang in ("en", "hi"):
+        r = audit_chat(lang).say("")
+        assert r["suggestions"] and all(q in every for q in r["suggestions"])   # the question sent stays English
+        assert r["suggestions_shown"] == (r["suggestions"] if lang == "en" else [A.SUGGEST_HI[q] for q in r["suggestions"]])
+    r = audit_chat("hi").say("what's the weather?")   # a clarifying answer carries chips too
+    assert r["kind"] == "clarify" and all(re.search(r"[\u0900-\u097F]", s) for s in r["suggestions_shown"])

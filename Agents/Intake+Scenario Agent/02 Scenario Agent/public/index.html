@@ -393,8 +393,10 @@ function show(out) {
   if (out.updates?.length) applyUpdates(out.updates, b);
   if (out.goal_update?.action === "add") addGoal(out.goal_update.goal, b);
   if (out.suggestions?.length) {
-    b.insertAdjacentHTML("beforeend", `<div class="qchips">${out.suggestions.map(x => `<button type="button" class="chip sug">${esc(x)}</button>`).join("")}</div>`);
-    b.querySelectorAll(".sug").forEach(c => c.onclick = () => ask(c.textContent));
+    // the chip shows the question in the chosen language and sends the English one the server reads exactly
+    const shown = out.suggestions_shown || out.suggestions;
+    b.insertAdjacentHTML("beforeend", `<div class="qchips" lang="${FS.lang()}">${out.suggestions.map((x, i) => `<button type="button" class="chip sug" data-q="${esc(x)}">${esc(shown[i] || x)}</button>`).join("")}</div>`);
+    b.querySelectorAll(".sug").forEach(c => c.onclick = () => ask(c.dataset.q, c.textContent));
   }
 }
 
@@ -452,7 +454,8 @@ function badge(f) {
   if (!s) { s = document.createElement("small"); s.className = "fst"; s.id = "st-" + f.replace(".", "-"); el.before(s); el.setAttribute("aria-describedby", s.id); }
   const m = meta[f] || {}, key = m.status === "missing" || !m.status ? "missing" : m.status === "statement" ? "statement"
     : m.source === "statement" ? "stmt_ok" : m.source === "profile" ? "profile" : m.source === "conversation" ? "said" : m.status === "edited" ? "edited" : "confirmed";
-  const [en, cls] = STATUS[key], txt = FS.lang() === "hi" ? STATUS_HI[key] : en;
+  const [en, cls] = STATUS[key];
+  const txt = f === "emergency_fund.amount" && key === "missing" ? (FS.lang() === "hi" ? "पुष्टि नहीं" : "Not confirmed") : FS.lang() === "hi" ? STATUS_HI[key] : en;
   s.textContent = txt + (key === "missing" ? "" : m.period && m.source === "statement" ? ` (${m.period})` : m.at && key !== "stmt_ok" && key !== "statement" ? `, ${FS.fdate(m.at.slice(0, 10))}` : "");
   s.className = "fst " + cls;
   const n = Object.values(meta).filter(m => m.status === "statement").length;
@@ -660,17 +663,17 @@ function render(out) {
       `सुरक्षित खर्च: तय खर्चों के बाद ${rupee(bd.left_after_obligations)}${x.sip ? ` − SIP ${rupee(x.sip)}` : ""} − लक्ष्यों की बचत ${rupee(x.required_monthly_saving)} = <b>${rupee(x.safe_to_spend_before_floor)}</b>${x.safe_to_spend_before_floor < 0 ? ", यानी सुरक्षित खर्च शून्य है" : ""}। यह रोज़ के खर्च का बजट है, बची रकम नहीं।`),
     e.overdrawn_by && T(`Your account is overdrawn by <b>${rupee(e.overdrawn_by)}</b> at the end of the statement.`, `स्टेटमेंट के अंत में खाता <b>${rupee(e.overdrawn_by)}</b> से ओवरड्रॉन है।`),
   ].filter(Boolean).map(t => `<li>${t}</li>`).join("");   // all figures from the engine; text is fixed, not AI
-  const SRC = {user: T("Savings you told us about", "आपकी बताई बचत"), statement_balance: T("Assumed: this statement's closing balance, not confirmed", "अनुमान: इस स्टेटमेंट का अंतिम बैलेंस, पुष्टि नहीं")};
+  const SRC = {user: T("Savings you told us about", "आपकी बताई बचत"), not_confirmed: T("Counted as ₹0 until you say how much is set aside", "जब तक आप नहीं बताते, ₹0 गिना गया")};
   const fd = FS.fdate, EFST = {on_track: T("On track", "समय पर"), late: T("Late", "देर से"), unreachable: T("Out of reach", "पहुँच से बाहर")};
-  $("#x-ef").innerHTML = [[T("Saved now", "अभी जमा"), rupee(ef.current), SRC[ef.current_source]],
+  $("#x-ef").innerHTML = [[T("Saved now", "अभी जमा"), ef.current == null ? T("Not confirmed", "पुष्टि नहीं") : rupee(ef.current), SRC[ef.current_source]],
     [T("Target", "लक्ष्य"), rupee(ef.target), ef.target_basis.from === "goal"
       ? T(`Your goal · guide: ${ef.target_basis.months} months × ${rupee(ef.target_basis.monthly_outflow)} = ${rupee(ef.guide)}`, `आपका लक्ष्य · सुझाव: ${ef.target_basis.months} महीने × ${rupee(ef.target_basis.monthly_outflow)} = ${rupee(ef.guide)}`)
       : T(`Guide: ${ef.target_basis.months} months × ${rupee(ef.target_basis.monthly_outflow)} costs`, `सुझाव: ${ef.target_basis.months} महीने × ${rupee(ef.target_basis.monthly_outflow)} खर्च`)],
     [T("Still needed", "अभी चाहिए"), rupee(ef.remaining), ef.target_date ? T(`by ${fd(ef.target_date)}`, `${fd(ef.target_date)} तक`) : ""],
-    [T("Covers", "कितने महीने चलेगा"), T(`${ef.cover_months ?? "—"} months`, `${ef.cover_months ?? "—"} महीने`),
+    [T("Covers", "कितने महीने चलेगा"), ef.cover_months == null ? "—" : T(`${ef.cover_months} months`, `${ef.cover_months} महीने`),
       ef.status ? `${EFST[ef.status]}${ef.reached ? T(` · reached ${fd(ef.reached)}`, ` · ${fd(ef.reached)} तक`) : ""}` : ""]].map(kpi).join("");   // the same status as the goals table
-  $("#x-efNote").textContent = ef.current_source === "statement_balance"
-    ? T("You haven't told FinSight what you keep for emergencies, so this uses the statement's closing balance. Enter Emergency savings in Numbers I'm using, or tell the assistant.", "आपने इमरजेंसी के लिए रखी बचत नहीं बताई, इसलिए स्टेटमेंट का अंतिम बैलेंस लिया गया है। ‘इमरजेंसी बचत’ भरें या असिस्टेंट को बताएँ।") : "";
+  $("#x-efNote").textContent = ef.current_source === "not_confirmed"
+    ? T("Your emergency savings are not confirmed. FinSight doesn't treat your bank balance as emergency savings, so the emergency fund and its goal are counted from ₹0. Enter Emergency savings in Numbers I'm using, or tell the assistant.", "आपकी इमरजेंसी बचत की पुष्टि नहीं हुई है। FinSight आपके बैंक बैलेंस को इमरजेंसी बचत नहीं मानता, इसलिए इमरजेंसी फंड और उसका लक्ष्य ₹0 से गिने गए हैं। ‘इमरजेंसी बचत’ भरें या असिस्टेंट को बताएँ।") : "";
   $("#x-answer").innerHTML = FS.md(out.answer || ""); $("#x-answer").lang = FS.lang();
   $("#x-trace").innerHTML = FS.guardTrace(out);
   const rows = [["Rent", bd.fixed.find(f => f.item === "rent")?.amount], ["Loan EMIs", bd.fixed.find(f => f.item === "emis")?.amount],
@@ -681,9 +684,13 @@ function render(out) {
   drawPie(rows.map(r => [r[0], r[1] || 0]).concat([["Left over", bd.surplus]]));
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
   $("#x-goals").innerHTML = `<thead><tr><th>Goal</th><th>Target</th><th>By</th><th>Reached</th><th>Status</th></tr></thead><tbody>` +
-    e.baseline.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(fd(g.target_date))}</td><td>${esc(g.reached ? fd(g.reached) : "—")}</td><td><span class="badge ${g.status}">${status(g)}</span></td></tr>`).join("") + "</tbody>";
+    e.baseline.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(fd(g.target_date))}</td><td>${esc(g.reached ? fd(g.reached) : "—")}</td><td><span class="badge ${g.status}">${status(g)}</span>${g.saved_on_record === false ? `<br><small class="muted">${T("Saved so far not confirmed: counted from ₹0", "अब तक की बचत की पुष्टि नहीं: ₹0 से गिना")}</small>` : ""}</td></tr>`).join("") + "</tbody>";
   const a = e.assumptions;
-  $("#x-assume").textContent = `Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${fd(a.plan_starts)}. ` + (e.notes || []).join(" ");
+  const NOTE_HI = {"Emergency savings are not confirmed, so the emergency fund is counted from ₹0 until you say how much you have set aside.":
+    "इमरजेंसी बचत की पुष्टि नहीं हुई है, इसलिए जब तक आप नहीं बताते कि कितना अलग रखा है, इमरजेंसी फंड ₹0 से गिना गया है।"};
+  $("#x-assume").textContent = T(`Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${fd(a.plan_starts)}. `,
+    `मान्यताएँ: बचत ${a.goal_return_pct}% सालाना बढ़ती है, महँगाई नहीं गिनी गई, इमरजेंसी फंड = ${a.emergency_fund_months} महीने का खर्च, योजना ${fd(a.plan_starts)} से शुरू। `)
+    + (e.notes || []).map(n => FS.lang() === "hi" && (NOTE_HI[n] || window.FS_HI?.strings[n]) || n).join(" ");
 }
 
 // Pie of the month: each part's share of everything shown. Colour follows the part, never its size.

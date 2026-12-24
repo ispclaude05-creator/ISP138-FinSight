@@ -122,11 +122,19 @@ const tests = {
     await pg.click("#confirm"); await pg.waitForURL("**/future#whatif"); await settled(pg);
     const chat = await chatText(pg);
     assert.match(chat, /Your statement covers 1 Aug 2026 to 31 Oct 2026\./); assert.doesNotMatch(chat, /29 Oct/);
-    assert.equal(await status(pg, "emergency_fund.amount"), "Not found yet");   // never filled in from the bank balance
+    assert.equal(await status(pg, "emergency_fund.amount"), "Not confirmed");   // never filled in from the bank balance
     assert.equal(await pg.inputValue('#f [name="emergency_fund.amount"]'), "");
+    // before the user says: the card, the goals table and the assumptions all show the input is missing
+    await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+    const before = await pg.innerText("#x-ef");
+    assert.match(before, /Saved now\s*Not confirmed\s*Counted as ₹0 until you say how much is set aside/);
+    assert.match(before, /Still needed\s*₹45,000/); assert.doesNotMatch(before + await pg.innerText("#x-answer"), /1,12,499/);
+    assert.match(await pg.textContent("#x-efNote"), /^Your emergency savings are not confirmed\. FinSight doesn't treat your bank balance as emergency savings/);
+    assert.match(await pg.innerText("#x-goals"), /Saved so far not confirmed: counted from ₹0/);
+    assert.match(await pg.innerText("#x-assume"), /Emergency savings are not confirmed, so the emergency fund is counted from ₹0/);
     await pg.locator(".chip.use").click();
     assert.match(await say(pg, "What are my recurring payments?"), /Are you currently investing through a SIP\?/);   // the salary is settled: not asked again
-    assert.match(await say(pg, "no"), /How much do you have set aside for emergencies, across all your accounts\? Until you tell me, I count this statement's closing balance of ₹1,12,499/);
+    assert.match(await say(pg, "no"), /How much do you have set aside for emergencies, across all your accounts\? I don't count your bank balance as emergency savings/);
     assert.match(await say(pg, "50000"), /Got it: emergency savings is ₹50,000/);
     assert.equal(await pg.inputValue('#f [name="emergency_fund.amount"]'), "50000");
     assert.match(await status(pg, "emergency_fund.amount"), /^You told me, /);
@@ -134,6 +142,7 @@ const tests = {
     const ef = await pg.innerText("#x-ef");
     assert.match(ef, /₹50,000[\s\S]*Savings you told us about/); assert.match(ef, /₹45,000[\s\S]*Your goal · guide: 6 months × ₹45,114 = ₹2,70,684/);
     assert.equal(await pg.textContent("#x-efNote"), "");
+    assert.doesNotMatch(await pg.innerText("#x-goals"), /not confirmed/);
     await pg.waitForTimeout(700); await pg.reload(); await settled(pg);   // kept, and not asked again
     assert.equal(await pg.inputValue('#f [name="emergency_fund.amount"]'), "50000");
     assert.doesNotMatch(await chatText(pg), /set aside for emergencies/);
@@ -151,6 +160,18 @@ const tests = {
     assert.match(food, /अक्टूबर 2026 में आपने खाना डिलीवरी, किराना, बाहर खाना पर ₹[\d,]+ खर्च किए/); assert.doesNotMatch(food, /\bYou spent\b/);
     const hinglish = await say(pg, "kya mujhe small cap fund mein invest karna chahiye?");
     assert.match(hinglish, /SEBI-पंजीकृत निवेश सलाहकार/);
+    // suggestion chips: shown in Hindi, and a click asks the question the rules read (same answer as typing it)
+    const chips = await pg.$$eval(".msg.bot .chip.sug", cs => cs.map(c => c.textContent));
+    assert.ok(chips.length >= 3, chips.join(" | "));
+    for (const c of chips) assert.ok(/[\u0900-\u097F]/.test(c) && !/\b(How|What|Am I|Can I)\b/.test(c), c);
+    const chip = pg.locator(".msg.bot .chip.sug", {hasText: "क्या मैं बहुत ज़्यादा खर्च कर रहा हूँ?"}).first();
+    const n = await pg.$$eval(".msg.bot", ms => ms.length); await chip.click();
+    await pg.waitForFunction(n => document.querySelectorAll(".msg.bot").length > n, n); await settled(pg);
+    assert.equal(await pg.$$eval(".msg.me", ms => ms[ms.length - 1].innerText), "क्या मैं बहुत ज़्यादा खर्च कर रहा हूँ?");
+    assert.match(await lastBot(pg), /^आपका महीना: ₹68,500 आते हैं।/);   // the English question was sent: the overview, in Hindi
+    // the example chips and the chat's own labels are in Hindi too
+    assert.deepEqual(await pg.$$eval("#examples .chip", cs => cs.map(c => c.textContent)), ["मेरा खर्च", "क्या मैं सही राह पर हूँ?", "कोई लक्ष्य", "कोई फ़ैसला"]);
+    assert.equal(await pg.textContent("#whatif h2"), "अपने पैसों के बारे में FinSight से पूछें");
     // the same question in English gives the same rupee figure
     await pg.locator('[data-lang="en"]').first().click();
     const en = await say(pg, "How much did I spend on food in October?");

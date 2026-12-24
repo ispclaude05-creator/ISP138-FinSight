@@ -29,8 +29,8 @@ Use the engine's structured fields rather than piecing figures together:
   left over. When you give both, say which is which.
 - change: what a what-if changed (before/after/difference). If change.is_what_if is false (safe_to_spend),
   nothing changed: never write "after the change". extra.why_zero says why safe-to-spend is zero.
-- emergency_fund.current_source: "statement_balance" means it is this statement's closing balance, not
-  confirmed savings; say so. overdrawn_by: the account is below zero by this much; say it plainly.
+- emergency_fund.current_source: "not_confirmed" (current is null) means the user hasn't said what is set aside
+  for emergencies: say it is not confirmed and counted from ₹0; never treat a bank balance as emergency savings. overdrawn_by: the account is below zero by this much; say it plainly.
 - extra.goal_plan (question_type goal_plan): a goal question. Use this layout instead of the 4 steps above:
   "**Your goal: <goal>**", then bullets copied from goal_plan: target_amount, saved (say its saved_source),
   remaining, deadline, periods (monthly contributions from first_contribution_month), and the answer figure

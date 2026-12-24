@@ -324,7 +324,9 @@ def test_no_goals_yet_the_chat_still_works_and_asks():
     c = Chat(p, lines, meta={f: {"status": "confirmed"} for f in ("income.salary_monthly", "sip.status", "balances.closing")})
     assert "What are you saving for?" in c.say("")["reply"]
     assert c.say("Am I spending too much?")["kind"] == "overview"
-    assert W.handle(json.dumps({"action": "run", "profile": p, "question": "x", "question_type": "safe_to_spend"}).encode())[0] == 400
+    # no goals is a valid state (e.g. the last goal was deleted): the month is still worked out, with nothing set aside for goals
+    status, out = W.handle(json.dumps({"action": "run", "profile": p, "question": "x", "question_type": "safe_to_spend"}).encode())
+    assert status == 200 and out["engine"]["extra"]["required_monthly_saving"] == 0 and out["engine"]["baseline"]["goals"] == []
 
 
 def test_a_pending_question_does_not_swallow_a_different_fact():

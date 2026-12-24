@@ -35,7 +35,7 @@ async function signInWithGoogle(next = "/dashboard") {
 async function signOut() {
   const c = await sb();
   if (c) await c.auth.signOut();
-  LS.del("fs_demo_session"); sessionStorage.removeItem("fs_upload_profile"); sessionStorage.removeItem("fs_upload_lines");
+  LS.del("fs_demo_session"); sessionStorage.removeItem("fs_upload_profile"); sessionStorage.removeItem("fs_upload_lines"); sessionStorage.removeItem("fs_pending_statement");
 }
 
 const demoKey = u => "fs_demo_data:" + u.email;
@@ -87,9 +87,11 @@ async function snapshot() {
   if (up?.owner && up.owner !== who) {   // uploaded under another account in this tab: never show it to this one
     sessionStorage.removeItem("fs_upload_profile"); sessionStorage.removeItem("fs_upload_lines"); up = null;
   }
-  if (up) return {profile: up, source: "upload", at: up.confirmed_at};
   const d = await load().catch(() => null);
-  return d?.snapshot ? {profile: d.snapshot, source: "saved", at: d.snapshot_at} : null;
+  // goals live in one place, the account's list; a snapshot's copy of them can be stale (e.g. a goal deleted since)
+  const live = p => Array.isArray(d?.goals) ? {...p, goals: d.goals} : p;
+  if (up) return {profile: live(up), source: "upload", at: up.confirmed_at};
+  return d?.snapshot ? {profile: live(d.snapshot), source: "saved", at: d.snapshot_at} : null;
 }
 
 // Every Compliance Guard verdict this browser has seen, for the Get Expert Financial Inputs page. Local only.
@@ -255,9 +257,9 @@ function goalIdeas(pickerBox, box, list, say = () => {}) {
   }, say);
   return ed;
 }
-function goalProblem(goals) {
+function goalProblem(goals, min = 1) {   // min 0: an empty list is allowed (My goals, after deleting the last one)
   const now = new Date().toISOString().slice(0, 7);
-  if (!goals.length) return "Add at least one goal.";
+  if (goals.length < min) return "Add at least one goal.";
   if (goals.length > 8) return "You can have up to 8 goals.";
   for (const x of goals) {
     if (!x.name) return "Every goal needs a name.";

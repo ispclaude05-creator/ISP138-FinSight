@@ -28,6 +28,13 @@ const chatText = pg => pg.$$eval(".msg.bot", ms => ms.map(m => m.innerText).join
 const lastBot = pg => pg.$$eval(".msg.bot", ms => ms[ms.length - 1].innerText);
 async function say(pg, q) { const n = await pg.$$eval(".msg.bot", ms => ms.length); await pg.fill("#q", q); await pg.click("#send");
   await pg.waitForFunction(n => document.querySelectorAll(".msg.bot").length > n, n); await settled(pg); return lastBot(pg); }
+// "Explain my month": clear the shown answer first, then wait for the new one. The result box can already be visible
+// from an earlier run, so waiting for it alone could read the old card (seen on production, 2026-12-24).
+async function explainMonth(pg) {
+  await pg.$eval("#x-answer", e => { e.textContent = ""; });
+  await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+  await pg.waitForFunction(() => document.querySelector("#x-answer").textContent.trim() !== "", null, {timeout: 30000});
+}
 const shot = (pg, name) => SHOTS && pg.screenshot({path: path.join(SHOTS, name + ".png"), fullPage: false});
 
 const tests = {
@@ -61,7 +68,7 @@ const tests = {
     const rent = await pg.inputValue('#f [name="fixed.rent_monthly"]');
     await pg.locator(".chip.keep").click();
     assert.equal(await pg.inputValue('#f [name="income.salary_monthly"]'), "45000");
-    await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+    await explainMonth(pg);
     assert.match(await pg.innerText("#x-facts"), /Money in ₹45,000\./);   // the explained month uses the figure the user chose
     assert.match(await status(pg, "income.salary_monthly"), /^From your profile/);
     assert.equal(await pg.inputValue('#f [name="fixed.rent_monthly"]'), rent);
@@ -81,7 +88,7 @@ const tests = {
     const pg = await ctx.newPage(); await upload(pg, "a4@test.local");
     await pg.click("#confirm"); await pg.waitForURL("**/future#whatif"); await settled(pg);
     await pg.locator(".chip.use").click();
-    await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+    await explainMonth(pg);
     const q = await pg.innerText("#x-quality");   // in: 3 x 68,500 + the 4,499 reversal = 2,09,999; out: 2,09,999 - (1,12,499.33 - 52,340)
     assert.match(q, /reconciled/i); assert.doesNotMatch(q, /not found|incomplete/i);
     assert.match(q, /Opening ₹52,340 \+ money in ₹2,09,999 − money out ₹1,49,839\.67 = closing ₹1,12,499\.33/);
@@ -104,7 +111,7 @@ const tests = {
     assert.match(await pg.textContent("#askTitle"), /तस्वीर से पहले \d+ (बात|बातें) जाँचें/);
     await pg.click("#confirm"); await pg.waitForURL("**/future#whatif"); await settled(pg);
     await pg.locator(".chip.use").click();
-    await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+    await explainMonth(pg);
     await pg.waitForTimeout(500);
     const month = await pg.innerText("#x-res");
     assert.match(month, /मिलान हो गया/); assert.match(month, /तय खर्चों के बाद ₹36,000 बचते हैं/);
@@ -125,7 +132,7 @@ const tests = {
     assert.equal(await status(pg, "emergency_fund.amount"), "Not confirmed");   // never filled in from the bank balance
     assert.equal(await pg.inputValue('#f [name="emergency_fund.amount"]'), "");
     // before the user says: the card, the goals table and the assumptions all show the input is missing
-    await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+    await explainMonth(pg);
     const before = await pg.innerText("#x-ef");
     assert.match(before, /Saved now\s*Not confirmed\s*Counted as ₹0 until you say how much is set aside/);
     assert.match(before, /Still needed\s*₹45,000/); assert.doesNotMatch(before + await pg.innerText("#x-answer"), /1,12,499/);
@@ -138,7 +145,7 @@ const tests = {
     assert.match(await say(pg, "50000"), /Got it: emergency savings is ₹50,000/);
     assert.equal(await pg.inputValue('#f [name="emergency_fund.amount"]'), "50000");
     assert.match(await status(pg, "emergency_fund.amount"), /^You told me, /);
-    await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+    await explainMonth(pg);
     const ef = await pg.innerText("#x-ef");
     assert.match(ef, /₹50,000[\s\S]*Savings you told us about/); assert.match(ef, /₹45,000[\s\S]*Your goal · guide: 6 months × ₹45,114 = ₹2,70,684/);
     assert.equal(await pg.textContent("#x-efNote"), "");
@@ -197,6 +204,20 @@ const tests = {
     assert.match(en, /The change lasts 6 months; after that the month is as it is today\./);
     const nums = t => (t.match(/−?₹[\d,]+/g) || []);
     assert.deepEqual(nums(en), nums(hi));
+    assert.deepEqual(pg.errors, []);
+  },
+  async "trace and translation: an approved AI answer says so; a failed translation is never shown as one"(ctx) {
+    const pg = await ctx.newPage(); await upload(pg, "a10@test.local", "en");
+    await pg.click("#confirm"); await pg.waitForURL("**/future#whatif"); await settled(pg);
+    // the words the page prints for an Explainer draft the Guard approved (the shape /api/ask returns)
+    const trace = await pg.evaluate(() => { const d = document.createElement("div"); document.body.append(d);
+      d.innerHTML = FS.guardTrace({source: "ai", fallback: null, status: {explainer: "drafted", guard: "passed"}, guard: {verdict: "approve", drafts: 1}});
+      const t = d.textContent.replace(/\s+/g, " ").trim(); d.remove(); return t; });   // the words, not their capitals styling
+    assert.equal(trace, "Engine calculated → Explainer wrote 1 draft → Compliance Guard Approved AI explanation");
+    // Hindi the rules can't read, on a server with no SARVAM_API_KEY: said plainly, never passed off as a translation
+    const r = await say(pg, "गए महीने भोजन में कितने रुपये गए?");
+    assert.match(r, /Automatic translation isn't available right now, so your words were read as typed\./);
+    assert.doesNotMatch(r, /Translated with Sarvam/);
     assert.deepEqual(pg.errors, []);
   },
   async "mobile: Log in shows, the table scrolls inside its box, nothing overflows the page"() {

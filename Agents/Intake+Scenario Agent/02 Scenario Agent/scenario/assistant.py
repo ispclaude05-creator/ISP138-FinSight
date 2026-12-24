@@ -26,7 +26,7 @@ from guard import config as GC
 from intake import facts as F
 from intake import ledger as L
 
-from . import agent, reader
+from . import agent, reader, sarvam
 from .engine import _mi, _ym, monthly_budget, run_scenario
 from .web import resolve_goal
 
@@ -156,7 +156,7 @@ def change_from(text, p):
     t = text.lower().replace("₹", " ₹")
     up = r"(increases?|rises?|goes up|go up|raised?|hike[sd]?|up|more)"
     down = r"(decreases?|drops?|falls?|goes down|go down|cut|reduced?|less|lower)"
-    amt = F.amount(t)
+    amt = F.amount(re.sub(r"\bfor\s+\w+\s+months?\b", " ", t))   # "for 6 months ... by 5000": the amount is 5000, not 6
     pct = re.search(r"(\d+(?:\.\d+)?)\s*(%|percent)", t)
     for_m = re.search(r"\bfor\s+(\w+)\s+months?\b", t)
     for_months = int(_n(for_m.group(1))) if for_m and _n(for_m.group(1)) else None
@@ -667,19 +667,75 @@ def handle_pending(pending, message, profile, meta, today):
 # Common Hindi and Hinglish phrasings, turned into the English words the rules read. Used whatever the page language,
 # and when no translation service is set up (web.chat uses Sarvam for Hindi only if SARVAM_API_KEY is set).
 # shortcut: a word list covers the usual phrasings only; widen it from real questions the rules miss.
-HINGLISH = [
+# Whole phrases first, so the word list below never splits them. Each phrase becomes the English the rules already read;
+# numbers are captured and put back unchanged. (\b is avoided around Hindi: Python doesn't treat vowel signs as letters.)
+_N = r"((?:₹\s?)?\d[\d,.]*(?:\s?(?:k|lakh|लाख|हज़ार|हजार|hazaa?r|thousand)\b)?)"
+HINGLISH_PHRASES = [
+    # questions about the month
+    (r"(?:कितना|kitna|kitne)\s+(?:पैसे\s+|paise\s+)?(?:बचा|bacha)\s+(?:सकता|सकती|sakta|sakti)", "how much can i save"),
+    (r"(?:कितना|kitna)\s+(?:safely\s+|सुरक्षित\s+|aaram se\s+)?(?:खर्च|ख़र्च|kharch[ae]?)\s+(?:कर|kar)\s+(?:सकता|सकती|sakta|sakti)",
+     "how much can i safely spend"),
+    (r"(?:बहुत\s+|bahut\s+)?(?:ज़्यादा|ज्यादा|zyada|jyada)\s+(?:खर्च|ख़र्च|kharch[ae]?)\s+(?:कर|kar)\s+(?:रहा|रही|raha|rahi)", "am i spending too much"),
+    (r"(?:खर्च|ख़र्च|खर्चा|kharch[ae]?)\s+(?:बहुत\s+|bahut\s+)?(?:ज़्यादा|ज्यादा|zyada|jyada)", "am i spending too much"),
+    (r"(?:कितना|kitna)\s+(?:खर्च|ख़र्च|kharch[ae]?)\s+(?:करना|karna)\s+(?:सुरक्षित|safe)", "how much can i safely spend"),
+    (r"(?:कितनी|कितना|kitni|kitna)\s+(?:बचत|bachat)\s+(?:हो|ho)\s+(?:सकती|सकता|sakti|sakta)", "how much can i save"),
+    (r"(?:इमरजेंसी|emergency)\s+(?:fund|फंड)\s+(?:काफ़ी|काफी|kaafi|kafi)", "am i prepared for an emergency"),
+    (r"(?:कौन\s?-?\s?से|kaun\s?se|konse|kaunse)\s+(?:भुगतान|payments?)\s+(?:होते|hote|दोहराते)|(?:हर महीने|har mahine)\s+(?:कौन\s?-?\s?से|kaun se|konse)\s+(?:भुगतान|payments?)",
+     "what are my recurring payments"),
+    (r"(?:सबसे|sabse)\s+(?:बड़े|बड़ा|बड़ी|bade|bada|badi)", "biggest"),
+    # facts the user states
+    (r"(?:मुझे|mujhe)\s+(?:हर महीने\s+|har mahine\s+|every month\s+)?" + _N + r"\s+(?:मिलते|मिलती|मिलता|milte|milti|milta)", r"my salary is \1"),
+    (r"(?:कोई|koi)\s+sip\s+(?:नहीं|nahi[n]?)(?:\s+(?:करता|करती|चल रही|karta|karti|chal rahi))?", "i don't have a sip"),
+    (r"(?:इमरजेंसी|emergency|आपात)\s+(?:के लिए|ke liye|ke liy)", "for emergencies"),
+    (r"(?:मम्मी-पापा|मम्मी पापा|माँ-बाप|मां-बाप|माता-पिता|mummy[- ]papa|maa[- ]baap|parents?\s+ko\b)(?:\s+(?:को|ko))?", "home"),
+    (r"(?:घर|ghar)(?:\s+(?:पर|को|pe|par|ko))?", "home"),
+    (r"(?:भेजता|भेजती|भेजते|भेजूँ|भेजूं|भेजू|भेजना|bhejta|bhejti|bhejte|bhejun|bhejoon|bhejna)", "send"),
+    (r"(?:रखे|रखा|बचाए|बचाये|जमा किए|rakhe|rakha|bachaye|bachae|jama kiye)(?:\s+(?:हुए|hue))?", "saved"),
+    (r"(\d+)\s+(?:महीने|महीनों|mahine|mahino)\s+(?:में|mein|me)\b", r"in \1 months"),   # a deadline, not a duration
+    (r"(\d+)\s+(?:महीने|महीनों|mahine|mahino)(?:\s+(?:के लिए|ke liye|tak|तक))?|(\d+)\s+months?\s+(?:के लिए|ke liye)", r"for \1\2 months"),
+    # Hindi puts the amount before the verb: "5000 बढ़ जाए" is "increases by 5000"
+    (_N + r"\s+(?:बढ़|बढ|badh)\S*(?:\s+(?:जाए|जाये|जाती|जाता|jaye|jaaye|jae|jata|jati))?", r" increases by \1"),
+    (_N + r"\s+(?:घट|कम हो|ghat|kam ho)\S*(?:\s+(?:जाए|जाये|jaye|jaaye|jae))?", r" decreases by \1"),
+    (r"^(?:मैं|main)\s|\sमैं\s", " i "),
+    (r"अपने\s|अपनी\s|\bapne\s|\bapni\s", ""), (r"परिवार|\bparivaa?r\b", "family"),
+    (_N + r"\s+(?:और|\baur\b)", r"\1 more"),
+    (r"(?:रोक|बंद कर|rok|band kar)\s+(?:दूँ|दूं|दू|doon|dun|du|deta|dena)", "stop"),
+    (r"(?:अगर|agar)", "what if"),
+    # goals
+    (r"(?:लक्ष्यों|लक्ष्य|goals?)\s+(?:के लिए|ke liye)", "for my goals"),
+    (r"(?:कितना|kitna)\s+(?:बचाना|bachana)\s+(?:चाहिए|chahiye)", "how much should i save"),
+    (r"(?:खरीदना|खरीदनी|लेना|लेनी|kharidna|kharidni|lena|leni)\s+(?:चाहता|चाहती|चाहते|chahta|chahti|chahte)", "i want to buy"),
+    (r"(?:दो|do)\s+(?:साल|saal)", "two years"), (r"(\d+)\s+(?:साल|saal)", r"\1 years"), (r"साल|saal", "years"),
+    # products, tax and insurance: read as the English the Compliance Guard and the rules check
+    (r"(?:लेना|लेनी|लूँ|लूं|खरीदूँ|खरीदूं|खरीदना|खरीदनी|kharidun|kharidu|kharidna|kharidni|lena|leni|loon|lun)\s+(?:चाहिए|chahiye)", "should i buy"),
+    (r"(?:निवेश|invest)\s+(?:करना|करूँ|करूं|karna|karu|karun)\s+(?:चाहिए|chahiye)", "should i invest"),
+    (r"कौन सा|कौन सी|कौनसा|kaun ?sa|kaun ?si|konsa|konsi|kaunsa", "which"),
+    (r"म्यूचुअल फंड|म्यूचुअल फ़ंड", "mutual fund"), (r"शेयर", "share"), (r"स्टॉक", "stock"), (r"फंड|फ़ंड", "fund"),
+    (r"टर्म इंश्योरेंस|टर्म बीमा", "term insurance"), (r"इंश्योरेंस|बीमा|\bbima\b", "insurance"), (r"पॉलिसी", "policy"),
+    (r"टैक्स", "tax"), (r"(?:कैसे|kaise)\s+(?:बचाऊँ|बचाऊं|bachaun|bachau)", "how do i save"), (r"निवेश|invest karna", "invest"),
+    (r"होम लोन", "home loan"), (r"लोन", "loan"), (r"कार", "car"),
+    (r"(?:लूँ|लूं|\bloon\b|\blun\b)", "take"), (r"(?:हर महीने|har mahine)", "every month"),
+    (r"(?:ज़्यादा|ज्यादा|zyada|jyada)", "more"),
+]
+HINGLISH = HINGLISH_PHRASES + [
     (r"पिछले महीने|pichh?le mahine|last mahine", "last month"), (r"इस महीने|is mahine", "this month"),
     (r"कितना (खर्च|ख़र्च)(ा)? (किया|हुआ)|kitna kharch(a)? (kiya|hua)|kitne paise (kharch|lage)", "how much did i spend"),
     (r"(खर्च|ख़र्च)(ा)? (किया|हुआ)|kharch(a)? (kiya|hua)", "spent"), (r"खर्चे?|ख़र्च|kharch[ae]?", "spending"),
-    (r"खाने|खाना|khane|khana", "food"), (r"किराया|kiraya", "rent"), (r"सैलरी|वेतन|तनख़्वाह|tankhwah|salary", "salary"),
+    (r"खाने|खाना|khane|khana", "food"), (r"किराने|किराना|राशन|\bkirane\b|\bkirana\b|\bration\b", "groceries"), (r"किराया|kiraya", "rent"), (r"सैलरी|वेतन|तनख़्वाह|तनख्वाह|पगार|tankhwah|pagaar|salary", "salary"),
     (r"इमरजेंसी|आपात", "emergency"), (r"तैयार|taiyaa?r", "prepared"), (r"बढ़(े|ती|ता|ा)?|badh(e|ti|ta|a)?\b", "increases"),
     (r"हज़ार|हजार|hazaa?r", "thousand"), (r"लाख", "lakh"), (r"मेरा|मेरी|मेरे|\bmer[aie]\b", "my"),
-    (r"\b(pe|par)\b|\sपर\b", " on"), (r"हाँ|हां|\bhaan?\b|\bji\b", "yes"), (r"नहीं|\bnahi[n]?\b", "no"),
-    (r"क्या|\bkya\b", ""), (r"\b(hai|hain|hoon|hu)\b|है|हैं|हूँ|हूं", ""),
+    (r"\b(pe|par)\b|\sपर(?=[\s?।,]|$)", " on"), (r"\sमें(?=[\s?।,]|$)|\bmein\b", " in"), (r"हाँ|हां|\bhaan?\b|\bji\b", "yes"), (r"नहीं|\bnahi[n]?\b", "no"),
+    (r"क्या|\bkya\b", ""), (r"\b(hai|hain|hoon|hu)\b|हैं|है|हूँ|हूं", ""),
 ]
 
 
 HINGLISH += [(h, e) for h, e in zip(agent._MONTH_HI, agent._MONTH_EN)]   # "अक्टूबर" -> "October"
+HINGLISH += [   # Hindi word order, once the words above are English: "घर 8000 भेजता" -> "send 8000 home"
+    (r"home\s+(every month\s+)?" + _N + r"\s+send", r"send \2 home \1"), (_N + r"\s+home\s+send", r"send \1 home"),
+    (r"\bwhat if main\s", "what if i "),
+    (r"(\S+(?:\s+\S+){0,2})\s+in\s+should i invest", r"should i invest in \1"),   # "ELSS में निवेश करना चाहिए"
+    (r"(?:my\s+)?sip\s+(for \d+ months\s+)?stop", r"stop my sip \1"),
+]
 
 
 def plain(text):
@@ -811,13 +867,21 @@ def rephrase_with_ai(message, context):
         return None
 
 
-def respond(profile, lines, meta, context, message, today=None, explain=None):
-    """One chat turn. Returns {reply, kind, updates, goal_update, engine, data, context, suggestions, check}."""
+def respond(profile, lines, meta, context, message, today=None, explain=None, translate=None):
+    """One chat turn. Returns {reply, kind, updates, goal_update, engine, data, context, suggestions, check, translation}.
+    Readers in order: the rules on the user's own words; then, only if they can't read them, Sarvam's translation
+    (translate: text -> (english or None, status)); then Claude's rephrasing. The product-advice check runs on every text
+    tried, and the Explainer and Guard always get the user's original question."""
     today = today or date.today()
     context = dict(context or {})
     _LANG.set("hi" if profile.get("language") == "hi" else "en")
     out = route(message, profile, lines, meta, context, today)
-    reader_used = "rules"
+    reader_used, translation = "rules", None
+    if out is None and translate and sarvam.needed(message):
+        english, status = translate(message)
+        translation = {"status": status, **({"text": english} if english else {})}
+        if english and (out := route(english, profile, lines, meta, context, today)):
+            reader_used = "sarvam"
     if out is None and (again := rephrase_with_ai(message, context)):
         out, reader_used = route(again, profile, lines, meta, {**context, "pending": None}, today), "claude"
     out = out or clarify(message, profile, lines)
@@ -845,5 +909,5 @@ def respond(profile, lines, meta, context, message, today=None, explain=None):
         new_ctx["asked"].append(asked_key(pend))
     return {"reply": reply, "kind": out["kind"], "updates": out.get("updates") or [], "goal_update": out.get("goal_update"),
             "engine": out.get("engine"), "data": out.get("data"), "context": new_ctx, "reader": reader_used,
-            "suggestions": out.get("suggestions") or [], "check": check,
+            "suggestions": out.get("suggestions") or [], "check": check, "translation": translation,
             "suggestions_shown": [T(q, SUGGEST_HI.get(q, q)) for q in out.get("suggestions") or []]}

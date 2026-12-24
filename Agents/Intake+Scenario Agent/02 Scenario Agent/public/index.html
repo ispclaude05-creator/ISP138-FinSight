@@ -392,6 +392,11 @@ async function turn(message) {
 function show(out) {
   const res = {engine: out.engine, answer: out.reply, ...(out.check || {})};
   const b = out.engine?.question_type === "goal_plan" ? goalResult(res) : out.engine ? result(res) : bot(`<div class="${out.kind === "ledger" || out.kind === "overview" ? "answer" : "plain"}" lang="en">${FS.md(out.reply)}</div>${out.check ? FS.guardTrace(res) : ""}`);
+  const tr = out.translation;   // Sarvam was asked: say what happened, never imply a translation that didn't happen
+  if (tr) b.insertAdjacentHTML("beforeend", `<p class="hint tr-note">${tr.status === "ok" && out.reader === "sarvam"
+    ? esc(T(`Translated with Sarvam AI as: “${tr.text}”`, `Sarvam AI से अनुवाद: “${tr.text}”`))
+    : tr.status === "ok" ? "" : esc(T("Automatic translation isn't available right now, so your words were read as typed.",
+      "अभी अपने-आप अनुवाद उपलब्ध नहीं है, इसलिए आपके शब्द जैसे लिखे थे वैसे ही पढ़े गए।"))}</p>`);
   if (out.updates?.length) applyUpdates(out.updates, b);
   if (out.goal_update?.action === "add") addGoal(out.goal_update.goal, b);
   if (out.suggestions?.length) {

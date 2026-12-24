@@ -267,9 +267,8 @@ def chat(body, profile, explain):
     meta = {k: {"status": v.get("status")} for k, v in meta.items()
             if isinstance(v, dict) and v.get("status") in META_STATUS and isinstance(k, str) and len(k) < 40}
     message = _text(body["message"], "message", MAX_QUESTION) if body.get("message") else ""   # "": start of a chat
-    if profile["language"] == "hi" and message:
-        message = sarvam.to_english(message)
-    return respond(profile, lines, meta, clean_context(body.get("context")), message, explain=explain)
+    # the rules read the user's own words first; Sarvam is asked only if they can't (see assistant.respond)
+    return respond(profile, lines, meta, clean_context(body.get("context")), message, explain=explain, translate=sarvam.translate)
 
 
 def handle(raw: bytes, explain=None):

@@ -134,7 +134,7 @@ const tests = {
     const ask = goal => pg.evaluate(async b => (await (await fetch("/api/ask", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(b)})).json()).engine.extra.goal_plan,
       {action: "run", profile: prof, question: "q", question_type: "goal_plan", params: {goal, saved: 0}});
     const [a, c] = [await ask("Down payment for a house"), await ask("Photography studio")];
-    assert.equal(a.required_monthly, 14583); assert.equal(c.required_monthly, a.required_monthly);   // 3,50,000 / 24
+    assert.equal(a.required_monthly, 14584); assert.equal(c.required_monthly, a.required_monthly);   // 3,50,000 / 24 = 14,583.33, rounded up so the goal is met
   },
   async "works on the setup and what-if pages too"(ctx) {
     const s = await page(ctx, "e@test.local", "/setup");

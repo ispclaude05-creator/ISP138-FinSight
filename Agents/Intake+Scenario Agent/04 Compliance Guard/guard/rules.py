@@ -16,6 +16,7 @@ ADVICE = [  # a draft that tells the user what product to buy, sell or pick
 _PRODUCT = (r"mutual funds?|funds?\b|mfs?\b|small[- ]?caps?|mid[- ]?caps?|large[- ]?caps?|flexi[- ]?caps?|index funds?|"
             r"stocks?\b|shares?\b|equity|etfs?\b|crypto|bitcoin|gold\b|bonds?\b|ipos?\b|nps\b|ppf\b|"
             r"elss|ulips?\b|polic(?:y|ies)|insurance|sips?\b")
+_PICKABLE = _PRODUCT.replace("|sips?\\b", "") + r"|plans?\b"   # a product to choose; an SIP amount is FinSight's own question
 PRODUCT_QUESTION = [  # a question asking FinSight to pick a product: escalate to a SEBI-registered adviser
     re.compile(r"\b(which|what (?:kind of |type of )?(?=fund|stock|share|scheme|polic|insurance|etf)|suggest|recommend|best|top|good|safest)\b.{0,40}\b(funds?|stocks?|shares?|schemes?|polic(?:y|ies)|insurance|etfs?|crypto|bitcoin|ipos?|bank|credit card|loan offer)\b", _FLAGS),
     re.compile(r"\bshould i (buy|sell|redeem)\b", _FLAGS),
@@ -31,6 +32,11 @@ PRODUCT_QUESTION = [  # a question asking FinSight to pick a product: escalate t
     re.compile(r"\b(kaunsa|kaun sa|konsa|kon sa|kaunse|kaun se|konse|kon se)\b.{0,30}\b(%s|fund|plan)" % _PRODUCT, _FLAGS),
     re.compile(r"\b(%s|fund)\b.{0,40}\b(lagana|lagaun|lagau|lagaoon|lagaon|daalna|dalna|daalun|dalun|invest kar\w*|lena|loon|lun)\b.{0,15}\b(chahiye|chaiye|chahie|sahi|theek|thik)\b" % _PRODUCT, _FLAGS),
     re.compile(r"\b(savings|saving|paisa|paise|bachat)\b.{0,25}\b(kahan|kaha|kidhar|kahaan)\b.{0,20}\b(lagaun|lagau|lagana|lagaon|daalun|dalun|invest|rakhun|rakhu|rakhna)", _FLAGS),
+    # picking one: "Can you pick a small-cap mutual fund for me?", "Should I go for a small cap fund?" (not an SIP amount)
+    re.compile(r"\b(choose|choosing|pick|picking|select|selecting|selection|go for|opt for|shortlist)\b.{0,40}\b(%s)" % _PICKABLE, _FLAGS),
+    re.compile(r"\b(%s).{0,40}\b(which one|selection|to pick|to choose|kaunsa|kaun sa|konsa|kon sa|kaunse|konse)\b" % _PICKABLE, _FLAGS),
+    re.compile(r"\b(is|are|would)\b.{0,20}\b(%s).{0,30}\b(good idea|wise|smart|right choice|worth it)" % _PICKABLE, _FLAGS),
+    re.compile(r"\bwhat\b.{0,25}\b(funds?|stocks?|shares?|schemes?|polic(?:y|ies)|etfs?)\b.{0,30}\bshould i\b", _FLAGS),
     # Hindi: "क्या मुझे स्मॉल कैप में निवेश करना चाहिए?", "मेरी बचत कहाँ लगाऊँ?"
     re.compile(r"(स्मॉल ?कैप|मिड ?कैप|लार्ज ?कैप|म्यूचुअल फंड|फंड|एसआईपी|SIP|शेयर|स्टॉक|इक्विटी).{0,40}(निवेश|लगा|डाल).{0,20}चाहिए", re.S),
     re.compile(r"(बचत|पैसे|पैसा|सेविंग).{0,25}(कहाँ|कहां).{0,20}(लगा|निवेश|रख|डाल)", re.S),

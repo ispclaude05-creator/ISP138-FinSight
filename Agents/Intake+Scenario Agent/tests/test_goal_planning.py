@@ -6,6 +6,7 @@ family 5,000; spending 20,000; no SIP -> 20,000 left over each month. Bank balan
 """
 import copy
 import json
+import math
 
 import pytest
 
@@ -142,8 +143,9 @@ def test_ai_reader_output_goes_through_the_same_goal_matching(monkeypatch):
 # ---------- calculations (engine) ----------
 def test_zero_savings_and_the_requested_deadline():
     g = plan(goal=HOUSE["name"], deadline="2028-05", saved=0)
-    # December 2026 .. May 2028 = 18 contributions; 3,50,000 / 18 = 19,444.44
-    assert (g["periods"], g["required_monthly"], g["remaining"], g["status"]) == (18, 19_444, 350_000, "fits")
+    # December 2026 .. May 2028 = 18 contributions; 3,50,000 / 18 = 19,444.44, shown as 19,445 (rounded up:
+    # 18 x 19,444 = 3,49,992 would miss the goal)
+    assert (g["periods"], g["required_monthly"], g["remaining"], g["status"]) == (18, 19_445, 350_000, "fits")
 
 
 def test_partial_savings():
@@ -163,7 +165,7 @@ def test_one_period_left_is_infeasible_and_gives_the_earliest_date():
 
 def test_multiple_periods_at_the_saved_deadline():
     g = plan(goal=HOUSE["name"], saved=0)
-    assert (g["periods"], g["required_monthly"], g["hypothetical"]) == (24, 14_583, False)   # 3,50,000 / 24
+    assert (g["periods"], g["required_monthly"], g["hypothetical"]) == (24, 14_584, False)   # 3,50,000 / 24 = 14,583.33, rounded up
 
 
 def test_deadline_in_the_past():
@@ -176,21 +178,21 @@ def test_earlier_proposed_deadline_is_hypothetical_and_compared_with_the_saved_o
     before = copy.deepcopy(p)
     g = plan(p, goal=HOUSE["name"], deadline="2028-05", saved=0)
     assert g["hypothetical"] and g["proposed"] == ["deadline"] and g["saved_deadline"] == "2028-11"
-    assert g["required_monthly_at_saved_deadline"] == 14_583 and p == before   # the profile is not touched
+    assert g["required_monthly_at_saved_deadline"] == 14_584 and p == before   # the profile is not touched
 
 
 def test_infeasible_goal():
     g = plan(goal=HOUSE["name"], deadline="2027-05", saved=0)
     # 6 contributions: 58,333 a month against 20,000 -> short by 38,333; earliest with 20,000 a month: May 2028
-    assert (g["required_monthly"], g["status"], g["shortfall_monthly"], g["earliest_month"]) == (58_333, "does_not_fit", 38_333, "2028-05")
+    assert (g["required_monthly"], g["status"], g["shortfall_monthly"], g["earliest_month"]) == (58_334, "does_not_fit", 38_334, "2028-05")   # rounded up: saving the amount shown must reach the goal on time
 
 
 def test_missed_contributions():
     g = plan(goal=HOUSE["name"], mode="missed", saved=0, contribution=15_000, missed_months=2)
     # 24 months x 15,000 = 3,60,000; missing 2 -> 22 x 15,000 = 3,30,000, 20,000 short;
-    # catch-up 3,50,000 / 22 = 15,909; reached after 24 months (Nov 2028), with 2 missed: Jan 2029
+    # catch-up 3,50,000 / 22 = 15,909.09, rounded up to 15,910; reached after 24 months (Nov 2028), with 2 missed: Jan 2029
     assert (g["at_deadline_normal"], g["at_deadline_after_miss"], g["short_by_at_deadline"]) == (360_000, 330_000, 20_000)
-    assert (g["catch_up_monthly"], g["reach_month_now"], g["reach_month_after"]) == (15_909, "2028-11", "2029-01")
+    assert (g["catch_up_monthly"], g["reach_month_now"], g["reach_month_after"]) == (15_910, "2028-11", "2029-01")
 
 
 def test_increased_contributions():
@@ -211,9 +213,9 @@ def test_sip_linked_goal_contribution():
 
 def test_all_goals_feasibility():
     g = plan(profile(HOUSE, EF), mode="feasibility")
-    # emergency fund: 2,40,000 by Nov 2027 from a 0 balance = 12 x 20,000; house 3,50,000 / 24 = 14,583 (saved unknown -> 0)
-    assert [x["required_monthly"] for x in g["goals"]] == [20_000, 14_583]
-    assert (g["required_monthly_total"], g["available_monthly"], g["gap_monthly"], g["status"]) == (34_583, 20_000, 14_583, "does_not_fit")
+    # emergency fund: 2,40,000 by Nov 2027 from a 0 balance = 12 x 20,000; house 3,50,000 / 24 = 14,583.33 -> 14,584 rounded up (saved unknown -> 0)
+    assert [x["required_monthly"] for x in g["goals"]] == [20_000, 14_584]
+    assert (g["required_monthly_total"], g["available_monthly"], g["gap_monthly"], g["status"]) == (34_584, 20_000, 14_584, "does_not_fit")
     # 2026-12 audit follow-up: the emergency fund's savings are not on record either (no bank-balance default)
     assert g["other_goals_unknown_saved"] == [g["goals"][0]["goal"], HOUSE["name"]]
 
@@ -222,13 +224,13 @@ def test_returns_only_when_asked():
     assert plan(goal=HOUSE["name"], saved=0)["returns_pct"] == 0
     g = plan(goal=HOUSE["name"], saved=0, with_returns=True)
     r, n = 7 / 1200, 24
-    assert g["returns_pct"] == 7 and g["required_monthly"] == round(350_000 * r / ((1 + r) ** n - 1))
+    assert g["returns_pct"] == 7 and g["required_monthly"] == math.ceil(350_000 * r / ((1 + r) ** n - 1))
 
 
 def test_existing_safe_to_spend_saving_is_unchanged_by_the_refactor():
     # required_monthly_saving now shares monthly_needed; emergency fund at 7%: 2,40,000 over 12 months
     r = 7 / 1200
-    expected = round(240_000 * r / ((1 + r) ** 12 - 1) + 350_000 * r / ((1 + r) ** 24 - 1))
+    expected = math.ceil(240_000 * r / ((1 + r) ** 12 - 1)) + math.ceil(350_000 * r / ((1 + r) ** 24 - 1))   # each goal rounded up
     assert run_scenario(profile(HOUSE, EF), "safe_to_spend")["extra"]["required_monthly_saving"] == expected
 
 
@@ -259,7 +261,7 @@ def test_explains_the_hypothetical_change():
     a = run({"goal": HOUSE["name"], "deadline": "2028-05", "saved": 0}, q=ORIGINAL)["answer"]
     assert "May 2028 (proposed; your saved deadline is November 2028)" in a
     assert "hypothetical calculation: your saved goal has not changed" in a
-    assert "Required each month: ₹19,444" in a and "18 (from December 2026 to May 2028)" in a
+    assert "Required each month: ₹19,445" in a and "18 (from December 2026 to May 2028)" in a
 
 
 @pytest.mark.parametrize("lang", ["en", "hi"])
@@ -300,9 +302,9 @@ def test_custom_goal_is_calculated_exactly_like_a_predefined_one():
     own = {**pre, "name": "Photography studio", "category": "Custom", "kind": "custom"}
     p = profile(pre, own)
     a, b = plan(p, goal=pre["name"], saved=0), plan(p, goal=own["name"], saved=0)
-    assert a["required_monthly"] == b["required_monthly"] == 14_583   # 3,50,000 / 24
+    assert a["required_monthly"] == b["required_monthly"] == 14_584   # 3,50,000 / 24, rounded up
     feas = plan(p, mode="feasibility")
-    assert [x["required_monthly"] for x in feas["goals"]] == [14_583, 14_583]
+    assert [x["required_monthly"] for x in feas["goals"]] == [14_584, 14_584]
 
 
 def test_goal_names_from_the_picker_are_matched_in_questions():
@@ -310,3 +312,13 @@ def test_goal_names_from_the_picker_are_matched_in_questions():
                 {"name": "Buy a car", "target_amount": 600_000, "target_date": "2029-06"})
     assert understand(ORIGINAL, p)["params"]["goal"] == "Down payment for a house"
     assert understand("How much should I save every month for the car?", p)["params"]["goal"] == "Buy a car"
+
+
+def test_saving_the_required_amount_reaches_every_goal_on_time():
+    """The goal saving safe-to-spend sets aside is exactly what the goal projection uses: spend the safe amount and
+    every goal is reached by its date (rounding the requirement down used to leave a goal a few rupees, and a month, late)."""
+    for goals in ([EF], [HOUSE], [HOUSE, EF]):
+        r = run_scenario(profile(*goals), "safe_to_spend")
+        if r["extra"]["safe_to_spend_before_floor"] > 0:
+            assert r["scenario"]["monthly"]["surplus"] == r["extra"]["required_monthly_saving"]
+            assert all(g["status"] == "on_track" for g in r["scenario"]["goals"]), r["scenario"]["goals"]

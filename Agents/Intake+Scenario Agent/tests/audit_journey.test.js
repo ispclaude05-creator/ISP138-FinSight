@@ -42,7 +42,7 @@ const tests = {
     const pg = await ctx.newPage(); await upload(pg, "a1@test.local");
     // B on the upload page: one question for the three family payments
     const qs = await pg.$$eval("#questions .q p", ps => ps.map(p => p.textContent));
-    assert.ok(qs.some(q => /3 payments to “Shashi Shah Family”, ₹24,000 in all\. Is this money you send home\?/.test(q)), qs.join(" | "));
+    assert.ok(qs.some(q => /₹8,000 to Shashi Shah every month \(7 Aug, 7 Sep, 7 Oct\), ₹24,000 in all\. Is this money you send home\?/.test(q)), qs.join(" | "));
     assert.match(await pg.textContent("#askTitle"), /^\d+ things? to check before your snapshot$/);
     assert.equal(await pg.textContent("#s2"), "Your snapshot");
     await pg.click("#confirm"); await pg.waitForURL("**/future#whatif", {timeout: 30000}); await settled(pg);
@@ -93,15 +93,17 @@ const tests = {
     assert.match(q, /reconciled/i); assert.doesNotMatch(q, /not found|incomplete/i);
     assert.match(q, /Opening ₹52,340 \+ money in ₹2,09,999 − money out ₹1,49,839\.67 = closing ₹1,12,499\.33/);
     const facts = await pg.innerText("#x-facts");
-    // 68,500 - 18,000 - 6,500 - 8,000 = 36,000, every deduction named
-    assert.match(facts, /Money in ₹68,500\. Rent ₹18,000, Loan EMIs ₹6,500, Money sent home ₹8,000, so ₹36,000 is left after fixed costs\./);
+    // fixed costs 18,000 + 6,500 + 8,000 = 32,500, every deduction named; safe to spend starts from money in
+    assert.match(facts, /Money in ₹68,500\. Fixed costs ₹32,500 \(rent ₹18,000, loan EMIs ₹6,500, money sent home ₹8,000\)\./);
+    assert.match(facts, /Safe to spend ₹[\d,]+: money in ₹68,500 − fixed costs ₹32,500 − goal saving ₹[\d,]+/);
     const answer = await pg.innerText("#x-answer");
     assert.match(answer, /^Here is your month, from your numbers/);
     assert.doesNotMatch(answer, /Calculated by FinSight's engine/);
     // one goal status: the wording and the goals table say the same thing
     const rows = await pg.$$eval("#x-goals tbody tr", rs => rs.map(r => [r.querySelector("th").textContent, r.querySelector(".badge").textContent]));
     const late = rows.filter(([, s]) => s !== "On track").map(([g]) => g);
-    assert.match(answer, new RegExp("Goals not on track: " + (late.join(", ") || "none")));
+    assert.match(answer, late.length ? new RegExp(`Goals? behind schedule: ${late.join(", ")}`, "i") : /All goals are on track\./);
+    assert.doesNotMatch(answer + rows.join(" "), /\(6 months of expenses\)/);   // readable goal names
     assert.match(await pg.innerText("#x-trace"), /No AI draft/);   // honest trace: no key on this server
     assert.match(await pg.innerText("#x-goals"), /December 2027/);   // dates for people, not 2027-12
     await shot(pg, "explained-month");
@@ -114,7 +116,7 @@ const tests = {
     await explainMonth(pg);
     await pg.waitForTimeout(500);
     const month = await pg.innerText("#x-res");
-    assert.match(month, /मिलान हो गया/); assert.match(month, /तय खर्चों के बाद ₹36,000 बचते हैं/);
+    assert.match(month, /मिलान हो गया/); assert.match(month, /तय खर्च ₹32,500 \(/);
     assert.match(month, /आपके आँकड़ों से आपका महीना/);
     assert.doesNotMatch(month, /Statement may be incomplete|What is happening|Numbers are provisional|Left over|Saved now/);
     let navs = 0; pg.on("framenavigated", f => { if (f === pg.mainFrame()) navs++; });
@@ -193,7 +195,7 @@ const tests = {
     const hi = await say(pg, q);
     assert.match(hi, /क्या बदला: किराया: ₹18,000 → ₹23,000। अंतर: −₹5,000 हर महीने। आपका सहेजा स्नैपशॉट नहीं बदला।/);
     assert.match(hi, /इमरजेंसी फंड कितने महीने का\s*पुष्टि नहीं/); assert.doesNotMatch(hi, /null/);
-    assert.match(hi, /इस बदलाव के साथ \(6 महीनों के लिए\): ₹18,386 \(अंतर: −₹5,000\)/);
+    assert.match(hi, /इस बदलाव के साथ \(6 महीनों के लिए\) हर महीने बचेंगे: ₹18,386, यानी अभी से ₹5,000 कम/);
     assert.match(hi, /ध्यान दें: [\s\S]*यह बदलाव 6 महीने चलता है; उसके बाद महीना आज जैसा ही रहता है।/);
     assert.doesNotMatch(hi, /The change lasts|What changed|Difference|months|Notes:|tax changes/);
     assert.match(await say(pg, "My rent is 19000"), /✓ बदला गया: किराया \(इस्तेमाल हो रहे आँकड़ों में\)।\s*वापस लें/);
@@ -220,7 +222,7 @@ const tests = {
     assert.doesNotMatch(r, /Translated with Sarvam/);
     assert.deepEqual(pg.errors, []);
   },
-  async "mobile: Log in shows, the table scrolls inside its box, nothing overflows the page"() {
+  async "mobile: Log in shows, each row shows its category under the description, nothing overflows the page"() {
     const b = await chromium.launch(); const ctx = await b.newContext({...devices["iPhone 13"]});
     const pg = await ctx.newPage();
     await pg.addInitScript(`localStorage.setItem("fs_motion", "off")`);
@@ -231,7 +233,12 @@ const tests = {
     const m = await pg.evaluate(() => ({vw: innerWidth, doc: document.documentElement.scrollWidth,
       w: document.querySelector("#txwrap").clientWidth, sw: document.querySelector("#txwrap").scrollWidth, cue: getComputedStyle(document.querySelector("#swipe")).display}));
     assert.equal(m.doc, m.vw);                       // no page overflow
-    assert.ok(m.sw > m.w && m.cue === "block", JSON.stringify(m));   // the table scrolls in its box, with a visible cue
+    assert.ok(m.sw <= m.w + 1 && m.cue === "none", JSON.stringify(m));   // 390px: no sideways scrolling to find the category, so no swipe hint
+    await pg.waitForSelector("#snap .line.head", {state: "attached"});
+    const row = await pg.evaluate(() => { const r = document.querySelector("#txns tbody tr"), c = r.querySelector(".mcat"), d = r.querySelector(".desc");
+      return {cat: c.offsetParent !== null && c.textContent, under: c.getBoundingClientRect().top >= d.getBoundingClientRect().bottom,
+        col: getComputedStyle(document.querySelector("#txns th.catcol")).display, notes: getComputedStyle(document.querySelector("#snap .line.head small")).display}; });
+    assert.ok(row.cat && row.under && row.col === "none" && row.notes === "none", JSON.stringify(row));
     await pg.click("#confirm"); await pg.waitForURL("**/future#whatif"); await settled(pg);
     await pg.waitForTimeout(400);
     // the user lands on the chat heading, with the conversation in view, and can go back up to the explained month

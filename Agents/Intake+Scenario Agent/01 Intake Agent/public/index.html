@@ -52,6 +52,11 @@
   radial-gradient(farthest-side at 0 50%,rgba(10,65,116,.22),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(10,65,116,.22),transparent) right/12px 100% no-repeat scroll,rgba(255,255,255,.88)}
 .swipe{display:none;margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--blue2)}
 .swipe.on{display:block}
+#txns .desc{display:block;font-weight:600}
+#txns .nar{display:block;font-size:11.5px;color:var(--mut);word-break:break-all}
+#txns .mcat{display:none;margin-top:5px;white-space:normal;border-radius:10px}
+#qMore{margin-top:4px}
+.efsaved .row{margin:6px 0 10px;gap:8px;flex-wrap:wrap}
 .txwrap thead th{position:sticky;top:0;z-index:1;background:var(--n50)}
 #txns td:first-child{white-space:nowrap}
 td.amt,th.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -102,7 +107,9 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
 .catlist li small{margin-left:auto;color:var(--mut);font-size:11px}
 .catlist li.addcat{margin-top:4px;border-top:1px solid var(--line2);border-radius:0 0 9px 9px;color:var(--blue2);font-weight:700;flex-wrap:wrap}
 @media (max-width:900px){.addform .grid{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){.catin{width:150px}.amtin{width:90px}.line{grid-template-columns:1fr auto}.line small{grid-column:1;grid-row:2}}
+@media (max-width:640px){.txwrap:not(.editing) .catcol{display:none}.txwrap:not(.editing) #txns .mcat{display:inline-block}
+  .line.head small{display:none}#txns td:first-child{white-space:normal;min-width:52px}
+  .catin{width:150px}.amtin{width:90px}.line{grid-template-columns:1fr auto}.line small{grid-column:1;grid-row:2}}
 .howsteps{grid-template-columns:repeat(3,1fr);gap:18px}
 @media (max-width:900px){.howsteps{grid-template-columns:1fr;gap:10px}}
 </style>
@@ -119,8 +126,9 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
 <section class="card tint howmade" aria-labelledby="h-how" style="grid-column:1/-1">
   <h2 id="h-how">How every answer is made</h2>
   <ol class="next howsteps"><li>The calculation engine works out every number. AI never does the maths.</li>
-    <li>The Explainer agent writes a short explanation using only those numbers.</li>
-    <li>The Compliance Guard approves it, sends it back once, or refers you to a SEBI-registered adviser.</li></ol>
+    <li>The Explainer creates a personalised explanation, and the Compliance Guard checks every draft before it is shown.</li>
+    <li>A question that needs product advice is referred to a SEBI-registered adviser.</li></ol>
+  <p class="hint ai-note" hidden></p>
   <p>See every check on <a href="/safety">Get Expert Financial Inputs</a>.</p>
 </section>
 <div class="col">
@@ -167,14 +175,20 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
       <p><strong id="askTitle"></strong></p>
       <p style="color:var(--mut);font-size:13px">If you skip a question, FinSight keeps its own guess.</p>
       <div id="questions"></div>
+      <button type="button" id="qMore" hidden></button>
     </div>
     <section class="card" aria-labelledby="s2">
       <h2 id="s2">Your snapshot</h2>
       <p class="hint">Nothing is calculated until you confirm. Monthly amounts are averages over <span id="months">the statement period</span>.</p>
       <div id="quality" aria-live="polite"></div>
       <div class="snap" id="snap" aria-live="polite"></div>
-      <label class="efsaved">Emergency savings you already hold, in any account (optional, ₹)
-        <input id="efSaved" inputmode="decimal" placeholder="Leave blank to use this statement's closing balance"></label>
+      <div class="efsaved" id="efBox">
+        <p id="efAsk" class="hint" hidden></p>
+        <div class="row" id="efPick" hidden><button type="button" id="efAll"></button><button type="button" id="efNone">None of it</button></div>
+        <label>Emergency savings you already hold, in any account (optional, ₹)
+          <input id="efSaved" inputmode="decimal" placeholder="Not confirmed: leave blank if you're not sure"></label>
+        <p class="hint" id="efState" aria-live="polite">Not confirmed. FinSight won't treat your bank balance as emergency savings unless you say so.</p>
+      </div>
       <h3>Every transaction</h3>
       <p class="hint">Tap the pen to fix an amount or a category, or add a line the statement doesn't show (cash spends, rent paid from another account). The snapshot updates as you go.</p>
       <div class="tools"><input id="find" type="search" placeholder="Search lines…" aria-label="Search lines">
@@ -197,7 +211,7 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
         <p class="note err" id="nErr" role="alert" hidden style="margin-top:10px"></p>
         <div class="row"><button type="button" id="nCancel">Cancel</button><button type="submit" class="go">Add line</button></div>
       </form>
-      <p class="swipe" id="swipe" aria-hidden="true">Swipe the table sideways to see Amount and Category →</p>
+      <p class="swipe" id="swipe" aria-hidden="true">Swipe the table sideways to edit the category →</p>
       <div class="txwrap" id="txwrap"><table id="txns"></table></div>
       <ul class="catlist" id="catList" role="listbox" hidden></ul>
       <div class="actions">
@@ -298,7 +312,7 @@ async function ocr(password) {   // scanned PDF: Tesseract reads it here in the 
 
 // ---------- step 2: check ----------
 function showDraft(d) {
-  draft = d; answers = {}; edits = {}; amounts = {}; names = {}; custom = []; added = []; $("#addForm").hidden = true; $("#find").value = ""; setEditing(false);
+  draft = d; showAll = false; answers = {}; edits = {}; amounts = {}; names = {}; custom = []; added = []; $("#addForm").hidden = true; $("#find").value = ""; setEditing(false);
   d.questions.forEach((q, i) => answers[i] = q.default);
   const n = d.lines.length;
   $("#problems").innerHTML = (d.header.statement_type === "credit_card" ? `<p class="note warn">This is a credit card statement: it shows spending but not your salary. Upload your bank account statement for a full picture.</p>` : "")
@@ -312,14 +326,21 @@ function renderQuestions() {
   const qs = draft.questions;
   $("#ask").hidden = !qs.length;
   $("#askTitle").textContent = qs.length === 1 ? "1 thing to check before your snapshot" : `${qs.length} things to check before your snapshot`;
+  const SHOWN = 3;   // the most important first (the server orders them); the rest one tap away, answers kept either way
+  $("#qMore").hidden = qs.length <= SHOWN;
+  $("#qMore").textContent = showAll ? "Show fewer" : `Show all ${qs.length} questions`;
+  $("#qMore").setAttribute("aria-expanded", String(showAll));
   $("#questions").innerHTML = qs.map((q, i) => {
+    if (!showAll && i >= SHOWN) return "";
     const opts = q.options || catsFor(lineOf(q)?.amount).map(c => ({label: draft.labels[c], value: c}));
-    const l = lineOf(q), extra = l && !q.lines ? `“${esc(fdate(l.date))} · ${esc(l.description)} · ${money(l.amount)}” — ` : "";
+    const l = lineOf(q), extra = l && (q.kind === "amount" || q.kind === "duplicate") ? `“${esc(fdate(l.date))} · ${esc(l.label || l.description)} · ${money(l.amount)}” — ` : "";
     return `<div class="q"><p>${extra}${esc(q.text)}</p><div class="opts" data-q="${i}">` + opts.map(o =>
       `<button type="button" data-v="${esc(o.value)}" aria-pressed="${String(answers[i]) === String(o.value)}">${esc(o.label)}${String(o.value) === String(q.default) ? ' <span class="def">(used if you skip)</span>' : ""}</button>`).join("") + "</div></div>";
   }).join("");
 }
 const lineOf = q => q.line !== undefined ? draft.lines[q.line] : null;
+let showAll = false;
+$("#qMore").onclick = () => { showAll = !showAll; renderQuestions(); };
 
 $("#questions").onclick = e => {
   const b = e.target.closest("button[data-v]"); if (!b) return;
@@ -357,15 +378,15 @@ const labelOf = l => l.label || draft.labels[l.category];
 const lineById = id => finalLines().find(l => l.id === id);
 function renderTxns() {
   const lines = finalLines(), q = $("#find").value.trim().toLowerCase(), only = $("#show").value;
-  const shown = lines.filter(l => (!only || l.category === only) && (!q || `${l.description} ${fdate(l.date)} ${labelOf(l)}`.toLowerCase().includes(q)));
+  const shown = lines.filter(l => (!only || l.category === only) && (!q || `${l.description} ${draft.lines.find(x => x.id === l.id)?.label || ""} ${fdate(l.date)} ${labelOf(l)}`.toLowerCase().includes(q)));
   const changed = l => edits[l.id] || amounts[l.id] != null || names[l.id];
-  $("#txns").innerHTML = `<thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Category</th></tr></thead><tbody>` +
+  $("#txns").innerHTML = `<thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th class="catcol">Category</th></tr></thead><tbody>` +
     (shown.map(l => `<tr data-row="${l.id}"${changed(l) ? ' class="changed"' : ""}><td>${fdate(l.date)}</td>
-      <td>${esc(l.description)}${l.status === "manual" ? ` <span class="tag you">added</span> <button type="button" class="del" data-del="${l.id}" aria-label="Remove ${esc(l.description)}">×</button>` : ""}</td>
+      <td><span class="desc">${esc(draft.lines.find(x => x.id === l.id)?.label || l.description)}</span><small class="nar">${esc(l.description)}</small><span class="cat mcat">${esc(labelOf(l))}</span>${l.status === "manual" ? ` <span class="tag you">added</span> <button type="button" class="del" data-del="${l.id}" aria-label="Remove ${esc(l.description)}">×</button>` : ""}</td>
       ${editing
         ? `<td class="amt ed"><input class="amtin" data-amt="${l.id}" inputmode="decimal" value="${Math.abs(l.amount)}" aria-label="Amount for ${esc(l.description)}"></td>
-           <td class="ed"><input class="catin" data-cat="${l.id}" value="${esc(labelOf(l))}" data-orig="${esc(labelOf(l))}" role="combobox" aria-expanded="false" aria-controls="catList" aria-autocomplete="list" autocomplete="off" aria-label="Category for ${esc(l.description)}"></td>`
-        : `<td class="amt${l.amount > 0 ? " in" : ""}">${money(l.amount)}</td><td><span class="cat">${esc(labelOf(l))}</span></td>`}</tr>`).join("")
+           <td class="ed catcol"><input class="catin" data-cat="${l.id}" value="${esc(labelOf(l))}" data-orig="${esc(labelOf(l))}" role="combobox" aria-expanded="false" aria-controls="catList" aria-autocomplete="list" autocomplete="off" aria-label="Category for ${esc(l.description)}"></td>`
+        : `<td class="amt${l.amount > 0 ? " in" : ""}">${money(l.amount)}</td><td class="catcol"><span class="cat">${esc(labelOf(l))}</span></td>`}</tr>`).join("")
      || `<tr class="empty-row"><td colspan="4">No lines match.</td></tr>`) + "</tbody>";
   const counts = {}; lines.forEach(l => counts[l.category] = (counts[l.category] || 0) + 1);
   const keep = $("#show").value;
@@ -499,6 +520,25 @@ function refresh() {   // the server does the maths (deterministic code), the pa
   }, 150);
 }
 
+function efSuggest() {   // the closing balance is offered, never assumed: the field fills only when the user picks it
+  const cb = profile?.balances?.closing_actual ?? profile?.balances?.closing;
+  const show = cb > 0 && profile && !profile.flags.includes("credit_card_statement");
+  $("#efAsk").hidden = $("#efPick").hidden = !show;
+  if (show) {
+    $("#efAsk").textContent = `Your statement ends with ${money(cb)}. Is any of this your emergency savings?`;
+    $("#efAll").textContent = `Yes, all ${money(cb)}`; $("#efAll").dataset.v = Math.round(cb);
+  }
+  efStateText();
+}
+function efStateText() {
+  const v = $("#efSaved").value.trim().replace(/[,₹\s]/g, "");
+  $("#efState").textContent = v === "" ? "Not confirmed. FinSight won't treat your bank balance as emergency savings unless you say so."
+    : `Confirmed by you: ${money(Number(v) || 0)}. You can change it here, or later in Numbers I'm using.`;
+}
+$("#efAll").onclick = () => { $("#efSaved").value = $("#efAll").dataset.v; efStateText(); };
+$("#efNone").onclick = () => { $("#efSaved").value = "0"; efStateText(); };
+$("#efSaved").addEventListener("input", efStateText);
+
 function renderSnap() {
   const p = profile, L = draft.labels, m = p.period.months;
   $("#months").textContent = m === 1 ? "1 month" : `${m} months`;
@@ -513,10 +553,11 @@ function renderSnap() {
   h += `<div class="group-h">Day-to-day spending · ${money(p.spending.monthly_total)} per month</div>`;
   h += SPEND.filter(c => p.spending.by_category[c]).map(c => row(L[c], "Spending · monthly average", p.spending.by_category[c])).join("") || row("No spending found", "", 0);
   const cb = p.balances.closing_actual ?? p.balances.closing;
-  h += '<div class="group-h">Balance</div>' + row("Bank balance at the end", p.flags.includes("credit_card_statement") ? "Not shown on a card statement" : cb < 0 ? `Overdrawn on ${p.period.last_day || p.period.end}` : `on ${p.period.last_day || p.period.end}`, cb);
+  h += '<div class="group-h">Balance</div>' + row("Bank balance at the end", p.flags.includes("credit_card_statement") ? "Not shown on a card statement" : cb < 0 ? `Overdrawn on ${p.period.last_day ? fdate(p.period.last_day) : p.period.end}` : `on ${p.period.last_day ? fdate(p.period.last_day) : p.period.end}`, cb);
   if (p.one_off?.lines) h += row("One-off items (left out)", `${p.one_off.lines} line${p.one_off.lines > 1 ? "s" : ""} you marked one-off`, p.one_off.spending_total - p.one_off.income_total);
   $("#snap").innerHTML = h;
   $("#quality").innerHTML = FS.qualityPanel(p);
+  efSuggest();
   if (p.period.method && p.period.method !== "calendar_months") $("#months").textContent = `${p.period.days} days (${m} months)`;
 }
 

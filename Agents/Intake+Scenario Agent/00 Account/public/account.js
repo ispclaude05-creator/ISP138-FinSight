@@ -318,10 +318,10 @@ function qualityPanel(p) {
   const facts = [[T("Opening balance", "शुरुआती बैलेंस"), q.opening_balance], [T("Money in", "आया पैसा"), q.total_credits],
     [T("Money out", "गया पैसा"), q.total_debits], [T("Closing balance", "अंतिम बैलेंस"), q.closing_balance]]
     .map(([l, v]) => `<span><small>${l}</small><b>${r(v)}</b></span>`).join("");
-  const n = q.transactions, other = q.unclassified_lines, ai = q.inferred_lines;
+  const n = q.transactions, other = q.other_lines ?? q.unclassified_lines, ai = q.inferred_lines;   // same count as the upload page's Other filter
   const meta = [n != null && T(`${n} transactions`, `${n} लेन-देन`), q.added_by_user && T(`${q.added_by_user} added by you`, `${q.added_by_user} आपने जोड़े`),
     q.days && T(`${q.days} days`, `${q.days} दिन`), q.pages && T(`${q.pages} page${q.pages > 1 ? "s" : ""}`, `${q.pages} पेज`),
-    other && T(`${other} transaction${other > 1 ? "s" : ""} in Other — please check`, `${other} लेन-देन ‘अन्य’ में — कृपया जाँचें`),
+    other && T(`${other} transaction${other > 1 ? "s" : ""} in Other — check them`, `${other} लेन-देन ‘अन्य’ में — इन्हें जाँचें`),
     ai && T(`${ai} categor${ai > 1 ? "ies" : "y"} suggested by the AI reader`, `${ai} श्रेणियाँ AI रीडर ने सुझाईं`)].filter(Boolean).join(" · ");
   const check = q.status === "reconciled"
     ? T(`Opening ${r(q.opening_balance)} + money in ${r(q.total_credits)} − money out ${r(q.total_debits)} = closing ${r(q.closing_balance)}, and every running balance follows from the row before.`,
@@ -542,4 +542,17 @@ window.FS = {user, mode, signInWithGoogle, signOut, load, save, deleteAccount, r
 const side = document.querySelector("aside.side[data-page]");
 if (side) drawShell(side);
 applyLang();
+// Say plainly whether AI explanations and the AI review are running on this server; never claim a review that didn't happen.
+let cfgP = null;
+async function aiNote() {
+  const els = document.querySelectorAll(".ai-note"); if (!els.length) return;
+  const c = await (cfgP ||= fetch("/api/config").then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const T = (en, hi) => lang() === "hi" ? hi : en;
+  const text = c.ai === true ? T("AI explanations are on: every draft is checked by the Guard's rules and its AI review before you see it.",
+      "AI व्याख्या चालू है: हर मसौदा आपको दिखाने से पहले Guard के नियमों और उसकी AI समीक्षा से जाँचा जाता है।")
+    : c.ai === false ? T("AI explanations are not switched on on this server yet, so answers use FinSight's fixed wording with the engine's numbers. The Guard's rules still check every answer; no AI review runs.",
+      "इस सर्वर पर AI व्याख्या अभी चालू नहीं है, इसलिए जवाब इंजन के आँकड़ों के साथ FinSight के तय शब्दों में आते हैं। Guard के नियम फिर भी हर जवाब जाँचते हैं; कोई AI समीक्षा नहीं होती।") : "";
+  els.forEach(el => { el.textContent = text; el.hidden = !text; });
+}
+aiNote(); document.addEventListener("fs-lang", aiNote);
 })();

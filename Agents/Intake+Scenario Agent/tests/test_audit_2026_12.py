@@ -13,7 +13,7 @@ from intake import facts as F
 from intake import pipeline, quality
 from intake import web as intake_web
 from scenario import web as scenario_web
-from scenario.agent import template_answer
+from scenario.agent import goal_label, month_name, template_answer
 from scenario.engine import breakdown, monthly_budget, run_scenario
 from scenario.profile import load_profile
 
@@ -48,7 +48,7 @@ def confirm(d, answers=None):
 # ---------- B: money sent home ----------
 def test_B_recurring_family_payments_are_one_question_then_money_sent_home():
     d = audit_draft()
-    family = [q for q in d["questions"] if q.get("recurring")]
+    family = [q for q in d["questions"] if q.get("recurring") and q.get("suggested") != "rent"]   # rent is asked about too
     # three ₹8,000 payments to SHASHI SHAH/FAMILY, one per month: one question for all three, not three
     assert len(family) == 1 and len(family[0]["lines"]) == 3 and family[0]["default"] == "family"
     assert "Is this money you send home?" in family[0]["text"] and "₹24,000" in family[0]["text"]
@@ -67,7 +67,7 @@ def test_B_recurring_family_payments_are_one_question_then_money_sent_home():
 
 def test_B_answer_no_keeps_the_payments_out_of_money_sent_home():
     d = audit_draft()
-    i = next(i for i, q in enumerate(d["questions"]) if q.get("recurring"))
+    i = next(i for i, q in enumerate(d["questions"]) if q.get("suggested") == "family")
     p, _ = confirm(d, {i: "transfer"})   # "No, to my own account"
     assert p["fixed"]["family_monthly_total"] == 0 and p["spending"]["by_category"]["other"] == 0
 
@@ -145,8 +145,10 @@ def test_J_left_after_fixed_costs_names_every_deduction():
     r = run_scenario(profile_85k(), "safe_to_spend")
     # 85,000 - 18,000 - 6,500 - 8,000 = 52,500: the ₹8,000 sent home is named, not hidden behind "rent and EMIs"
     assert r["breakdown"]["left_after_obligations"] == 52_500
-    assert ("Money in ₹85,000. Rent ₹18,000, loan EMI ₹6,500, money sent home ₹8,000, so ₹52,500 is left after fixed costs."
-            in template_answer(r, "en"))
+    t = template_answer(r, "en")
+    assert "Money in ₹85,000. Fixed costs ₹32,500 (rent ₹18,000, loan EMI ₹6,500, money sent home ₹8,000)" in t
+    x = r["extra"]   # the safe-to-spend equation starts from money in and shows every deduction (24 Dec change list 4.2)
+    assert f"Safe to spend ₹{x['safe_to_spend']:,}: money in ₹85,000 − fixed costs ₹32,500 − " in t
     assert "Calculated by FinSight's engine" not in template_answer(r, "en")
     assert template_answer(r, "en").startswith("Here is your month, from your numbers")
 
@@ -176,15 +178,17 @@ def test_J_same_inputs_same_numbers():
 def test_E_goal_status_in_the_wording_matches_the_goals_table():
     for case in ("S01", "S02", "S03", "S04", "S05"):
         r = run_scenario(load_profile(case), "safe_to_spend")
-        late = [g["goal"] for g in r["baseline"]["goals"] if g["status"] != "on_track"]
-        assert ("Goals not on track: " + (", ".join(late) or "none")) in template_answer(r, "en"), case
+        late = [goal_label(g["goal"], "en", lower=True) for g in r["baseline"]["goals"] if g["status"] != "on_track"]
+        t = template_answer(r, "en")   # readable names: "emergency fund", not "Emergency fund (6 months of expenses)"
+        assert (f"Goal{'s' if len(late) > 1 else ''} behind schedule: " + ", ".join(late) if late else "All goals are on track.") in t, case
+        assert "(6 months of expenses)" not in t
 
 
 def test_E_delayed_change_says_the_month():
     r = run_scenario(load_profile("S01"), "home_loan", amount=2_000_000, rate_pct=9, years=20, start_in_months=12)
     ym = r["change"]["starts_ym"]
     assert ym and r["scenario"]["monthly_from_month"]["starts_ym"] == ym
-    assert "from month" not in template_answer(r, "en") and "(from " in template_answer(r, "en")
+    assert "from month" not in template_answer(r, "en") and f" from {month_name(ym)}:" in template_answer(r, "en")
 
 
 # ---------- G: product selection escalates, also through /api/ask and the chat ----------
@@ -374,7 +378,7 @@ def test_ef_no_savings_given_is_not_confirmed_never_the_bank_balance():
     assert any("Emergency savings are not confirmed" in n for n in r["notes"])
     # the goals table says which goal has no saved amount on record
     assert [(g["goal"], g["saved_on_record"]) for g in r["baseline"]["goals"]] == [("Emergency fund", False)]
-    for lang, said in (("en", "savings not confirmed (counted from ₹0)"), ("hi", "जमा रकम की पुष्टि नहीं हुई (₹0 से गिना गया)")):
+    for lang, said in (("en", "Emergency fund: not confirmed yet."), ("hi", "इमरजेंसी फंड: अभी पुष्टि नहीं हुई")):
         t = template_answer(r, lang)
         assert said in t and "1,12,499" not in t
 

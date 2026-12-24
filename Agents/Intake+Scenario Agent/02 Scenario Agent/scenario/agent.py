@@ -258,6 +258,96 @@ def _goal_assumptions(g, result, T, mn):
             + ret + unknown + "_"]
 
 
+def goal_label(name, lang="en", lower=False):
+    """A goal's name for people: "Emergency fund (6 months of expenses)" -> "emergency fund". The stored name is unchanged."""
+    if name.lower().startswith("emergency fund"):
+        return "इमरजेंसी फंड" if lang == "hi" else "emergency fund" if lower else "Emergency fund"
+    return re.sub(r"\s*\([^)]*\)\s*$", "", name)
+
+
+def month_lines(result, lang):
+    """Your month, explained: the engine's chain in words, every figure copied from the result. One definition of safe to
+    spend (money in − fixed costs − SIP − goal saving), and one funding basis for goals: the goal saving it sets aside
+    is what the goals need, and the goal dates are shown both at today's spending and at the safe amount."""
+    hi = lang == "hi"
+    rs = lambda n: ("−" if n < 0 else "") + "₹" + inr(abs(n))
+    bd, ch, x = result["breakdown"], result["change"], result["extra"]
+    FIX = {"rent": ("rent", "किराया"), "emis": ("loan EMI", "लोन EMI"), "family": ("money sent home", "घर भेजे पैसे"),
+           "credit_card_bill": ("card bill", "कार्ड बिल")}
+    items = ", ".join(f"{FIX[f['item']][hi]} {rs(f['amount'])}" for f in bd.get("fixed", []))
+    sip = (f", SIP {rs(bd['sip'])}" if bd["sip"] else "")
+    if hi:
+        out = [f"- आमदनी {rs(bd['income'])}। " + (f"तय खर्च {rs(bd['obligations'])} ({items}){sip}।" if items
+                                                  else f"कोई तय खर्च नहीं मिला{sip}।"),
+               f"- रोज़ का खर्च {rs(bd['spending'])}, तो " + (f"हर महीने {rs(bd['surplus'])} बचते हैं।" if bd["surplus"] >= 0
+                                                          else f"हर महीने {rs(bd['shortfall'])} कम पड़ते हैं।")]
+    else:
+        out = [f"- Money in {rs(bd['income'])}. " + (f"Fixed costs {rs(bd['obligations'])} ({items}){sip}." if items
+                                                     else f"No fixed costs found{sip}."),
+               f"- Day-to-day spending {rs(bd['spending'])}, so " + (f"{rs(bd['surplus'])} is left over each month." if bd["surplus"] >= 0
+                                                                   else f"you are short by {rs(bd['shortfall'])} each month.")]
+    if ch["is_what_if"] or "safe_to_spend" not in x:
+        return out
+    side, now = result["scenario"], result["baseline"]
+    ef = now["emergency_fund"]
+    eq = (f"{rs(bd['income'])} आमदनी − तय खर्च {rs(bd['obligations'])}" + (f" − SIP {rs(x['sip'])}" if x.get("sip") else "")
+          + f" − लक्ष्यों की बचत {rs(x['required_monthly_saving'])}") if hi else \
+         (f"money in {rs(bd['income'])} − fixed costs {rs(bd['obligations'])}" + (f" − SIP {rs(x['sip'])}" if x.get("sip") else "")
+          + f" − goal saving {rs(x['required_monthly_saving'])}")
+    floor = x["safe_to_spend_before_floor"] <= 0
+    why = {"obligations_exceed_income": ("fixed payments already take more than your income", "तय भुगतान आमदनी से ज़्यादा हैं"),
+           "goal_saving_exceeds_what_is_left": ("what is left is needed for goal saving", "बची रकम लक्ष्यों की बचत में चली जाती है")}
+    because = "; ".join(why[w][hi] for w in x["why_zero"])
+    if hi:
+        out.append(f"- सुरक्षित खर्च {rs(x['safe_to_spend'])}: {eq}" + (f" = {rs(x['safe_to_spend_before_floor'])}, यानी कुछ भी सुरक्षित नहीं ({because})।" if floor else "।"))
+    else:
+        out.append(f"- Safe to spend {rs(x['safe_to_spend'])}: {eq}" + (f" = {rs(x['safe_to_spend_before_floor'])}, so nothing is safe to spend ({because})." if floor else "."))
+    # goals: the same goal saving, and the dates it gives, at today's spending and at the safe amount
+    late = [g for g in now["goals"] if g["status"] != "on_track"]
+    for g in late:
+        at_safe = next((s for s in side["goals"] if s["goal"] == g["goal"]), None)
+        name, when = goal_label(g["goal"], lang, lower=True), month_name(g["reached"], lang) if g["reached"] else None
+        if hi:
+            now_txt = (f"अभी के खर्च पर {rs(max(bd['surplus'], 0))} महीना लक्ष्यों में जाता है, तो {name} {when} में पूरा होगा, "
+                       f"{g['months_late']} महीने देर से") if when else f"अभी के खर्च पर {name} पूरा नहीं होता"
+            fix = (f"; {rs(x['safe_to_spend'])} खर्च करने पर यह {month_name(at_safe['reached'], lang)} में, समय पर" if at_safe and at_safe["status"] == "on_track" and not floor else "")
+            out.append(f"- {now_txt}{fix}।")
+        else:
+            now_txt = (f"At today's spending, {rs(max(bd['surplus'], 0))} a month goes to goals, so your {name} is reached in {when}, "
+                       f"{g['months_late']} months late") if when else f"At today's spending your {name} is never reached"
+            fix = (f"; spending {rs(x['safe_to_spend'])} puts it on track for {month_name(at_safe['reached'], lang)}" if at_safe and at_safe["status"] == "on_track" and not floor else "")
+            out.append(f"- {now_txt}{fix}.")
+    by = month_name(ef.get("target_date"), lang) if ef.get("target_date") else None
+    if hi:
+        out.append(f"- इमरजेंसी फंड: अभी पुष्टि नहीं हुई। लक्ष्य {rs(ef['target'])}" + (f", {by} तक।" if by else "।") if ef["current"] is None
+                   else f"- इमरजेंसी फंड: {rs(ef['current'])}, लक्ष्य {rs(ef['target'])}" + (f" ({by} तक)" if by else "") + f", यानी {ef['cover_months']} महीने का खर्च।")
+        out.append(("- समय से पीछे: " + ", ".join(goal_label(g["goal"], lang) for g in late)) if late else "- सभी लक्ष्य समय पर हैं।")
+    else:
+        out.append(f"- Emergency fund: not confirmed yet. Target {rs(ef['target'])}" + (f" by {by}." if by else ".") if ef["current"] is None
+                   else f"- Emergency fund: {rs(ef['current'])} of a {rs(ef['target'])} target" + (f" by {by}" if by else "") + f", {ef['cover_months']} months of costs.")
+        out.append((f"- Goal{'s' if len(late) > 1 else ''} behind schedule: " + ", ".join(goal_label(g["goal"], lang, lower=True) for g in late)) if late
+                   else "- All goals are on track.")
+    out.append(next_step(result, lang))
+    return out
+
+
+def next_step(result, lang):
+    """One next step, from what is still unknown or off track for this user."""
+    hi, x, bd = lang == "hi", result["extra"], result["breakdown"]
+    rs = lambda n: ("−" if n < 0 else "") + "₹" + inr(abs(n))
+    if result["baseline"]["emergency_fund"]["current"] is None:
+        return ("- आगे: ‘मेरे इस्तेमाल किए आँकड़े’ में अपनी इमरजेंसी बचत भरें, या पूछें कि कोई बदलाव क्या करेगा।" if hi else
+                "- Next: enter your emergency savings in Numbers I'm using, or ask what a change would do.")
+    if x["safe_to_spend_before_floor"] <= 0:
+        return ("- आगे: पूछें कि कोई बदलाव (जैसे कम किराया या लक्ष्य की बाद की तारीख) क्या करेगा।" if hi else
+                "- Next: ask what a change would do, such as a lower rent or a later goal date.")
+    if bd["spending"] > x["safe_to_spend"]:
+        gap = bd["spending"] - x["safe_to_spend"]
+        return (f"- आगे: रोज़ का खर्च सुरक्षित रकम से {rs(gap)} ज़्यादा है; पूछें कि किसी एक श्रेणी में कम खर्च से क्या बदलेगा।" if hi else
+                f"- Next: day-to-day spending is {rs(gap)} above the safe amount; ask what spending less in one category would do.")
+    return "- आगे: पूछें कि कोई बदलाव क्या करेगा।" if hi else "- Next: ask what a change would do."
+
+
 def template_answer(result, lang):
     """Fixed wording with the engine's numbers, for when Claude is down or keeps getting numbers wrong.
     Every number is copied from the engine result. safe_to_spend changes nothing, so it never says "after the
@@ -268,58 +358,28 @@ def template_answer(result, lang):
         return goal_answer(result, lang)
     hi = lang == "hi"
     rs = lambda n: ("−" if n < 0 else "") + "₹" + inr(abs(n))
-    bd, ch, x = result["breakdown"], result["change"], result["extra"]
-    side = result["scenario" if ch["is_what_if"] else "baseline"]   # safe_to_spend changes nothing: today's month
-    ef = side["emergency_fund"]
-    late = [g["goal"] for g in side["goals"] if g["status"] != "on_track"]   # the same goal statuses the page shows
+    ch = result["change"]
     top = (["⚠ " + result["data_warning"]] if result.get("data_warning") else [])
     if result.get("overdrawn_by"):
         top.append(f"⚠ खाता {rs(result['overdrawn_by'])} से ओवरड्रॉन है (बैलेंस शून्य से कम)।" if hi else
                    f"⚠ Your account is overdrawn by {rs(result['overdrawn_by'])} (the balance is below zero).")
-    # every deduction named, in the order of the one chain (engine.breakdown): nothing silently subtracted
-    FIX = {"rent": ("Rent", "किराया"), "emis": ("loan EMI", "लोन EMI"), "family": ("money sent home", "घर भेजे पैसे"),
-           "credit_card_bill": ("card bill", "कार्ड बिल")}
-    fixed = ", ".join(f"{FIX[f['item']][hi]} {rs(f['amount'])}" for f in bd.get("fixed", []))
     when = month_name(ch.get("starts_ym"), lang) if ch.get("starts_ym") else None
-    if hi:
-        lines = [f"- आमदनी {rs(bd['income'])}। " + (f"{fixed}, यानी तय खर्चों के बाद {rs(bd['left_after_obligations'])} बचते हैं।"
-                                                    if fixed else "कोई तय खर्च नहीं।"),
-                 f"- रोज़ का खर्च {rs(bd['spending'])}" + (f" और SIP {rs(bd['sip'])}" if bd["sip"] else "")
-                 + f", तो हर महीने {rs(bd['surplus'])} बचते हैं।"]
-        if ch["is_what_if"]:
-            span = f" ({when} से)" if when else f" ({ch['for_months']} महीनों के लिए)" if ch.get("for_months") else ""
-            lines.append(f"- इस बदलाव के साथ{span}: {rs(ch['surplus_after'])} (अंतर: {rs(ch['difference'])})")
+    lines = month_lines(result, lang)
+    if ch["is_what_if"]:
+        span = (f" ({when} से)" if when else f" ({ch['for_months']} महीनों के लिए)" if ch.get("for_months") else "") if hi \
+            else (f" from {when}" if when else f" for {ch['for_months']} months" if ch.get("for_months") else "")
+        d = ch["difference"]
+        if hi:
+            lines.append(f"- इस बदलाव के साथ{span} हर महीने बचेंगे: {rs(ch['surplus_after'])}, यानी अभी से {rs(abs(d))} "
+                         + ("कम" if d < 0 else "ज़्यादा") + "।" if d else f"- इस बदलाव के साथ{span}: {rs(ch['surplus_after'])}, अभी जितना ही।")
         else:
-            why = {"obligations_exceed_income": " (तय भुगतान आमदनी से ज़्यादा हैं)",
-                   "goal_saving_exceeds_what_is_left": " (बची रकम लक्ष्यों की बचत में चली जाती है)"}
-            lines.append(f"- इस महीने सुरक्षित खर्च: {rs(x['safe_to_spend'])} = {rs(bd['left_after_obligations'])}"
-                         + (f" − SIP {rs(x['sip'])}" if x.get("sip") else "") + f" − लक्ष्यों की बचत {rs(x['required_monthly_saving'])}"
-                         + "".join(why[w] for w in x["why_zero"]))
-        lines += [f"- इमरजेंसी फंड: {rs(ef['current'])}, लक्ष्य {rs(ef['target'])}, यानी {ef['cover_months']} महीने का खर्च"
-                  if ef["current"] is not None else
-                  f"- इमरजेंसी फंड: जमा रकम की पुष्टि नहीं हुई (₹0 से गिना गया), लक्ष्य {rs(ef['target'])}",
-                  "- देर से पूरे होने वाले लक्ष्य: " + (", ".join(late) or "कोई नहीं")]
-        head = "आपके आँकड़ों से आपका महीना:"
-    else:
-        lines = [f"- Money in {rs(bd['income'])}. " + (f"{fixed}, so {rs(bd['left_after_obligations'])} is left after fixed costs."
-                                                      if fixed else "No fixed costs."),
-                 f"- Day-to-day spending {rs(bd['spending'])}" + (f" and SIP {rs(bd['sip'])}" if bd["sip"] else "")
-                 + (f", so {rs(bd['surplus'])} is left over each month." if bd["surplus"] >= 0
-                    else f", so you are short by {rs(bd['shortfall'])} each month.")]
-        if ch["is_what_if"]:
-            span = f" (from {when})" if when else f" (for {ch['for_months']} months)" if ch.get("for_months") else ""
-            lines.append(f"- With this change{span}: {rs(ch['surplus_after'])} a month (difference: {rs(ch['difference'])})")
-        else:
-            why = {"obligations_exceed_income": " (fixed payments already take more than your income)",
-                   "goal_saving_exceeds_what_is_left": " (what is left is needed for goal saving)"}
-            lines.append(f"- Safe to spend this month: {rs(x['safe_to_spend'])} = {rs(bd['left_after_obligations'])} left after fixed costs"
-                         + (f" − SIP {rs(x['sip'])}" if x.get("sip") else "") + f" − goal saving {rs(x['required_monthly_saving'])}"
-                         + "".join(why[w] for w in x["why_zero"]))
-        lines += [f"- Emergency fund: {rs(ef['current'])} of a {rs(ef['target'])} target, {ef['cover_months']} months of costs"
-                  if ef["current"] is not None else
-                  f"- Emergency fund: savings not confirmed (counted from ₹0), {rs(ef['target'])} target",
-                  "- Goals not on track: " + (", ".join(late) or "none")]
-        head = "Here is your month, from your numbers:"
+            what = "this loan" if result.get("question_type") == "home_loan" else "this change"
+            lines.append(f"- Left over each month with {what}{span}: {rs(ch['surplus_after'])}, which is {rs(abs(d))} "
+                         + ("less" if d < 0 else "more") + " than now." if d else f"- Left over each month with {what}{span}: {rs(ch['surplus_after'])}, the same as now.")
+        late = [goal_label(g["goal"], lang, lower=not hi) for g in result["scenario"]["goals"] if g["status"] != "on_track"]
+        lines.append((("- इस बदलाव के साथ समय से पीछे: " if hi else "- Behind schedule with this change: ") + ", ".join(late)) if late
+                     else ("- इस बदलाव के साथ सभी लक्ष्य समय पर हैं।" if hi else "- All goals stay on track with this change."))
+    head = "आपके आँकड़ों से आपका महीना:" if hi else "Here is your month, from your numbers:"
     # what-ifs: the engine's notes (how long the change lasts, what is not modelled), in the answer's language
     notes = result.get("notes_hi" if hi else "notes") or []
     if ch["is_what_if"] and notes:

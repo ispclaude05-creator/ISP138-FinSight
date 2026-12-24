@@ -1,4 +1,5 @@
 """Deterministic scenario engine: all the maths, no AI. Same inputs, same numbers, every time."""
+import math
 import re
 
 from . import config as C
@@ -192,8 +193,10 @@ def monthly_needed(target, saved, n, rate_pct=0.0):
     if need <= 0:
         return 0.0
     if n <= 0:
-        return need
-    return need / n if r == 0 else need * r / ((1 + r) ** n - 1)
+        return math.ceil(need - 1e-6)
+    # rounded up to the rupee: saving the amount shown must reach the goal on time (rounding down left it ₹5 short
+    # and a month late)
+    return math.ceil((need / n if r == 0 else need * r / ((1 + r) ** n - 1)) - 1e-6)
 
 
 def required_monthly_saving(p):
@@ -214,8 +217,8 @@ NOTES_HI = {
         "लोन में ज़्यादा भुगतान को बड़ी मासिक किस्त के रूप में दिखाया गया है; लोन कितना जल्दी खत्म होगा या कितना ब्याज बचेगा, इसका हिसाब नहीं लगाया गया।",
     "The change is applied to take-home pay; tax changes are not modelled.":
         "बदलाव हाथ में आने वाली सैलरी पर लगाया गया है; टैक्स में बदलाव नहीं गिना गया।",
-    "Rent continues after the loan starts; down payment and tax benefits are not modelled.":
-        "लोन शुरू होने के बाद भी किराया जारी माना गया है; डाउन पेमेंट और टैक्स लाभ नहीं गिने गए।",
+    "No rent is confirmed, so none is assumed; down payment and tax benefits are not modelled.":
+        "किसी किराये की पुष्टि नहीं हुई, इसलिए कोई किराया नहीं माना गया; डाउन पेमेंट और टैक्स लाभ नहीं गिने गए।",
     "The hike is applied to take-home pay; tax changes are not modelled.":
         "बढ़ोतरी हाथ में आने वाली सैलरी पर लगाई गई है; टैक्स में बदलाव नहीं गिना गया।",
     "No rent today, so none is assumed after the move.": "अभी कोई किराया नहीं है, इसलिए नई जगह पर भी कोई किराया नहीं माना गया।",
@@ -242,6 +245,8 @@ NOTES_HI = {
     "One-off items you marked are left out of the monthly figures.": "आपके चिह्नित एक-बार के खर्च महीने के आँकड़ों में नहीं गिने गए।",
 }
 NOTES_HI_PATTERNS = [   # notes that carry a number or names
+    (r"Your rent of (₹[\d,]+) is assumed to continue after the loan starts; down payment and tax benefits are not modelled\.",
+     r"आपका \1 किराया लोन शुरू होने के बाद भी जारी माना गया है; डाउन पेमेंट और टैक्स लाभ नहीं गिने गए।"),
     (r"The change lasts (\d+) months; after that the month is as it is today\.",
      r"यह बदलाव \1 महीने चलता है; उसके बाद महीना आज जैसा ही रहता है।"),
     (r"(?:Other goals|Goals) with no saved amount on record are counted as starting from nothing: (.+)\.",
@@ -315,7 +320,10 @@ def run_scenario(p, question_type, amount=None, hike_pct=None, city=None,
             "within_bank_limit": base["emis"] + new_emi <= max_emi,
             "max_loan_eligible": round(loan_for_emi(room, rate_pct, years)) if room else 0,
         }
-        notes.append("Rent continues after the loan starts; down payment and tax benefits are not modelled.")
+        if base["rent"]:
+            notes.append(f"Your rent of ₹{base['rent']:,.0f} is assumed to continue after the loan starts; down payment and tax benefits are not modelled.")
+        else:
+            notes.append("No rent is confirmed, so none is assumed; down payment and tax benefits are not modelled.")
         phases = [(0, base), (start_in_months, monthly_budget(p, emis=base["emis"] + new_emi))]
         assumptions.update(loan_rate_pct=rate_pct, loan_years=years)
 

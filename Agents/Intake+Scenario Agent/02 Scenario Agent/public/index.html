@@ -149,6 +149,7 @@ input.flash,select.flash,.goal.flash{animation:flash 1.6s var(--ease)}
     <div class="tablewrap"><table id="x-goals"></table></div>
         <h3>How this answer was checked</h3>
     <div id="x-trace"></div>
+    <p class="hint ai-note" hidden></p>
     <p class="disclaimer" id="x-assume"></p>
     <p class="disclaimer">FinSight never recommends a fund, stock, policy or loan. For advice on specific products, speak to a SEBI-registered investment adviser.</p>
   </div>
@@ -663,14 +664,25 @@ function render(out) {
     [T("Safe to spend this month", "इस महीने सुरक्षित खर्च"), x.safe_to_spend != null ? rupee(x.safe_to_spend) : "—", x.safe_to_spend === 0 ? (x.why_zero || []).map(w => WHY0[w]).join("; ") : T(`Budget for day-to-day spending; you now spend ${rupee(x.current_spending)}`, `रोज़ के खर्च का बजट; अभी आप ${rupee(x.current_spending)} खर्च करते हैं`)]]
     .map(kpi).join("");
   const name = {rent: T("Rent", "किराया"), emis: T("Loan EMIs", "लोन की EMI"), family: T("Money sent home", "घर भेजे पैसे"), credit_card_bill: T("Card bill", "कार्ड बिल"), spending: T("Day-to-day spending", "रोज़ का खर्च"), sip: "SIP"};
-  const fixed = bd.fixed.map(f => `${name[f.item]} ${rupee(f.amount)}`).join(", ");
+  const items = bd.fixed.map(f => `${name[f.item].replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())} ${rupee(f.amount)}`).join(", ");
+  const goalName = n => /^emergency fund/i.test(n) ? T("emergency fund", "इमरजेंसी फंड") : n.replace(/\s*\([^)]*\)\s*$/, "");
+  const floor = x.safe_to_spend_before_floor <= 0, mon = ym => FS.fdate(ym);   // "2027-11" -> "November 2027"
+  // the same one chain and one goal-funding basis as the written answer (scenario/agent.py month_lines)
+  const goalLines = x.safe_to_spend == null ? [] : e.baseline.goals.filter(g => g.status !== "on_track").map(g => {
+    const s = (e.scenario?.goals || []).find(z => z.goal === g.goal), nm = goalName(g.goal);
+    const fix = s && s.status === "on_track" && !floor ? T(`; spending ${rupee(x.safe_to_spend)} puts it on track for ${mon(s.reached)}`, `; ${rupee(x.safe_to_spend)} खर्च करने पर यह ${mon(s.reached)} में, समय पर`) : "";
+    return g.reached ? T(`At today's spending, ${rupee(Math.max(bd.surplus, 0))} a month goes to goals, so your ${nm} is reached in ${mon(g.reached)}, <b>${g.months_late} months late</b>${fix}.`,
+                         `अभी के खर्च पर ${rupee(Math.max(bd.surplus, 0))} महीना लक्ष्यों में जाता है, तो ${nm} ${mon(g.reached)} में पूरा होगा, <b>${g.months_late} महीने देर से</b>${fix}।`)
+      : T(`At today's spending your ${nm} is never reached.`, `अभी के खर्च पर ${nm} पूरा नहीं होता।`);
+  });
   $("#x-facts").innerHTML = [
-    T(`Money in <b>${rupee(bd.income)}</b>. ${fixed ? `${fixed}, so <b>${rupee(bd.left_after_obligations)}</b> is left after fixed costs.` : "No fixed costs."}`,
-      `आमदनी <b>${rupee(bd.income)}</b>। ${fixed ? `${fixed}, यानी तय खर्चों के बाद <b>${rupee(bd.left_after_obligations)}</b> बचते हैं।` : "कोई तय खर्च नहीं।"}`),
-    T(`Day-to-day spending ${rupee(bd.spending)}${bd.sip ? ` and SIP ${rupee(bd.sip)}` : ""}, so ${bd.surplus < 0 ? `you are short by <b>${rupee(bd.shortfall)}</b> a month` : `<b>${rupee(bd.surplus)}</b> is left over each month`}.`,
-      `रोज़ का खर्च ${rupee(bd.spending)}${bd.sip ? ` और SIP ${rupee(bd.sip)}` : ""}, तो ${bd.surplus < 0 ? `हर महीने <b>${rupee(bd.shortfall)}</b> कम पड़ते हैं` : `हर महीने <b>${rupee(bd.surplus)}</b> बचते हैं`}।`),
-    x.safe_to_spend != null && T(`Safe to spend: ${rupee(bd.left_after_obligations)} left after fixed costs${x.sip ? ` − SIP ${rupee(x.sip)}` : ""} − goal saving ${rupee(x.required_monthly_saving)} = <b>${rupee(x.safe_to_spend_before_floor)}</b>${x.safe_to_spend_before_floor < 0 ? ", so nothing is safe to spend" : ""}. This is a budget for day-to-day spending, not what is left over.`,
-      `सुरक्षित खर्च: तय खर्चों के बाद ${rupee(bd.left_after_obligations)}${x.sip ? ` − SIP ${rupee(x.sip)}` : ""} − लक्ष्यों की बचत ${rupee(x.required_monthly_saving)} = <b>${rupee(x.safe_to_spend_before_floor)}</b>${x.safe_to_spend_before_floor < 0 ? ", यानी सुरक्षित खर्च शून्य है" : ""}। यह रोज़ के खर्च का बजट है, बची रकम नहीं।`),
+    T(`Money in <b>${rupee(bd.income)}</b>. ${items ? `Fixed costs <b>${rupee(bd.obligations)}</b> (${items})` : "No fixed costs found"}${bd.sip ? `, SIP ${rupee(bd.sip)}` : ""}.`,
+      `आमदनी <b>${rupee(bd.income)}</b>। ${items ? `तय खर्च <b>${rupee(bd.obligations)}</b> (${items})` : "कोई तय खर्च नहीं मिला"}${bd.sip ? `, SIP ${rupee(bd.sip)}` : ""}।`),
+    T(`Day-to-day spending ${rupee(bd.spending)}, so ${bd.surplus < 0 ? `you are short by <b>${rupee(bd.shortfall)}</b> a month` : `<b>${rupee(bd.surplus)}</b> is left over each month`}.`,
+      `रोज़ का खर्च ${rupee(bd.spending)}, तो ${bd.surplus < 0 ? `हर महीने <b>${rupee(bd.shortfall)}</b> कम पड़ते हैं` : `हर महीने <b>${rupee(bd.surplus)}</b> बचते हैं`}।`),
+    x.safe_to_spend != null && T(`Safe to spend <b>${rupee(x.safe_to_spend)}</b>: money in ${rupee(bd.income)} − fixed costs ${rupee(bd.obligations)}${x.sip ? ` − SIP ${rupee(x.sip)}` : ""} − goal saving ${rupee(x.required_monthly_saving)}${floor ? ` = ${rupee(x.safe_to_spend_before_floor)}, so nothing is safe to spend` : ""}. This is a budget for day-to-day spending, not what is left over.`,
+      `सुरक्षित खर्च <b>${rupee(x.safe_to_spend)}</b>: आमदनी ${rupee(bd.income)} − तय खर्च ${rupee(bd.obligations)}${x.sip ? ` − SIP ${rupee(x.sip)}` : ""} − लक्ष्यों की बचत ${rupee(x.required_monthly_saving)}${floor ? ` = ${rupee(x.safe_to_spend_before_floor)}, यानी सुरक्षित खर्च शून्य है` : ""}। यह रोज़ के खर्च का बजट है, बची रकम नहीं।`),
+    ...goalLines,
     e.overdrawn_by && T(`Your account is overdrawn by <b>${rupee(e.overdrawn_by)}</b> at the end of the statement.`, `स्टेटमेंट के अंत में खाता <b>${rupee(e.overdrawn_by)}</b> से ओवरड्रॉन है।`),
   ].filter(Boolean).map(t => `<li>${t}</li>`).join("");   // all figures from the engine; text is fixed, not AI
   const SRC = {user: T("Savings you told us about", "आपकी बताई बचत"), not_confirmed: T("Counted as ₹0 until you say how much is set aside", "जब तक आप नहीं बताते, ₹0 गिना गया")};
@@ -694,7 +706,7 @@ function render(out) {
   drawPie(rows.map(r => [r[0], r[1] || 0]).concat([["Left over", bd.surplus]]));
   const status = g => g.status === "on_track" ? "On track" : g.status === "late" ? `${g.months_late} months late` : "Out of reach";
   $("#x-goals").innerHTML = `<thead><tr><th>Goal</th><th>Target</th><th>By</th><th>Reached</th><th>Status</th></tr></thead><tbody>` +
-    e.baseline.goals.map(g => `<tr><th scope="row">${esc(g.goal)}</th><td>${rupee(g.target_amount)}</td><td>${esc(fd(g.target_date))}</td><td>${esc(g.reached ? fd(g.reached) : "—")}</td><td><span class="badge ${g.status}">${status(g)}</span>${g.saved_on_record === false ? `<br><small class="muted">${T("Saved so far not confirmed: counted from ₹0", "अब तक की बचत की पुष्टि नहीं: ₹0 से गिना")}</small>` : ""}</td></tr>`).join("") + "</tbody>";
+    e.baseline.goals.map(g => `<tr><th scope="row">${esc(/^emergency fund/i.test(g.goal) ? T("Emergency fund", "इमरजेंसी फंड") : g.goal.replace(/\s*\([^)]*\)\s*$/, ""))}</th><td>${rupee(g.target_amount)}</td><td>${esc(fd(g.target_date))}</td><td>${esc(g.reached ? fd(g.reached) : "—")}</td><td><span class="badge ${g.status}">${status(g)}</span>${g.saved_on_record === false ? `<br><small class="muted">${T("Saved so far not confirmed: counted from ₹0", "अब तक की बचत की पुष्टि नहीं: ₹0 से गिना")}</small>` : ""}</td></tr>`).join("") + "</tbody>";
   const a = e.assumptions;
   $("#x-assume").textContent = T(`Assumptions: savings grow ${a.goal_return_pct}% a year, inflation ignored, emergency fund = ${a.emergency_fund_months} months of costs, plan starts ${fd(a.plan_starts)}. `,
     `मान्यताएँ: बचत ${a.goal_return_pct}% सालाना बढ़ती है, महँगाई नहीं गिनी गई, इमरजेंसी फंड = ${a.emergency_fund_months} महीने का खर्च, योजना ${fd(a.plan_starts)} से शुरू। `)

@@ -6,6 +6,7 @@ Expected values are worked out by hand in the comments, not copied from the code
 No API key is used: anything that needs the AI is checked only for how it reports being unavailable.
 """
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -91,7 +92,7 @@ def test_01_rohit_as_printed():
     # one emergency-fund target: 6 x 44,749.93 = 2,68,499.58 -> goal rounded to 2,68,000, used everywhere
     # 2026-12 audit follow-up: a bank balance is no longer assumed to be emergency savings (not confirmed until the user says)
     assert ef["target"] == p["goals"][0]["target_amount"] == 268_000 and ef["current_source"] == "not_confirmed"
-    assert "₹2,68,000 target" in out["answer"]     # Indian digit grouping, as on the page
+    assert "Target ₹2,68,000" in out["answer"]     # Indian digit grouping, as on the page
     assert "After the change" not in out["answer"] and "overdrawn by ₹14,610" in out["answer"]
 
 
@@ -292,7 +293,7 @@ def test_20_safe_to_spend_never_says_after_the_change():
     out = run(clean_profile(), "safe_to_spend")
     e = out["engine"]
     assert e["change"]["is_what_if"] is False and "After the change" not in out["answer"]
-    assert "Safe to spend this month" in out["answer"]
+    assert re.search(r"Safe to spend ₹[\d,]+: money in ₹", out["answer"])   # one equation, every deduction shown
     assert any("changed nothing" in r for r in G.check("After the change you keep ₹20,000.", e, {}, "q", "en"))
 
 

@@ -280,7 +280,7 @@ def handle(raw: bytes, explain=None):
         code = os.environ.get("ACCESS_CODE")  # optional: keeps strangers from spending your API credit
         if code and body.get("access_code") != code:
             return 401, {"error": "wrong access code"}
-        profile = clean_profile(body.get("profile"), min_goals=0 if body.get("action") == "chat" else 1)   # the chat asks for goals
+        profile = clean_profile(body.get("profile"), min_goals=0)   # no goals is valid: nothing is set aside for goals
         question = _text(body.get("question"), "question", MAX_QUESTION) if body.get("action") != "chat" else ""
         if body.get("action") == "understand":
             if profile["language"] == "hi":  # Hindi chosen: Sarvam turns the typed question into English

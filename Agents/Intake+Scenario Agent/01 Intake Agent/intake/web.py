@@ -66,8 +66,8 @@ def clean_header(h):
 def clean_goals(goals):
     if goals is None:
         return None
-    if not isinstance(goals, list) or not 1 <= len(goals) <= 8:
-        raise ValueError("add 1 to 8 goals")
+    if not isinstance(goals, list) or len(goals) > 8:   # [] is a real answer: the user has deleted every goal
+        raise ValueError("add up to 8 goals")
     out = []
     for g in goals:
         g = g if isinstance(g, dict) else {}

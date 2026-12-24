@@ -528,7 +528,7 @@ function persist() {
     up.goals = p.goals.filter(g => g.name && g.target_amount && g.target_date);
     if (up.from_upload) sessionStorage.setItem("fs_upload_profile", JSON.stringify(up));
     const acct = await FS.load().catch(() => null);
-    if (acct) await FS.save({snapshot: up, field_meta: meta, ...(up.goals.length ? {goals: up.goals} : {})}).catch(() => {});
+    if (acct) await FS.save({snapshot: up, field_meta: meta, goals: up.goals}).catch(() => {});   // deleting the last goal is saved too
   }, 400);
 }
 

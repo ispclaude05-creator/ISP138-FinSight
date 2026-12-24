@@ -218,6 +218,7 @@ tr.changed td.ed,tr.changed td .cat{box-shadow:inset 3px 0 0 var(--blue)}
         <button type="button" class="link danger" id="cancel">Cancel and delete statement</button>
         <button type="button" class="go" id="confirm">Confirm snapshot</button>
       </div>
+      <p class="note" id="replaces" hidden style="margin-top:12px"></p>
       <p class="note err" id="err2" role="alert" hidden style="margin-top:12px"></p>
     </section>
   </div>
@@ -540,6 +541,7 @@ $("#efNone").onclick = () => { $("#efSaved").value = "0"; efStateText(); };
 $("#efSaved").addEventListener("input", efStateText);
 
 function renderSnap() {
+  replacesNote();
   const p = profile, L = draft.labels, m = p.period.months;
   $("#months").textContent = m === 1 ? "1 month" : `${m} months`;
   const row = (title, sub, v) => `<div class="line"><span>${esc(title)}</span><small>${esc(sub)}</small><strong>${money(v)}</strong></div>`;
@@ -567,14 +569,17 @@ $("#confirm").onclick = async () => {
     const acct = await FS.load().catch(() => null);   // signed in: use the goals and language from account setup
     const efText = $("#efSaved").value.trim().replace(/[,₹\s]/g, ""), ef = efText === "" ? null : Number(efText);
     if (ef !== null && !(Number.isFinite(ef) && ef >= 0)) { $("#efSaved").focus(); return fail("Emergency savings must be an amount in ₹, like 50000.", "#err2"); }
+    // the account's goal list as it is now, even empty: the server only suggests a goal when no list is sent
     const out = await api({action: "snapshot", header: finalHeader(), lines: finalLines().map(({id, status, ...l}) => l),
-      ...(acct?.goals?.length ? {goals: acct.goals} : {}), language: FS.lang(), ...(ef !== null ? {emergency_savings: ef} : {})});
+      ...(Array.isArray(acct?.goals) ? {goals: acct.goals} : {}), language: FS.lang(), ...(ef !== null ? {emergency_savings: ef} : {})});
     const who = (await FS.user().catch(() => null))?.email || "";   // whose upload this is: never shown to another account
     sessionStorage.setItem("fs_upload_profile", JSON.stringify({...out.profile, owner: who, confirmed_at: new Date().toISOString()}));
     // this tab only, for the dashboard and the chat's questions about transactions; never saved to the account
     sessionStorage.setItem("fs_upload_lines", JSON.stringify(finalLines().map(l => ({date: l.date, description: l.description, amount: l.amount, category: l.category, label: labelOf(l) || l.category, basis: l.basis, one_off: !!l.one_off}))));
-    if (acct) await FS.save({snapshot: out.profile, snapshot_at: new Date().toISOString()});   // monthly totals only, never the statement
+    const at = new Date().toISOString();
+    if (acct) await FS.save({snapshot: out.profile, snapshot_at: at});   // monthly totals only, never the statement; throws if not stored
     draft = null; pdfB64 = "";
+    if (FROM_PROFILE) { sessionStorage.setItem("fs_profile_upload_done", acct ? at : ""); location.href = "/profile#overview"; return; }
     location.href = "/future#whatif";   // straight to the chat; the dashboard is reached from the home page or the menu
   } catch (e) { fail(e.message, "#err2"); }
 };
@@ -583,6 +588,27 @@ $("#cancel").onclick = () => {
   $("#file").value = ""; $("#pw").value = ""; $("#dropText").textContent = "Drop your bank statement (PDF)";
   $("#step2").hidden = true; $("#empty").hidden = false; status("Statement deleted from this page. Nothing was stored."); window.scrollTo({top: 0});
 };
+
+// ---------- from Profile: the PDF chosen there, read here exactly like one chosen on this page ----------
+const FROM_PROFILE = new URLSearchParams(location.search).get("from") === "profile";
+async function fromProfile() {
+  const raw = sessionStorage.getItem("fs_pending_statement"); sessionStorage.removeItem("fs_pending_statement");
+  if (!FROM_PROFILE || !raw) return;
+  const p = JSON.parse(raw), who = (await FS.user().catch(() => null))?.email || "";
+  if (p.owner !== who) return;   // chosen under another account in this tab: never read it for this one
+  start(new File([Uint8Array.from(atob(p.b64), c => c.charCodeAt(0))], p.name, {type: "application/pdf"}));
+}
+fromProfile();
+// a newer statement for a returning user: say plainly what Confirm will replace, and when it looks like the same one
+let savedP = null;
+async function replacesNote() {
+  const old = (await (savedP ||= FS.load().catch(() => null)))?.snapshot, el = $("#replaces");
+  el.hidden = !old || !profile; if (el.hidden) return;
+  const same = old.period?.first_day === profile.period?.first_day && old.period?.last_day === profile.period?.last_day
+    && old.balances?.closing === profile.balances?.closing;
+  el.textContent = same ? `This looks like the statement you already saved (${fdate(old.period.first_day)} – ${fdate(old.period.last_day)}). Confirming saves the same period again; nothing is added twice.`
+    : `Confirming replaces your saved snapshot (${fdate(old.period?.first_day || old.period?.end)} – ${fdate(old.period?.last_day || old.period?.end)}) with this statement. Until then, nothing changes.`;
+}
 
 // ---------- wiring ----------
 $("#file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; start(f); };   // cleared so picking the same file again still works

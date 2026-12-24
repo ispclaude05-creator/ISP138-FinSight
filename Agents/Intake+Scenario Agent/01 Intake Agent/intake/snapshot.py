@@ -129,7 +129,8 @@ def build(header: dict, lines: list, goals: list | None = None, language="en", p
         "spending": {"monthly_total": round(sum(spend.values()), 2), "by_category": spend},
         "sip": sip,
         "investments": {"mf_total_value": 0, "holdings_count": 0},
-        "goals": goals or [{"name": "Emergency fund (6 months of expenses)",
+        # no goal list sent (no account): suggest an emergency fund; a list sent, even empty, is the user's own
+        "goals": goals if goals is not None else [{"name": "Emergency fund (6 months of expenses)",
                             "target_amount": round(outflow * 6, -3),
                             "target_date": f"{int(end[:4]) + 1}-{end[5:7]}"}],
         "question": "",

@@ -33,6 +33,10 @@
 .stat.dark{background:var(--navy);border-color:transparent;color:#fff}
 .stat.dark small,.stat.dark span{color:var(--pale)}
 .snapline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line2);font-size:14px}
+.upbtn{display:inline-flex;margin-top:12px;cursor:pointer}.upbtn input{position:absolute;opacity:0;width:1px;height:1px}
+.upbtn span{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:14px;border-radius:12px;padding:10px 16px;background:var(--grad);color:#fff;box-shadow:0 10px 24px -12px rgba(10,65,116,.8)}
+.upbtn:focus-within span{outline:3px solid var(--sky);outline-offset:2px}
+.upnow{margin:10px 0 0;font-size:14px}.hint.small{font-size:12.5px;margin-top:10px}
 .snapline:first-child{border-top:0}.snapline strong{font-variant-numeric:tabular-nums}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 a.btn{display:inline-flex;align-items:center;font-weight:600;font-size:14px;border-radius:12px;border:1px solid rgba(41,70,108,.28);padding:10px 16px;background:#fff;text-decoration:none;color:var(--cobalt);transition:transform .2s var(--ease)}
@@ -78,6 +82,15 @@ a.btn.go{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0
   <section class="card panel" data-panel="overview" aria-labelledby="h-ov">
     <h2 id="h-ov">At a glance</h2>
     <div class="stats" id="stats"></div>
+  </section>
+  <section class="card panel" data-panel="overview" aria-labelledby="h-up" id="statement">
+    <h2 id="h-up">Upload bank statement</h2>
+    <p class="hint">Upload your latest bank statement to update your financial picture.</p>
+    <p class="upnow" id="upNow"></p>
+    <p class="note ok" id="upOk" role="status" hidden></p>
+    <p class="note err" id="upErr" role="alert" hidden></p>
+    <label class="upbtn"><input type="file" id="upFile" accept="application/pdf,.pdf"><span>Choose a PDF statement</span></label>
+    <p class="hint small">The same checks as your first upload: we read it, you review and correct the figures, and nothing replaces your saved snapshot until you confirm.</p>
   </section>
   <section class="card panel" data-panel="overview" aria-labelledby="h-snap">
     <div class="cardhead"><h2 id="h-snap">Your saved snapshot</h2></div>
@@ -180,13 +193,34 @@ function drawWho() {
   const goals = data.goals || [], next = [...goals].sort((a, b) => a.target_date.localeCompare(b.target_date))[0];
   $("#stats").innerHTML = [
     ["dark", "Goals", String(goals.length), goals.length ? `${goals.length === 1 ? "goal" : "goals"} on your list` : "Add one in My goals"],
-    ["", "Next goal", next ? esc(next.name) : "—", next ? `${rupee(next.target_amount)} by ${esc(next.target_date)}` : ""],
-    ["", "Saved snapshot", data.snapshot ? "Saved" : "None yet", data.snapshot ? `Statement up to ${esc(data.snapshot.period?.end || "—")}` : "Upload a statement"],
+    ["", "Next goal", next ? esc(next.name) : "No goals added", next ? `${rupee(next.target_amount)} by ${esc(FS.fdate(next.target_date))}` : "Add one in My goals"],
+    ["", "Saved snapshot", data.snapshot ? "Saved" : "None yet", data.snapshot ? esc(period(data.snapshot)) : "Upload a statement"],
     ["", "Take-home", data.snapshot?.income?.salary_monthly ? rupee(data.snapshot.income.salary_monthly) : data.take_home ? rupee(data.take_home) : "—", "a month"],
   ].map(([c, l, v, sub]) => `<div class="stat tilt ${c}"><small>${l}</small><strong>${v}</strong><span>${sub}</span></div>`).join("");
 }
 
+const period = p => p?.period?.start ? (p.period.start === p.period.end ? FS.fdate(p.period.start) : `${FS.fdate(p.period.start)} – ${FS.fdate(p.period.end)}`) : FS.fdate(p?.period?.end);
+function drawUpload() {
+  $("#upNow").textContent = data.snapshot ? `Current statement: ${period(data.snapshot)} · uploaded ${nice(data.snapshot_at || data.updated_at)}` : "No statement uploaded yet.";
+  // back from /upload: say "saved" only if the stored account holds the snapshot that page saved
+  const done = sessionStorage.getItem("fs_profile_upload_done"); if (done === null) return;
+  sessionStorage.removeItem("fs_profile_upload_done");
+  if (done && data.snapshot_at === done) say("#upOk", `✓ New statement processed and saved: ${period(data.snapshot)}. Your dashboard and what-ifs now use it.`);
+  else say("#upErr", "We couldn't confirm your new statement was saved, so your previous snapshot is unchanged. Please upload it again.");
+}
+// hand the PDF to the upload page in this tab: the same reading, checks, review and Confirm as a first upload
+$("#upFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; say("#upErr", ""); say("#upOk", ""); if (!f) return;
+  if (f.size > 3_000_000) return say("#upErr", "That file is bigger than 3 MB. Try the PDF your bank emailed you.");   // sessionStorage can't hold more
+  const buf = new Uint8Array(await f.arrayBuffer()); let bin = "";
+  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  try { sessionStorage.setItem("fs_pending_statement", JSON.stringify({name: f.name, b64: btoa(bin), owner: me.email})); }
+  catch { return say("#upErr", "Couldn't open that file here. Use Upload a newer statement below instead."); }
+  location.href = "/upload?from=profile";
+};
+
 function drawSnap() {
+  drawUpload();
   const p = data.snapshot;
   if (!p) {
     $("#snapWhen").textContent = "Nothing saved yet. Upload a statement and confirm the snapshot; we save only the monthly totals.";
@@ -194,7 +228,7 @@ function drawSnap() {
     $("#snapBtns").innerHTML = '<a class="btn go" href="/upload">Upload a statement</a>'; return;
   }
   $("#delSnap").disabled = false;
-  $("#snapWhen").textContent = `Confirmed ${nice(data.snapshot_at || data.updated_at)} · statement up to ${p.period?.end || "—"}. Monthly averages.`;
+  $("#snapWhen").textContent = `Confirmed ${nice(data.snapshot_at || data.updated_at)} · statement ${period(p) || "—"}. Monthly averages.`;
   const rows = [["Take-home salary", p.income?.salary_monthly], ["Other income", p.income?.other_income_monthly], ["Rent", p.fixed?.rent_monthly],
     ["Loan EMIs", p.fixed?.emi_monthly_total], ["Sent to family", p.fixed?.family_monthly_total], ["Credit-card bill", p.fixed?.credit_card_bill_monthly],
     ["Day-to-day spending", p.spending?.monthly_total], [`SIP (${p.sip?.status || "none"})`, p.sip?.monthly], ["Bank balance at the end", p.balances?.closing]];
@@ -220,10 +254,14 @@ $("#saveAbout").onclick = () => {
 
 // goals: usable at once, filled in when the account loads
 const editor = FS.goalIdeas($("#ideas"), $("#goals"), [], m => say("#errG", m));
-$("#saveGoals").onclick = () => {
-  const goals = editor.read(), m = FS.goalProblem(goals); if (m) return say("#errG", m);
+$("#saveGoals").onclick = async () => {
+  const goals = editor.read(), m = FS.goalProblem(goals, 0); if (m) return say("#errG", m);
   const patch = {goals}; if (data.snapshot) patch.snapshot = {...data.snapshot, goals};   // what-ifs use the new goals right away
-  save(patch, "#errG", "#savedG");
+  say("#errG", "");
+  try { await FS.save(patch); }
+  catch (e) { say("#errG", `Couldn't save your goals, so nothing was changed. ${e.message || "Try again."}`); return; }
+  // read back what was stored, so the list and the overview show the source of truth, not what the form held
+  data = await FS.load(); editor.set(data.goals || []); drawWho(); drawSnap(); flash("#savedG");
 };
 
 // settings

@@ -28,9 +28,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#020b16;font-fam
 #title{position:absolute;left:176px;top:34px;height:70px;display:flex;align-items:center;gap:20px}
 #num{font-family:'Bricolage Grotesque';font-weight:800;font-size:46px;color:#E5B66F}
 #dash{width:34px;height:2px;background:rgba(255,255,255,.5)}
-#ttl{font-family:'Bricolage Grotesque';font-weight:700;font-size:44px;letter-spacing:-.5px;white-space:nowrap}
+#ttl{font-family:'Bricolage Grotesque';font-weight:700;font-size:40px;letter-spacing:-.5px;white-space:nowrap}
 #steps{position:absolute;right:176px;top:54px;display:flex;gap:10px}
-#steps span{font-size:15px;font-weight:600;letter-spacing:1px;padding:7px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55)}
+#steps span{font-size:13px;font-weight:600;letter-spacing:1px;padding:6px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55)}
 #steps span.on{background:#E5B66F;border-color:#E5B66F;color:#06182c}
 /* montage */
 #words{position:absolute;left:150px;top:300px;width:620px}
@@ -47,6 +47,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#020b16;font-fam
 #eline2{position:absolute;left:0;right:0;text-align:center;font-size:30px;font-weight:600;color:#E5B66F}
 #eurl{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;font-weight:600;padding:14px 30px;border-radius:40px;border:1px solid rgba(229,182,111,.5);background:rgba(229,182,111,.08);color:#fff;white-space:nowrap}
 #disc{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-size:20px;color:#8ea6bf;letter-spacing:.3px}
+#sub{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);max-width:1380px;padding:12px 26px;border-radius:14px;background:rgba(2,11,22,.80);color:#fff;font-size:31px;font-weight:600;line-height:1.3;text-align:center;opacity:0}
+#fine{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:15px;color:rgba(255,255,255,.55);letter-spacing:.3px}
 #black{position:absolute;inset:0;background:#000;pointer-events:none}
 </style></head><body>
 <div id="bg"></div><div id="grid"></div>
@@ -65,7 +67,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#020b16;font-fam
 
 <div class="layer" id="L2">
   <div id="title"><span id="num">01</span><span id="dash"></span><span id="ttl">Upload your statement</span></div>
-  <div id="steps"><span>01 UPLOAD</span><span>02 UNDERSTAND</span><span>03 EXPLORE</span></div>
+  <div id="steps"><span>01 UPLOAD</span><span>02 SAFE TO SPEND</span><span>03 GOALS</span><span>04 WHAT-IF</span><span>05 ADVICE</span></div>
   <div id="win"><div id="chrome"><i></i><i></i><i></i><div id="url"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 0 0-8 0z" fill="#7f97b2"/></svg><span>finsight-intake-scenario.vercel.app<b id="path">/dashboard</b></span></div></div>
     <div id="view"><img id="live"></div></div>
 </div>
@@ -88,6 +90,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#020b16;font-fam
   <div id="eurl">finsight-intake-scenario.vercel.app</div>
   <div id="disc">For educational purposes only. Not SEBI investment advice.</div>
 </div>
+<div id="sub"></div><div id="fine">For educational purposes only. Not SEBI investment advice.</div>
 <div id="black"></div>
 
 <script>
@@ -109,20 +112,24 @@ function cam(keys, f) {
   return keys[keys.length - 1].slice(1);
 }
 
-const titles = {s2: ['01', 'Upload your statement'], s3: ['02', 'See the bigger picture'], s4: ['03', 'Explore your financial future']};
+const titles = {s2: ['01', 'Upload & confirm your statement'], s3: ['02', "Know what's safe to spend"], s4: ['03', "Set a goal. See when you'll get there."], s5: ['04', 'Ask “what if?”'], s6: ['05', 'Advice you can trust']};
+const LIVE = ['s2', 's3', 's4', 's5', 's6'];
 let lastSrc = '';
 window.render = async t => {
   const S = T.scenes, imgs = [];
-  for (const id of ['L1', 'L2', 'L5', 'L6']) $(id).style.opacity = 0;
+  for (const id of ['L1', 'L2', 'L6']) $(id).style.opacity = 0;
   $('black').style.opacity = Math.max(1 - t/0.8, seg(t, T.end - 1.0, T.end));
   // decorative lines (no data) draw in during the intro, fade later
   const dl = 2400; $('line').style.strokeDasharray = dl; $('line').style.strokeDashoffset = dl*(1 - eo(seg(t, 0.2, 3.2)));
   $('line2').style.strokeDasharray = dl; $('line2').style.strokeDashoffset = dl*(1 - eo(seg(t, 0.6, 3.8)));
-  $('deco').style.opacity = 1 - seg(t, S.s2.start - .6, S.s2.start) + seg(t, S.s5.start, S.s5.start + 1)*.6 - seg(t, S.s6.start, S.s6.start + 1)*.6 + seg(t, S.s6.start + 2.5, S.s6.start + 4)*.8;
+  $('deco').style.opacity = 1 - seg(t, S.s2.start - .9, S.s2.start - .3) + seg(t, S.end.start + 2.5, S.end.start + 4)*.8;
+  const sb = T.subs.find(x => t >= x[0] && t < x[1]); $('sub').style.opacity = sb ? Math.min(1, (t - sb[0])/.15, (sb[1] - t)/.15) : 0; if (sb) $('sub').textContent = sb[2];
+  $('fine').style.opacity = 1 - seg(t, S.end.start, S.end.start + .5);
 
   // ---------- S1 intro ----------
-  if (t < S.s2.start + 0.6) {
-    const L = $('L1'); L.style.opacity = 1 - seg(t, S.s2.start - .5, S.s2.start + .1);
+  if (t < S.s2.start) {
+    const L = $('L1'); L.style.opacity = 1 - seg(t, S.s2.start - 1.0, S.s2.start - .4);
+    { const t0 = t; t = t*1.15;
     const m = eo(seg(t, 0.5, 1.6)), up = io(seg(t, 4.3, 5.6));
     const mx = 960 - 75 - 255*eo(seg(t, 1.5, 2.5)), my = 400 - 210*up;
     $('mark').style.cssText = `left:${mx}px;top:${my - 75}px;opacity:${m};transform:scale(${.6 + .4*m - .35*up})`;
@@ -133,12 +140,13 @@ window.render = async t => {
     $('tag').style.cssText = `top:${560 - 260*up}px;opacity:${eo(g)};filter:blur(${14*(1 - eo(g))}px);letter-spacing:${6*(1 - eo(g)) - 1}px;transform:scale(${1 - .25*up})`;
     const gl = eo(seg(t, 4.5, 7.2));
     $('glimpse').style.cssText = `top:${1100 - 640*gl}px;opacity:${seg(t, 4.5, 5.4)};filter:blur(${10*(1 - gl)}px);transform:perspective(1800px) rotateX(${24 - 14*gl}deg) scale(${.9 + .06*gl})`;
+      t = t0; }
   }
 
   // ---------- S2–S4 live window ----------
-  if (t >= S.s2.start - .6 && t < S.s5.start + .2) {
-    const L = $('L2'); L.style.opacity = seg(t, S.s2.start - .5, S.s2.start + .1) * (1 - seg(t, S.s5.start - .7, S.s5.start));
-    const id = t < S.s3.start ? 's2' : t < S.s4.start ? 's3' : 's4', sc = S[id];
+  if (t >= S.s2.start - .4 && t < S.end.start + .2) {
+    const L = $('L2'); L.style.opacity = seg(t, S.s2.start - .4, S.s2.start + .2) * (1 - seg(t, S.end.start - .7, S.end.start));
+    const id = [...LIVE].reverse().find(k => t >= S[k].start) || 's2', sc = S[id];
     let f = Math.floor((t - sc.start)*30*sc.rate); f = Math.max(0, Math.min(f, sc.frames - 1));
     const src = `cap/${id}/${String(f).padStart(5, '0')}.jpg`;
     if (src !== lastSrc) { $('live').src = src; lastSrc = src; imgs.push($('live')); }
@@ -146,33 +154,18 @@ window.render = async t => {
     const [s, fx, fy] = cam(CAM[id], f), k = 1568/1920;
     const tx = cl(784 - fx*k*s, 1568 - 1568*s, 0), ty = cl(441 - fy*k*s, 882 - 882*s, 0);
     $('live').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
-    const intro = eo(seg(t, S.s2.start - .5, S.s2.start + .6)), out = io(seg(t, S.s5.start - .8, S.s5.start));
+    const intro = eo(seg(t, S.s2.start - .4, S.s2.start + .6)), out = io(seg(t, S.end.start - .8, S.end.start));
     $('win').style.transform = `translateY(${60*(1 - intro)}px) scale(${(.96 + .04*intro)*(1 - .12*out)})`;
     // title: slide in at each scene start
     const [n, ttl] = titles[id], ti = eo(seg(t, sc.start + (id === 's2' ? -.2 : 0), sc.start + .7));
     $('num').textContent = n; $('ttl').textContent = ttl;
     $('title').style.opacity = ti; $('title').style.transform = `translateX(${-30*(1 - ti)}px)`;
-    [...$('steps').children].forEach((e, i) => e.className = i === ['s2', 's3', 's4'].indexOf(id) ? 'on' : '');
+    [...$('steps').children].forEach((e, i) => e.className = i === LIVE.indexOf(id) ? 'on' : '');
   }
 
-  // ---------- S5 montage: real screens ----------
-  if (t >= S.s5.start - .3 && t < S.s6.start + .6) {
-    const a = S.s5.start, L = $('L5'); L.style.opacity = seg(t, a - .3, a + .4) * (1 - seg(t, S.s6.start - .5, S.s6.start + .3));
-    const b1 = a, b2 = a + 3.6, b3 = a + 7.2;
-    [['w1', b1], ['w2', b2], ['w3', b3]].forEach(([w, s]) => { const v = eo(seg(t, s + .1, s + .8)), done = t > S.s6.start - 2.4;
-      $(w).style.opacity = v; $(w).style.transform = `translateY(${30*(1 - v)}px)`; $(w).className = (t < s + 3.6 || done) ? '' : 'mut'; });
-    const card = (el, x, y, w, h, s0, s1, iw, ih, py0, py1) => { const e = $(el), v = io(seg(t, s0, s0 + .9)), o = 1 - io(seg(t, s1 - .6, s1));
-      e.style.cssText = `left:${x}px;top:${y + 50*(1 - v)}px;width:${w}px;height:${h}px;opacity:${Math.min(v, o)};transform:scale(${.97 + .03*v + .02*seg(t, s0, s1)})`;
-      const im = e.firstChild; im.style.width = iw + 'px'; im.style.top = -(py0 + (py1 - py0)*io(seg(t, s0, s1))) + 'px'; };
-    card('c1', 840, 170, 540, 519, b1, b2 + .4, 540, 0, 0, 0);
-    card('c2', 1170, 470, 620, 444, b1 + .6, b2 + .4, 620, 0, 0, 0);
-    card('c3', 840, 140, 960, 800, b2, b3 + .4, 1400, 0, 560, 1100);
-    card('c4', 840, 265, 980, 551, b3, S.s6.start + .3, 980, 0, 0, 0);
-  }
-
-  // ---------- S6 closing ----------
-  if (t >= S.s6.start - .4) {
-    const a = S.s6.start, L = $('L6'); L.style.opacity = seg(t, a - .4, a + .2);
+    // ---------- S6 closing ----------
+  if (t >= S.end.start - .4) {
+    const a = S.end.start, L = $('L6'); L.style.opacity = seg(t, a - .4, a + .2);
     const z = io(seg(t, a + .6, a + 3.4)), fade = seg(t, a + 2.4, a + 3.6);
     $('endshot').style.cssText = `left:${176 + 380*z}px;top:${162 + 260*z}px;width:${1568 - 760*z}px;height:${882 - 430*z}px;opacity:${1 - fade};filter:blur(${6*fade}px)`;
     const m = eo(seg(t, a + 3.0, a + 4.0));

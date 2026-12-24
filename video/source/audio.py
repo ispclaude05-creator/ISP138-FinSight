@@ -1,7 +1,7 @@
 # Builds mix.wav: voiceover + original synthesized score + soft sfx. Usage: python3 audio.py <scratchdir>
 import sys, json, numpy as np, soundfile as sf
 D = sys.argv[1]; SR = 48000
-TL = json.load(open(f'{D}/timeline.json')); END = TL['end']; S = {k: v['start'] for k, v in TL['scenes'].items()}
+TL = json.load(open(f'{D}/timeline.json')); END = TL['end']; S = {k: v['start'] for k, v in TL['scenes'].items()}; R = {k: v.get('rate', 1) for k, v in TL['scenes'].items()}
 N = int(END * SR) + SR; rng = np.random.default_rng(7)
 t_all = np.arange(N) / SR
 
@@ -21,7 +21,7 @@ def lowpass(x, fc):
 
 # ---------------- voiceover ----------------
 vo = np.zeros(N); voice_on = np.zeros(N)
-VO_AT = [0.7, S['s2'] + 0.6, S['s3'] + 0.6, S['s4'] + 0.7, S['s5'] + 0.55, S['s6'] + 1.4]
+VO_AT = TL['voAt']
 for i, at in enumerate(VO_AT, 1):
     x, sr = sf.read(f'{D}/vo/s{i}.wav'); x = resample(x, sr); x = x / np.max(np.abs(x)) * 0.70
     place(vo, x, at); voice_on[int(at * SR):int(at * SR) + len(x)] = 1
@@ -34,7 +34,7 @@ CH = [[50, 57, 61, 64, 66], [47, 54, 57, 61, 62], [43, 50, 54, 57, 62], [45, 52,
 pad = np.zeros(N); arp = np.zeros(N); bass = np.zeros(N)
 nbars = int(END / bar) + 2
 for b in range(nbars):
-    t0 = b * bar; c = CH[b % 4] if t0 < S['s6'] + 2 else CH[0]
+    t0 = b * bar; c = CH[b % 4] if t0 < S['end'] + 2 else CH[0]
     L = int((bar + 1.6) * SR); tt = np.arange(L) / SR
     env = np.minimum(1, tt / 0.9) * np.minimum(1, np.maximum(0, (bar + 1.6 - tt) / 1.6))
     for m in c:
@@ -90,12 +90,18 @@ def chime(at, g=0.07):
     y = sum(a * np.sin(2 * np.pi * f(m) * tt) * np.exp(-tt / d) for m, a, d in [(74, 1, .9), (81, .6, .7), (86, .35, .5)])
     place(fx, y * np.minimum(1, tt / 0.01) * g, at)
 
-whoosh(S['s2'], 1.0, 0.11); whoosh(S['s3'], 0.7, 0.05); whoosh(S['s4'], 0.7, 0.05)
-whoosh(S['s5'], 1.0, 0.11); whoosh(S['s6'] + 0.6, 1.4, 0.09)
-chime(1.6); chime(S['s6'] + 3.1, 0.06)
-for fr in (64, 118, 317): click(S['s2'] + fr / 30)
-for fr in (67, 127, 355, 436, 547): click(S['s4'] + fr / 36)
-for fr in range(360, 399): tick(S['s4'] + fr / 36)
+whoosh(S['s2'] - .3, 1.0, 0.11)
+for k in ('s3', 's4', 's5', 's6'): whoosh(S[k], 0.7, 0.05)
+whoosh(S['end'] + 0.6, 1.4, 0.09)
+chime(1.6); chime(S['end'] + 3.1, 0.06)
+at = lambda k, f: S[k] + f / (30 * R[k])   # capture frame -> video time
+CLICKS = {'s2': (55, 105, 354), 's3': (214, 259, 339), 's4': (31, 127, 185, 239, 287, 329), 's5': (31, 111, 207), 's6': (61, 111)}
+TYPING = {'s3': [(264, 302)], 's4': [(36, 91), (190, 203)], 's5': [(36, 75)]}
+for k, fs in CLICKS.items():
+    for f in fs: click(at(k, f))
+for k, spans in TYPING.items():
+    for a0, a1 in spans:
+        for f in range(a0, a1): tick(at(k, f))
 
 mix = vo + mus + fx
 mix = mix / np.max(np.abs(mix)) * 0.89

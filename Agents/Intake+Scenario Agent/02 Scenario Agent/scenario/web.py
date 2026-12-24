@@ -4,6 +4,7 @@ import json
 import math
 import os
 import re
+from datetime import date
 
 from . import agent, reader, sarvam
 from . import config as C
@@ -39,6 +40,14 @@ def _text(v, name, limit):
     return v.strip()
 
 
+def _day(v):
+    """An ISO date (the statement's printed first or last day), or None."""
+    try:
+        return date.fromisoformat(v).isoformat() if isinstance(v, str) and len(v) == 10 else None
+    except ValueError:
+        return None
+
+
 def clean_profile(d, min_goals=1):
     if not isinstance(d, dict):
         raise ValueError("profile missing")
@@ -57,7 +66,8 @@ def clean_profile(d, min_goals=1):
     ef = g("emergency_fund", "amount")
     return {
         "case_id": str(g("case_id") or "custom")[:20],
-        "period": {"end": _ym(g("period", "end"), "period.end")},
+        "period": {"end": _ym(g("period", "end"), "period.end"), "first_day": _day(g("period", "first_day")),
+                   "last_day": _day(g("period", "last_day"))},
         "flags": flags,
         # a typed-in profile has no statement to check; an uploaded one carries the intake's quality status
         "reconciles": (status == "reconciled") if status else "balance_mismatch" not in flags,

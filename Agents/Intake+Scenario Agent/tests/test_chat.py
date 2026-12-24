@@ -129,7 +129,8 @@ def test_B_emergency_fund_says_what_it_assumed():
     r = Chat(p, lines).say("Am I financially prepared for an emergency?")
     ef = r["data"]["emergency_fund"]
     assert rs(ef["target"]) in r["reply"] and f"{ef['cover_months']} months" in r["reply"]
-    assert "counted your whole bank balance" in r["reply"]
+    # 2026-12 audit: the assumption is named exactly (this statement's closing balance), not "your whole bank balance"
+    assert "counted this statement's closing balance as emergency savings" in r["reply"]
 
 
 def test_B_vacation_asks_for_the_cost_instead_of_guessing():

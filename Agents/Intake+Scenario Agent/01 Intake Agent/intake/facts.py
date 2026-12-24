@@ -11,7 +11,7 @@ FIELDS = {
     "fixed.rent_monthly": "Rent", "fixed.emi_monthly_total": "Loan EMIs", "fixed.family_monthly_total": "Sent to family",
     "fixed.credit_card_bill_monthly": "Credit-card bill", "spending.monthly_total": "Day-to-day spending",
     "balances.closing": "Bank balance today", "sip.status": "SIP status", "sip.monthly": "SIP amount",
-    "investments.mf_total_value": "Mutual funds value",
+    "investments.mf_total_value": "Mutual funds value", "emergency_fund.amount": "Emergency savings",
 }
 HYPOTHETICAL = re.compile(
     r"\b(what if|what happens|if i|if my|suppose|imagine|assume|would|could|can i|should i|let'?s say|"
@@ -28,6 +28,7 @@ RULES = [
     ("fixed.emi_monthly_total", r"\bemis?\b|loan (?:payment|repayment|instal+ment)"),
     ("fixed.family_monthly_total", r"\b(send|sent|give|transfer)\b.{0,20}\b(home|family|parents|mom|dad|mother|father)\b|\bfamily\b"),
     ("fixed.credit_card_bill_monthly", r"credit[- ]card|card bill"),
+    ("emergency_fund.amount", r"\bemergency (fund|savings?)\b|\bfor emergencies\b"),   # what is saved, not the goal target
     ("balances.closing", r"\b(bank )?balance\b|\bin (my|the) (bank|account)\b|\bsavings account\b"),
     ("income.other_income_monthly", r"\b(other|side|freelance|extra|rental) income\b|\bside hustle\b|\bfreelanc\w*"),
     # only the user's own pay: "I paid 29000 for a laptop" or "my wife earns 29000" is not a salary
@@ -71,7 +72,7 @@ def extract(text):
             if field in used:
                 continue
             c = re.search(cue, clause, re.I)
-            if not c:
+            if not c or field == "emergency_fund.amount" and re.search(r"\b(target|goal|need|want|plan)\b", clause, re.I):
                 continue
             v = amount(clause[c.start():]) if amount(clause[c.start():]) is not None else amount(clause)
             if v is None:

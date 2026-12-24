@@ -491,7 +491,7 @@ function tr(t) {
   for (const [re, out] of HI.patterns) { const m = k.match(re); if (m) return t.replace(t.trim(), out.replace(/\$(\d)/g, (_, i) => HI.strings[m[i]] || m[i])); }
   return null;
 }
-const skip = el => el.closest?.("textarea, script, style, [data-noi18n], .msg.me, .answer, [lang]:not(html)");
+const skip = el => !el || el.closest?.("textarea, script, style, [data-noi18n], .msg.me, .answer, [lang]:not(html)");
 function translate(root = document.body) {
   if (lang() !== "hi" || !HI) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

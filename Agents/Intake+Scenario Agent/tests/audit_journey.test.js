@@ -16,15 +16,18 @@ const account = (email, extra = {}) => `localStorage.getItem("fs_test_switched")
     field_meta: {"income.salary_monthly": {source: "conversation", status: "confirmed", value: 29000}}, ...extra})}));
   localStorage.setItem("fs_motion", "off");`;
 
-async function upload(pg, email, lang = "en") {
-  pg.errors = []; pg.on("pageerror", e => pg.errors.push(e.message));
-  await pg.addInitScript(account(email) + `localStorage.setItem("fs_lang", "${lang}");`);
+async function upload(pg, email, lang = "en", extra = {}) {
+  pg.errors = []; pg.on("pageerror", e => { pg.errors.push(e.message); if (process.env.FS_STACK) console.log(e.stack); });
+  await pg.addInitScript(account(email, extra) + `localStorage.setItem("fs_lang", "${lang}");`);
   await pg.goto(BASE + "/upload"); await pg.setInputFiles("#file", PDF);
   await pg.waitForSelector("#confirm:not([disabled])", {timeout: 60000});
 }
 const settled = async pg => { await pg.waitForSelector(".msg.bot"); await pg.waitForFunction(() => !document.querySelector(".typing"), null, {timeout: 30000}); await pg.waitForTimeout(300); };
 const status = (pg, f) => pg.$eval(`#f [name="${f}"]`, el => el.parentElement.querySelector(".fst").textContent);
 const chatText = pg => pg.$$eval(".msg.bot", ms => ms.map(m => m.innerText).join("\n"));
+const lastBot = pg => pg.$$eval(".msg.bot", ms => ms[ms.length - 1].innerText);
+async function say(pg, q) { const n = await pg.$$eval(".msg.bot", ms => ms.length); await pg.fill("#q", q); await pg.click("#send");
+  await pg.waitForFunction(n => document.querySelectorAll(".msg.bot").length > n, n); await settled(pg); return lastBot(pg); }
 const shot = (pg, name) => SHOTS && pg.screenshot({path: path.join(SHOTS, name + ".png"), fullPage: false});
 
 const tests = {
@@ -58,6 +61,8 @@ const tests = {
     const rent = await pg.inputValue('#f [name="fixed.rent_monthly"]');
     await pg.locator(".chip.keep").click();
     assert.equal(await pg.inputValue('#f [name="income.salary_monthly"]'), "45000");
+    await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+    assert.match(await pg.innerText("#x-facts"), /Money in ₹45,000\./);   // the explained month uses the figure the user chose
     assert.match(await status(pg, "income.salary_monthly"), /^From your profile/);
     assert.equal(await pg.inputValue('#f [name="fixed.rent_monthly"]'), rent);
     await pg.waitForTimeout(700); await pg.reload(); await settled(pg);
@@ -111,6 +116,46 @@ const tests = {
     assert.equal(navs, 0);
     assert.equal(await pg.inputValue('#f [name="income.salary_monthly"]'), "68500");
     assert.match(await pg.innerText("#x-facts"), /Money in ₹68,500/);
+  },
+  async "coverage/EF: the chat names the printed period; emergency savings are asked, used, and the goal target is labelled as the user's"(ctx) {
+    const pg = await ctx.newPage(); await upload(pg, "a6@test.local", "en", {goals: [{name: "Emergency fund", target_amount: 45000, target_date: "2027-12"}]});
+    await pg.click("#confirm"); await pg.waitForURL("**/future#whatif"); await settled(pg);
+    const chat = await chatText(pg);
+    assert.match(chat, /Your statement covers 1 Aug 2026 to 31 Oct 2026\./); assert.doesNotMatch(chat, /29 Oct/);
+    assert.equal(await status(pg, "emergency_fund.amount"), "Not found yet");   // never filled in from the bank balance
+    assert.equal(await pg.inputValue('#f [name="emergency_fund.amount"]'), "");
+    await pg.locator(".chip.use").click();
+    assert.match(await say(pg, "What are my recurring payments?"), /Are you currently investing through a SIP\?/);   // the salary is settled: not asked again
+    assert.match(await say(pg, "no"), /How much do you have set aside for emergencies, across all your accounts\? Until you tell me, I count this statement's closing balance of ₹1,12,499/);
+    assert.match(await say(pg, "50000"), /Got it: emergency savings is ₹50,000/);
+    assert.equal(await pg.inputValue('#f [name="emergency_fund.amount"]'), "50000");
+    assert.match(await status(pg, "emergency_fund.amount"), /^You told me, /);
+    await pg.click("#x-go"); await pg.waitForSelector("#x-res:not([hidden])", {timeout: 30000});
+    const ef = await pg.innerText("#x-ef");
+    assert.match(ef, /₹50,000[\s\S]*Savings you told us about/); assert.match(ef, /₹45,000[\s\S]*Your goal · guide: 6 months × ₹45,114 = ₹2,70,684/);
+    assert.equal(await pg.textContent("#x-efNote"), "");
+    await pg.waitForTimeout(700); await pg.reload(); await settled(pg);   // kept, and not asked again
+    assert.equal(await pg.inputValue('#f [name="emergency_fund.amount"]'), "50000");
+    assert.doesNotMatch(await chatText(pg), /set aside for emergencies/);
+    assert.deepEqual(pg.errors, []);
+  },
+  async "I: Hindi chat: the assistant's own replies are in Hindi, with the same figures"(ctx) {
+    const pg = await ctx.newPage(); await upload(pg, "a7@test.local", "hi");
+    await pg.click("#confirm"); await pg.waitForURL("**/future#whatif"); await settled(pg);
+    const w = await chatText(pg);
+    assert.match(w, /नमस्ते! मैंने आपकी वित्तीय जानकारी देख ली है/); assert.match(w, /1 अगस्त 2026 से 31 अक्टूबर 2026 तक का है/);
+    assert.doesNotMatch(w, /\b(Hi|Your statement|Your latest|Your profile|Which should|Are you)\b/);
+    assert.match(w, /आपके नए स्टेटमेंट में हाथ में आने वाली सैलरी ₹68,500 है। आपकी प्रोफ़ाइल में ₹45,000 है। मैं कौन-सा इस्तेमाल करूँ\?/);
+    await pg.locator(".chip.use").click();
+    const food = await say(pg, "अक्टूबर में खाने पर कितना खर्च किया?");
+    assert.match(food, /अक्टूबर 2026 में आपने खाना डिलीवरी, किराना, बाहर खाना पर ₹[\d,]+ खर्च किए/); assert.doesNotMatch(food, /\bYou spent\b/);
+    const hinglish = await say(pg, "kya mujhe small cap fund mein invest karna chahiye?");
+    assert.match(hinglish, /SEBI-पंजीकृत निवेश सलाहकार/);
+    // the same question in English gives the same rupee figure
+    await pg.locator('[data-lang="en"]').first().click();
+    const en = await say(pg, "How much did I spend on food in October?");
+    assert.equal(en.match(/₹[\d,]+/)[0], food.match(/₹[\d,]+/)[0]);
+    assert.deepEqual(pg.errors, []);
   },
   async "mobile: Log in shows, the table scrolls inside its box, nothing overflows the page"() {
     const b = await chromium.launch(); const ctx = await b.newContext({...devices["iPhone 13"]});

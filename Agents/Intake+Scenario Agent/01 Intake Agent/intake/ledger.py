@@ -49,16 +49,22 @@ def nice(d):
     return f"{x.day} {MONTHS[x.month - 1][:3].title()} {x.year}"
 
 
-def coverage(lines):
-    """Months with data, first and last day."""
+def coverage(lines, stated=None):
+    """Months with data, first and last day. stated: the statement's printed period ({first_day, last_day}); when it holds
+    every transaction it is the coverage (a statement to 31 Oct covers 31 Oct even if the last payment was on the 29th)."""
     days = sorted(l["date"] for l in lines)
-    return {"first_day": days[0], "last_day": days[-1], "months": sorted({_ym(d) for d in days})} if days else None
+    if not days:
+        return None
+    a, b = (stated or {}).get("first_day"), (stated or {}).get("last_day")
+    if not (a and b and a <= days[0] and days[-1] <= b):
+        a, b = days[0], days[-1]
+    return {"first_day": a, "last_day": b, "months": sorted({_ym(d) for d in days})}
 
 
-def period(text, lines, today=None):
+def period(text, lines, today=None, stated=None):
     """The months a question is about: {months: [...], label, asked} or {unavailable: ...}.
     No period named: the whole statement."""
-    cov = coverage(lines)
+    cov = coverage(lines, stated)
     t = text.lower()
     today = today or date.today()
     asked = None

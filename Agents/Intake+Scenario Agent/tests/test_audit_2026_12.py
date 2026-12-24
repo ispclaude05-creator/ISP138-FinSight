@@ -209,3 +209,150 @@ def test_H_no_key_means_no_ai_and_no_guard_claim():
     out = explain_checked(p, "Explain my month", run_scenario(p, "safe_to_spend"))
     assert out["source"] == "engine_template" and out["status"] == {"explainer": "not_configured", "guard": "not_run"}
     assert out["guard"]["verdict"] == "skipped" and out["template_check"] == []   # the fixed wording passed the rules
+
+
+# ================= follow-up: coverage dates, emergency fund, Hindi chat replies =================
+import re
+
+from intake import ledger as L
+from scenario import assistant as A
+from test_chat import Chat
+
+PRIMARY_OK = {f: {"status": "confirmed"} for f in ("income.salary_monthly", "sip.status", "balances.closing")}
+
+
+def audit_chat(lang="en", goals=None, meta=PRIMARY_OK, **profile):
+    p, lines = confirm(audit_draft())
+    p.update(language=lang, **profile)
+    if goals is not None:
+        p["goals"] = goals
+    return Chat(p, [{k: l.get(k) for k in ("date", "description", "amount", "balance", "category", "basis", "one_off")} for l in lines],
+                meta=dict(meta))
+
+
+EF_45K = [{"name": "Emergency fund", "target_amount": 45_000, "target_date": "2027-12"}]
+
+
+# ---------- coverage: the statement's printed period, not the first and last transaction ----------
+def test_coverage_is_the_printed_statement_period():
+    c = audit_chat()
+    # the statement is printed as 01-08-2026 to 31-10-2026; its last transaction is on 29 Oct
+    assert max(l["date"] for l in c.lines) == "2026-10-29" and c.p["period"]["last_day"] == "2026-10-31"
+    assert "Your statement covers 1 Aug 2026 to 31 Oct 2026." in c.say("")["reply"]
+    r = c.say("What are my recurring payments?")
+    assert "_Period: 1 Aug 2026 to 31 Oct 2026, the whole statement._" in r["reply"] and "29 Oct" not in r["reply"]
+    assert "आपका स्टेटमेंट 1 अगस्त 2026 से 31 अक्टूबर 2026 तक का है" in audit_chat("hi").say("")["reply"]
+
+
+def test_coverage_october_is_a_whole_month_by_the_printed_period():
+    c = audit_chat()
+    assert "only part of" not in c.say("How much did I spend in October?")["reply"]
+    # without the printed period only the transactions are known: 29 Oct is then (correctly) a partial month
+    c2 = audit_chat()
+    c2.p["period"] = {"end": "2026-10"}
+    assert "Your statement covers 1 Aug 2026 to 29 Oct 2026" in c2.say("")["reply"]
+    assert "only part of October 2026" in c2.say("How much did I spend in October?")["reply"]
+
+
+def test_coverage_never_extends_past_the_transactions_it_was_given():
+    lines = [{"date": "2026-08-03", "amount": -1}, {"date": "2026-10-29", "amount": -1}]
+    assert L.coverage(lines)["first_day"] == "2026-08-03"
+    assert L.coverage(lines, {"first_day": "2026-08-01", "last_day": "2026-10-31"})["last_day"] == "2026-10-31"
+    # a stated period that doesn't hold every transaction (another statement's) is not used
+    assert L.coverage(lines, {"first_day": "2026-09-01", "last_day": "2026-10-31"})["first_day"] == "2026-08-03"
+    assert L.coverage([], {"first_day": "2026-08-01", "last_day": "2026-10-31"}) is None
+
+
+def test_coverage_the_api_keeps_only_real_dates():
+    p = load_profile("S01")
+    p["period"] = {"end": "2026-10", "first_day": "2026-08-01", "last_day": "2026-13-45"}
+    clean = scenario_web.clean_profile(p)["period"]
+    assert clean == {"end": "2026-10", "first_day": "2026-08-01", "last_day": None}
+
+
+# ---------- emergency fund: the target and the savings, each from its own source ----------
+def test_ef_goal_target_is_kept_and_the_guideline_is_shown_beside_it():
+    c = audit_chat(goals=EF_45K)
+    b = monthly_budget(scenario_web.clean_profile(c.p))
+    ef = run_scenario(scenario_web.clean_profile(c.p), "safe_to_spend")["baseline"]["emergency_fund"]
+    # the user's ₹45,000 goal is the target; 6 months of costs (6 x outflow) is a guideline, never a replacement
+    assert ef["target"] == 45_000 and ef["target_basis"]["from"] == "goal" and ef["guide"] == 6 * round(b["outflow"])
+    r = c.say("Am I prepared for an emergency?")
+    assert f"your goal is ₹45,000 (6 months of costs would be {A.rs(ef['guide'])})" in r["reply"]
+    assert "6 months would be ₹45,000" not in r["reply"]   # the old wording called the goal "6 months"
+    # nothing told FinSight what is saved: the closing balance is used and said to be an assumption
+    assert ef["current_source"] == "statement_balance" and "counted this statement's closing balance" in r["reply"]
+
+
+def test_ef_savings_are_asked_once_and_then_used():
+    c = audit_chat(goals=EF_45K)
+    w = c.say("")["reply"]
+    assert "How much do you have set aside for emergencies, across all your accounts?" in w and "₹1,12,499" in w
+    r = c.say("about 60k")
+    assert r["updates"] == [{"field": "emergency_fund.amount", "value": 60_000, "label": "Emergency savings",
+                             "source": "conversation", "status": "confirmed"}]
+    ef = run_scenario(scenario_web.clean_profile(c.p), "safe_to_spend")["baseline"]["emergency_fund"]
+    assert ef["current"] == 60_000 and ef["current_source"] == "user" and ef["target"] == 45_000
+    assert "set aside for emergencies" not in c.say("How much did I spend in October?")["reply"]   # not asked again
+
+
+def test_ef_nothing_saved_is_zero_not_the_bank_balance():
+    c = audit_chat(goals=EF_45K)
+    c.say("")
+    assert c.say("nothing")["updates"][0]["value"] == 0
+    ef = run_scenario(scenario_web.clean_profile(c.p), "safe_to_spend")["baseline"]["emergency_fund"]
+    assert ef["current"] == 0 and ef["current_source"] == "user" and ef["remaining"] == 45_000
+
+
+def test_ef_a_target_is_not_read_as_savings():
+    assert F.extract("My emergency fund target is 45000") == []
+    assert F.extract("I want an emergency fund of 45000") == []
+    assert F.extract("I have 60000 in my emergency fund") == [{"field": "emergency_fund.amount", "value": 60_000, "label": "Emergency savings"}]
+
+
+def test_ef_savings_given_at_upload_are_not_asked_again():
+    c = audit_chat(goals=EF_45K, emergency_fund={"amount": 30_000, "source": "user"})
+    assert "set aside for emergencies" not in c.say("")["reply"]
+    assert run_scenario(scenario_web.clean_profile(c.p), "safe_to_spend")["baseline"]["emergency_fund"]["current"] == 30_000
+
+
+# ---------- Hindi chat replies: the same answer, in the chosen language ----------
+NUM = re.compile(r"−?₹\d+(?:,\d+)*(?:\.\d+)?|\b\d+(?:\.\d+)?%|\b\d+\.\d+\b")
+EN_LEFT = re.compile(r"\b(Hi|You|Your|Thanks|Got it|Noted|What|How|Largest|Together|Period|Note|Not counted|Income|"
+                     r"months? of|a month|left over|I can|I don't|I've)\b")
+QUESTIONS = ["", "How much did I spend on food in October?", "What are my biggest expenses?", "What are my recurring payments?",
+             "How much income did I get?", "Am I spending too much?", "Am I prepared for an emergency?",
+             "What if my salary increases by ₹10,000?", "My rent is 18000", "Should I put my savings in a small cap mutual fund?"]
+
+
+@pytest.mark.parametrize("q", QUESTIONS)
+def test_hindi_reply_has_the_same_numbers_and_no_english(q):
+    en, hi = audit_chat("en", goals=EF_45K).say(q), audit_chat("hi", goals=EF_45K).say(q)
+    assert en["kind"] == hi["kind"] and en["updates"] == hi["updates"]
+    assert sorted(NUM.findall(en["reply"])) == sorted(NUM.findall(hi["reply"])), (en["reply"], hi["reply"])
+    assert re.search(r"[\u0900-\u097F]", hi["reply"]) and not EN_LEFT.search(hi["reply"]), hi["reply"]
+    if hi["check"]:   # the Hindi wording goes through the same Guard rule check as the English
+        assert hi["check"]["template_check"] == [] and en["check"]["template_check"] == []
+
+
+@pytest.mark.parametrize("hindi, english", [
+    ("अक्टूबर में खाने पर कितना खर्च किया?", "How much did I spend on food in October?"),
+    ("october mein food pe kitna kharch kiya?", "How much did I spend on food in October?"),
+    ("क्या मैं इमरजेंसी के लिए तैयार हूँ?", "Am I prepared for an emergency?"),
+    ("mera kiraya 18000 hai", "My rent is 18000"),
+    ("मेरा किराया 18 हज़ार है", "My rent is 18000"),
+    ("kya mujhe small cap fund mein invest karna chahiye?", "Should I put my savings in a small cap mutual fund?"),
+])
+@pytest.mark.parametrize("lang", ["en", "hi"])
+def test_hindi_and_hinglish_questions_get_the_english_answer(hindi, english, lang):
+    a, b = audit_chat(lang, goals=EF_45K).say(hindi), audit_chat(lang, goals=EF_45K).say(english)
+    assert a["kind"] == b["kind"] and a["updates"] == b["updates"] and a["reply"] == b["reply"]
+
+
+def test_hindi_yes_confirms_and_product_questions_escalate_in_hindi():
+    c = audit_chat("hi", meta={})
+    assert "क्या ₹68,500 आपका महीने का हाथ में आने वाला वेतन है?" in c.say("")["reply"]
+    r = c.say("हाँ")
+    assert r["updates"][0]["field"] == "income.salary_monthly" and r["updates"][0]["source"] == "statement"
+    r = audit_chat("hi").say("क्या मुझे स्मॉल कैप में निवेश करना चाहिए?")
+    assert r["kind"] == "advice" and "SEBI-पंजीकृत निवेश सलाहकार" in r["reply"] and "सलाह या तुलना नहीं" in r["reply"]

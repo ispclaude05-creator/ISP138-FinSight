@@ -110,12 +110,14 @@ def emergency_fund(p, b, goals):
     never shows two targets), else EMERGENCY_FUND_MONTHS x monthly outflow."""
     current, source = ef_start(p)
     goal = next((g for g in p["goals"] if _is_ef(g)), None)
-    target = goal["target_amount"] if goal else C.EMERGENCY_FUND_MONTHS * b["outflow"]
+    guide = C.EMERGENCY_FUND_MONTHS * round(b["outflow"])   # months x the rounded monthly cost shown: the parts multiply exactly
+    target = goal["target_amount"] if goal else guide
     timeline = next((g for g in goals if goal and g["goal"] == goal["name"]), None)
     return {
-        "target": round(target),
+        "target": round(target),   # the user's own goal target is never replaced by the rule
         "target_basis": {"months": C.EMERGENCY_FUND_MONTHS, "monthly_outflow": round(b["outflow"]),
                          "from": "goal" if goal else "rule"},
+        "guide": guide,   # the rule of thumb, shown next to a goal target
         "current": round(current),
         "current_source": source,   # user | statement_balance
         "cover_months": round(current / b["outflow"], 1) if b["outflow"] else None,
